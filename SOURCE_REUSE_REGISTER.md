@@ -353,3 +353,27 @@ https://github.com/GoatSecurity/nova-ai
 ### Goose and Pan-Agent revised roles
 - Goose remains an Apache-2.0 runtime/whole-app candidate; compare it directly with Sentient and Conduit. Whole-app Auto mode must be removed/restricted and telemetry compiled out for HLNA.
 - Pan-Agent remains MIT and potentially useful for Go/Windows automation and Tauri/React patterns, but not as an assumed complete chat agent. GitLab canonical-source parity remains unverified; its tool/policy gaps are recorded above.
+
+
+## 13. LaRuche and second-wave sources (29 November 2026)
+
+### LaRuche — high-value Rust/Tauri source, conditional on major policy remediation
+https://github.com/infinition/LaRuche
+- License MPL-2.0. 17 Rust workspace packages, Tauri desktop, Rust agent engine, SQLite/FTS memory, Ollama/llama.cpp, missions, schedules, watchers, browser extension and native Windows computer control.
+- Reuse candidates: agent loop, provider adapters, memory graph, computer-control backend, Windows accessibility tree, visible automation halo/emergency stop, Chrome extension, scheduling/watchers, tool schema validation, secret vault, eval harness and UI patterns.
+- Release v1.7.0 assets: Windows 13.2 MiB NSIS / 19.5 MiB MSI; Linux 22.6 MiB DEB / 93.8 MiB AppImage. Latest release 14 Sep 2026; source main has newer activity.
+- Critical blockers: MCP/CLI call registry directly and bypass chat approval broker; optional MCP token is off by default; LLM judge can approve sensitive calls; unattended approvals are permissive by default; pattern-class grants are broader than exact-action; shell/Python run on host unless Docker is enabled; Wayland support unverified.
+- Do not reuse its approval architecture as-is. Reuse code only behind an HLNA-owned universal capability broker and stricter policy.
+
+### xopc — personal-assistant product UX reference
+https://github.com/xopcai/xopc (MIT). Electron/Vite; local-first personal agent, workspaces, tasks, memory, artifacts, tools/MCP and mobile continuation. Computer-use preview is Windows x64/macOS only and needs compatible visual model. Audit local-only defaults, telemetry, data routing and permission path before any code reuse.
+
+### Thoth — feature reference only
+https://github.com/zeroitp/Thoth (Apache-2.0). Local Ollama, knowledge graph, 30 core tool modules, workflows, voice, MCP and one-click Windows/macOS installer. 0 stars, forked from row-bot, 203 commits at inspection; policy and isolation not proven.
+
+### SenClaw — Rust agent-daemon architecture reference
+https://github.com/SenClaw/senclaw (MIT). Rust daemon, Flutter UI, SQLite, permissions, DAG teams, memory, scheduler, MCP apps and channels. One star, no repo releases; local MLX inference described for Apple Silicon, so Windows target support is unproven.
+
+### Nekko Agent and zanto — focused component references
+- https://github.com/nekko-labs/nekko-agent (MIT): local model server, Ollama/LM Studio/vLLM, context inspector, privacy shield, file recovery, scheduled tasks, subagents and MCP; coding/cowork focus, Windows release unsigned, build requires Node and Rust.
+- https://github.com/satyamyadav/zanto-rust (MIT): Tauri/Rust local workspace, Ollama, keychain, no telemetry, consented file/shell/web tools and artifact rendering; early release and no broad PC-control/voice/proactivity.
