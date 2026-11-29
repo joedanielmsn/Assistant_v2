@@ -246,3 +246,20 @@ The README advertises 22+ built-in tools; the 24-name list above is the inventor
 
 ### Canonical-source and selection consequence
 Pan-Agent remains attractive as a small whole-app base, but the inspected mirror is not a safe drop-in foundation for HLNA. The un-gated Windows OS-control tools, un-gated persistent/scheduled mutations, un-gated screen capture, optional/unauthenticated local API trust model, bot auto-dispatch, incomplete recovery coverage and unsigned/old public release all require remediation or replacement. GitLab parity is still unverified. Keep it as a source candidate, not a selection; no code copied or merged.
+
+
+## 11. Interpreter Workstation package composition and slimming feasibility (29 November 2026)
+
+### What is actually bundled
+- Current official Windows release v0.2.270 is 831,623,816 bytes (about 793.1 MiB); Linux DEB is 802,977,568 bytes (about 765.8 MiB), AppImage is 965,846,183 bytes (about 921.1 MiB).
+- The repository pins OIX runtime version rust-v0.0.65. Its Windows x86_64 package archive downloaded by scripts/download-oix.mjs is 249.7 MiB compressed in the corresponding OIX GitHub release. The downloader verifies the archive against the published checksum file and extracts the runtime package.
+- The package's required runtime structure includes OIX binaries, Codex package metadata, Codex path tools and Codex resources. The installer also bundles pdfcpu, the JS REPL runtime and dependencies, browser-extension relay and dependencies, simple-interface runtime and dependencies, skills/templates/licenses, and other Electron app assets.
+- Windows does not bundle the Qwen ASR binary; the current downloader explicitly skips it because Windows voice uses Moonshine. The Qwen model downloader removes any model directory from bundled assets and the model installer downloads model files at runtime on platforms where Qwen ASR is used.
+- This corrects the earlier loose description that the installer might be large because of model weights: the Windows package is large even without a bundled Qwen ASR model. The OIX runtime and the set of always-bundled application runtimes are substantial contributors, although the exact per-component byte breakdown of the final installer has not been measured.
+
+### Could HLNA make it smaller?
+- A small bootstrap installer that downloads OIX and optional runtimes after installation is technically plausible, but it moves bytes from installer size to first-run downloads/disk usage; it does not make the full runtime lightweight.
+- Making Codex-oriented assets or auxiliary runtimes optional may reduce the base package, but must be validated against the Workstation/OIX startup contract, core feature dependencies and release smoke tests. Do not assume these can be deleted safely.
+- Replacing OIX with a different runtime would be a real architecture change, not a packaging tweak. It would sacrifice Workstation's integrated runtime unless HLNA separately reimplements the relevant host interfaces and behavior.
+- For HLNA, Workstation remains a strong policy/runtime reference but its current all-in-one package conflicts with the lightweight installer goal. A modular installer is a possible future experiment, not yet a demonstrated fix.
+
