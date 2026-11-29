@@ -117,3 +117,31 @@ Keep Nod as a security design reference: server-side policy, secrets outside mod
 6. Select one foundation and one fallback; only then begin product integration.
 
 **No application code has been changed or merged as part of this audit.**
+
+
+## Addendum — Windows-first validation (29 November 2026)
+
+The user clarified that development will probably begin on Windows because the CachyOS machine is temporarily unavailable. The first proof-of-fit is therefore Windows-first. Linux/CachyOS remains a required target, with its hands-on validation deferred until access returns.
+
+### Interpreter Workstation: more concrete Windows evidence
+
+Further source inspection found:
+- The current CUA platform gate registers the driver for Windows, macOS, and Linux.
+- The platform description explicitly identifies Windows UI Automation for Windows and X11 plus accessibility for Linux.
+- Windows calls are routed through a dedicated Windows UI Automation provider.
+- The repository contains Windows-specific CUA smoke tests and Windows VM workspace scripts.
+- The inspected package.json reports public version 0.2.270, Node >=22 <23, pnpm >=9 <11, and a build path involving Bun, Rust/Cargo, Git submodules, and downloaded runtime assets.
+
+**Interpretation:** Workstation is a credible Windows-first whole-app candidate, especially for computer use and its policy/approval architecture. It is not a low-friction drop-in: the build/runtime stack is sizeable. Its Linux computer-use path is explicitly X11-oriented; this does not establish native Wayland support.
+
+### Goose / oi-kit version pin candidate
+
+The inspected Goose workspace manifest reports workspace version 1.61.0, Rust minimum 1.95.0, and Apache-2.0 licensing. The oi-kit-agent crate manifest reports 0.1.0-alpha.16 and pins matching internal oi-kit crates at that alpha version. Treat this as an actively evolving alpha API: pin an exact repository revision and validate the host integration before depending on it. The Rust minimum is compatible in principle with the user's previously reported Rust 1.98 environment, but that does not replace a Windows build check.
+
+### Updated decision sequence
+
+1. Windows-first launch, Ollama chat, harmless tool, exact approval, changed-argument reapproval, cancellation, session reopen, and installer path.
+2. Compare real adaptation effort and dependency footprint across Pan-Agent, Workstation, and oi-kit.
+3. Defer Linux packaging and desktop-control validation until CachyOS access returns; then distinguish X11/XWayland from native Wayland explicitly.
+
+No foundation is selected by this addendum. No application code has been merged into HLNA.
