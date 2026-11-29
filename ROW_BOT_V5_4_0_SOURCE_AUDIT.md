@@ -133,3 +133,41 @@ The repository also has nested package locks which are not automatically part of
 - The main frontend lockfile is pinned and declares Node/npm version constraints; see [WINDOWS_DEVELOPMENT_SETUP.md](WINDOWS_DEVELOPMENT_SETUP.md).
 - The source installer builder compiles native launcher binaries with MSVC and packages them with Inno Setup. The published installer is self-contained for end users, but reproducing it from source requires the separate developer toolchain.
 - The current development environment is Windows-only. Linux packaging remains planned but cannot be validated until Linux access returns.
+
+
+## 8. Concrete no-telemetry patch surface
+
+The exact v5.4.0 source shows that setting `ROW_BOT_INSTALL_COUNT=0` is a useful temporary safeguard, but not a sufficient final implementation. The feature is started by `src/row_bot/app.py` and is exposed through the UI and client protocol.
+
+The first HLNA patch should remove or replace the following surfaces together:
+
+- Runtime scheduler and sender: `src/row_bot/install_count.py`.
+- Startup and shutdown hooks: `src/row_bot/app.py` (starts and stops the install-count module).
+- Frontend settings UI and tests: `frontend/src/features/settings/InstallCount.tsx` and its test.
+- Client API surface: `frontend/src/api/types.ts`.
+- Generated client-platform contract routes and wire types: `scripts/generate_client_platform_contracts.py`, corresponding schema files under `contracts/client-platform/v1/schema/`, and generated frontend contract output.
+- API schema types: `src/row_bot/api/v1/schemas.py`.
+- Profile backup/restore exclusions: `src/row_bot/profile_restore.py`.
+- Backend/API tests: `tests/subsystem/client_host/test_install_count.py` and the install-count protocol tests.
+- The separate collector project: `services/install-count/` and its CI/deployment workflow references.
+
+Do not remove unrelated uses of the generic word `install_count` that describe marketplace download/popularity metadata. Remove only the install-stat reporting feature and its UI/API surface. Preserve unrelated feature behaviour.
+
+For the CUA replacement, remove the upstream driver runtime download/manifest, disclosure flow, PostHog telemetry path and native CUA client integration. Do not remove the entire concept of computer use: implement the HLNA-owned Windows adapter behind the common permission broker and explicit user-selected capture/control grants.
+
+## 9. Other telemetry checks
+
+The pinned source contains additional privacy controls worth preserving and testing:
+
+- `src/row_bot/onnxruntime_telemetry.py` calls ONNX Runtime's telemetry-disable API before a voice pipeline opens an ONNX Runtime session. This is especially relevant on Windows and must remain early in process startup.
+- The voice-engine review says Pipecat core makes no network calls and its tracing/Sentry SDKs are not installed by default.
+- The frontend README records that Vitest OpenTelemetry instrumentation is disabled and no telemetry packages/exporter are installed.
+- The optional Learning training engine is a separate environment, not included in the main `all` extra, `requirements.txt`, or standard installers. Its entry point switches off Hugging Face/Unsloth/TRL reporting and installs a network guard. Keep it optional; do not introduce it into the default Windows install.
+
+These are upstream-reviewed controls, not proof that every optional integration or downloaded third-party tool is telemetry-free. HLNA must maintain an allowlist of permitted external network destinations and verify that no new telemetry SDKs or background uploaders enter the build.
+
+## 10. Optional WhatsApp bridge and GPL dependency
+
+The Python WhatsApp adapter is included in the application source payload. Its bridge uses a separately provisioned Node runtime (`v22.15.0`) and installs its npm dependencies when the user activates the channel; it is not the frontend's Node v24.15.0 build runtime.
+
+The nested `src/row_bot/channels/whatsapp_bridge/package-lock.json` includes `libsignal` 6.0.0 under GPL-3.0 and Sharp/libvips components under LGPL-3.0-or-later. The bridge is optional and should remain disabled until the user enables it. Before HLNA ships or provisions it, determine whether the dependency is downloaded directly from its upstream registry or bundled, provide the required licence/notice information, and assess whether a separate process/package boundary and distribution approach is appropriate. Do not silently place GPL-licensed code into the main Apache-2.0 application bundle.
