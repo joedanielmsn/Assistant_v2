@@ -115,13 +115,22 @@ This is one of the most useful learning designs found so far:
 
 ### Security and product limitations
 
+PicoClaw has a stronger extension point for HLNA's broker than the initial pass revealed:
+
+- The agent tool-execution pipeline calls HookManager.ApproveTool for each tool call after BeforeTool interception and before dispatch. The request includes the final tool name and argument map.
+- HookManager supports a ToolApprover interface. A configured process hook can opt into approve_tool over a JSON-RPC stdio bridge, making a separate Rust permission broker feasible without rewriting the agent loop.
+- If an approver hook errors or times out, HookManager denies the tool. This is fail-closed once the hook is mounted.
+- Critical default: if HookManager has no approver hooks, ApproveTool returns Approved=true. Hooks are disabled unless explicitly enabled in configuration. HLNA must make the broker hook mandatory at startup and refuse to enable tools if it is absent or unhealthy.
+- Process hooks inherit the parent environment and append configured overrides. A broker hook must not receive unrelated provider credentials; HLNA would need to sanitize this launch path in a fork or use a minimal environment.
+- BeforeTool hooks can return a synthetic result without executing a tool. That path skips the approval hook, but does not execute the underlying tool; it should still be restricted to trusted hooks because it can fabricate results in the agent context.
+
 - The built-in workspace restriction is path validation, not OS process isolation. The project's own docs state that its exec guard inspects only the top-level command and cannot recursively inspect child processes spawned by make, go run, cargo run, npm scripts or other build tools.
 - MCP support is broad, but MCP integrations do not replace HLNA's own permission broker.
 - Cron command jobs are a separate high-impact capability; the documentation describes command confirmation and remote-channel allowlists, with permissive defaults that HLNA should not inherit.
 - The README explicitly warns against production use before v1.0 due to rapid development and unresolved security issues.
 - PicoClaw's evolution system is primarily procedural/skill learning from completed task records. It does not by itself provide the full personal preference, correction, episodic memory and user-model system HLNA wants.
 
-**Assessment:** Add PicoClaw as the strongest low-footprint agent/gateway and procedural self-evolution reference in this pass. Its key architecture is worth reproducing: model-free hot-path capture, compact local records, asynchronous cold-path pattern discovery, shared-model reflection, evidence thresholds, reviewable skill drafts and reversible changes. Do not use it as HLNA's security boundary or assume its RAM claims represent the complete product.
+**Assessment:** Promote PicoClaw from a design reference to a possible lightweight Go agent-backend contender. Its per-tool ToolApprover process-hook seam could let HLNA route every agent tool invocation through a Rust-owned broker, while its own shell/file tools are disabled and non-agent command paths are blocked. This is promising, but the broker must be mandatory and fail closed, process-hook environment inheritance must be fixed, and shell/cron/MCP/subagent paths need end-to-end verification. It is not a desktop shell or OS sandbox. Its self-evolution design remains the strongest low-footprint procedural-learning reference found so far. Do not assume upstream RAM claims represent the complete product.
 
 ## 4. Sinapsis — deterministic learning design reference
 
