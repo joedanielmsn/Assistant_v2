@@ -439,3 +439,86 @@ Therefore the inspected LaRuche build's Linux input backend is X11, not native W
 ### LaRuche privacy/telemetry check
 
 A source search for telemetry, analytics, PostHog and Sentry found no matches in the inspected repository. The Chrome extension's privacy document explicitly says it has no advertising, analytics, tracking SDK or developer-run data collection service; it connects to the local node. The docs site also states no CDN, webfont or analytics. This is a positive signal, but it is not yet a full binary/dependency audit. HLNA still needs a build-time telemetry inventory and outbound-network test before claiming zero telemetry.
+
+
+## Third-wave research — JARVIS, Operance and Touri (29 November 2026)
+
+### JARVIS (Spidey007-Arch) — strong Windows personal-assistant reference; not yet a foundation
+
+Repository: https://github.com/Spidey007-Arch/jarvis  
+License: MIT. Latest tag v1.4 (24 Oct 2026); latest inspected commit 15 Nov 2026. Windows 10/11 only. No installer or prebuilt release assets; setup requires Git, Python 3.12, Node LTS, Rust, Visual Studio Build Tools and a manual dependency script.
+
+Product coverage is unusually broad:
+- Tauri 2 + React/TypeScript UI, Rust shell/supervisor, Python 3.12 FastAPI backend and Windows agent.
+- Voice (Gemini Live plus local wake-word/STT/TTS path), screen/computer control, browser, file/document work, local model via Ollama, multi-provider support, reminders, timers, calendar, workflows, proactive agents, connectors and MCP/A2A.
+- 99 registered tool specs in the inspected backend.
+- Settings, keys and tokens stored under the user's local application data; provider keys encrypted with Windows DPAPI. Backend API routes require a random startup token; A2A uses a separate key.
+- Central capability policy maps actions to Allow/Ask/Block; sensitive classes are locked to Ask. Both chat tool calls and Live Voice tool calls invoke the permission decision function. Requests from another AI are forced to Ask even if the owner's standing policy allows the action. Background automations use the same chat path and therefore wait for approval rather than silently bypassing the gate.
+- Code sandbox is a separate Python process with audit hooks blocking network, subprocess, native Windows API access, writes outside its temp folder and registry access; Windows Job Object limits memory/processes/time. The project explicitly says this is an accident/casual-harm guard, not a VM against active breakout attempts.
+- Test report dated 14 Nov 2026 manually exercised 50 real requests: 39 passed, 6 worked with problems, 5 failed (two failures were unconfigured Gmail/WhatsApp). Notable product reliability issues: duplicate Calculator typing produced a wrong answer; system status was measured seven times; reminder cancellation looped; some operations took up to two minutes; Gmail read timed out. This is useful real-machine evidence, not a clean release certification.
+
+Source-level permission gaps found:
+1. permissions.capability() does not classify type_text, press_keys, or clipboard_set. These ToolSpecs use the default auto risk, so they can bypass capability confirmation. type_text pastes into the focused window and press_keys can press Enter or other controls; these are consequential computer-control primitives.
+2. web_click is not classified by the capability map and its ToolSpec uses default auto risk. web_type is in the outbound set but only becomes send_data_out after private data has already been read. Browser clicks can therefore perform actions that the high-level safety docs say should always ask.
+3. The run_command classifier uses PowerShell command-string regexes. It is a useful layer, not a robust semantic boundary against aliases, indirection, scripts or other equivalent command forms.
+4. The permission layer is capability-based, not exact-action argument approval for all classes. Full Control intentionally allows many everyday capabilities. HLNA would need narrower exact-action grants and universal default-deny metadata.
+5. The source supports Windows only; Linux and native Wayland are absent.
+
+Assessment: best new reference for Windows-first personal-assistant UX, integrated voice, memory, real user workflows and capability-policy UI. It is not a ready foundation: no installer, Windows-only, manual prerequisites, some slow/incorrect real-task outcomes, and the keyboard/browser action gaps must be corrected before any reuse.
+
+### Operance — specialist Linux/KDE Wayland desktop-action layer
+
+Repository: https://github.com/raunakkathuria/operance  
+License: MIT. Current public beta v0.1.0-beta.9 (7 Jun 2026); latest inspected commit 31 Jul 2026. Fedora KDE Plasma on Wayland is the only current verified release target. Windows and macOS provider files are scaffolds, not working adapters. Python 3.12+; packaged Fedora RPM measured about 273.8 MiB.
+
+Positive source findings:
+- A portable typed-action core: deterministic intent, bounded planner, schema validation, explicit risk tiers, execution policy, executor, audit store and undo support.
+- Unknown tools and invalid arguments are rejected by a closed typed registry and validator. A plan is normalized against registry safety metadata before policy evaluation.
+- Tier 2 or explicitly confirmation-required actions pause; Tier 3+ actions are denied. Confirmation preview exposes the affected resource and rollback hint.
+- MCP tool calls also pass through validation and the same execution policy; it does not simply dispatch the raw tool. This is a useful common-boundary design.
+- Linux adapter has a KDE/Wayland-specific provider and typed host operations rather than arbitrary shell commands. It reports a current-release verified subset instead of claiming every declared tool works.
+- Deterministic actions work without a model; an optional local OpenAI-compatible planner can be enabled only after readiness checks. This is a good pattern for small, reliable OS actions.
+- Current public supported subset includes app launch/focus/quit, file search and selected desktop file changes, window listing/switching, notifications, time, battery, Wi-Fi and audio. It is not a full general-purpose PC automation layer.
+
+Important caveats:
+- MCP exposes an operance.confirm_pending control tool. The current MCP server implementation executes the pending plan when this tool is called, without independently proving that a human approved it in the desktop UI. A connected agent may therefore confirm its own pending action. This needs a human-origin confirmation token or separation of the MCP control surface from the user's confirmation surface.
+- The public product is intentionally small and deterministic, not a memory-rich personal assistant. It has no Windows implementation yet.
+- Only Fedora KDE Wayland is release-verified. CachyOS/Arch KDE Wayland compatibility is plausible but untested; individual actions depend on host utilities and compositor protocols.
+- The packaged RPM is large for a lightweight OS-control helper; voice/STT/UI dependencies contribute. The public beta support contract is narrower than the source's overall typed registry.
+- No foundation-grade release history or broad multi-platform evidence yet.
+
+Assessment: not an HLNA whole-app foundation. It is a promising OS-adapter and typed-action-policy reference for native Wayland, especially if HLNA wants deterministic system actions without exposing arbitrary shell. It requires an MCP confirmation redesign and actual CachyOS validation before code reuse.
+
+### Touri — isolated coding-agent/workspace reference
+
+Repository: https://github.com/touri-ai/touri  
+License: Apache-2.0. Latest inspected commit 3 Nov 2026; no published GitHub release assets observed. Tauri v2 + Rust shell, Bun sidecar and React UI.
+
+Useful components and patterns:
+- Persistent bots with separate instructions, memory, skills, branching history and scheduled routines.
+- Existing Codex, Claude Code and OpenCode runtimes rather than a custom coding model stack.
+- workspace-write with approvals as the default; full access requires explicit choice.
+- Optional bot machines using rootless Podman or Docker on Linux; on macOS Apple container. This can keep coding-agent work isolated from the main assistant and user's personal files.
+- Per-thread MCP tokens and approval prompts; agent browser supports human takeover; computer use is opt-in with visible indicator and kill switch.
+- File drop grants are short-lived, single-use, reject symlinks and oversized files, pin file identity and are redeemed over an authenticated host bridge.
+- The implementation spec and decisions document carefully distinguish the host, bot, browser and machine trust boundaries.
+
+Limitations:
+- It is primarily a persistent coding-teammate manager, not a general personal assistant. It depends on installed coding-agent CLIs or API providers and does not provide a self-contained Ollama-first general assistant runtime.
+- No prebuilt release observed; Linux/Windows packaging and support need validation against actual builds. Some docs describe macOS-first historical scope while the current README describes cross-platform support, so platform parity must be proven.
+- Its server deployment docs explicitly say bots are ordinary processes sharing a user, not isolation boundaries between mutually untrusted people. Containers are a bot-machine option, not a universal isolation guarantee.
+
+Assessment: do not select as HLNA's core. Reuse ideas for a separately permissioned coding workspace, MCP token scoping, file grants and containerized specialist agents.
+
+## Updated candidate roles after third-wave research
+
+- LaRuche: strongest lightweight Rust/Tauri whole-app candidate so far, but serious approval and dispatch remediation required; Linux native Wayland remains a blocker.
+- Sentient: strong personal-assistant architecture and risk-based approval; alpha and sandbox fallback / risk-metadata issues remain.
+- Conduit: strong Rust/Tauri workflow and Windows confinement; AGPL-3.0-only, release-candidate status and no complete desktop-control surface.
+- JARVIS (Spidey007-Arch): strongest Windows personal-assistant UX and manual real-PC test evidence; Windows-only, no installer, manual prerequisites and policy gaps in keyboard/browser actions.
+- Operance: best focused Linux/KDE Wayland typed-action layer; not a full assistant, only Fedora release-verified, no Windows adapter, and MCP confirmation surface needs redesign.
+- Touri: best coding-agent isolation/workspace and MCP/file-grant reference; not a general assistant or Ollama-first foundation.
+- Dodaios, Goose/oi-kit, Pan-Agent: retain previously recorded selective product/runtime references.
+- xopc, Thoth, SenClaw, Nekko Agent, zanto, OpenTARS, Orbit: remain exploratory until further source-level proof.
+
+No candidate is selected. The most promising overall route may be a mature personal-assistant base plus a separately verified OS-action layer, rather than expecting one repository to solve Windows, native Wayland, memory, voice, browser, permissions and packaging equally well.
