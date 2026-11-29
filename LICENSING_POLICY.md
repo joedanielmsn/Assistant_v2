@@ -29,9 +29,9 @@ When a component has a separate licence or distribution condition, document it s
 
 The selected direction is to evaluate and adopt Row-Bot as the starting application, subject to the existing source, security, and proof-of-fit gates. No Row-Bot application source has been copied into HLNA at the time this policy was recorded.
 
-The Row-Bot repository currently identifies its project licence as Apache-2.0 and provides a separate NOTICE file. That NOTICE identifies a number of bundled or optional components with their own terms, including MPL-2.0, MIT, BSD-family, Apache-2.0, LGPL-2.1, CC BY 4.0, CC0, and the NVIDIA Open Model License. It also describes an optional separately executed FFmpeg download with GPL terms. These are preliminary findings from the repository's current files, **not a substitute for checking the exact pinned Row-Bot release snapshot**.
+The exact Row-Bot v5.4.0 release snapshot has now been checked: tag `v5.4.0`, commit `29f38e47f76e41ba86e866b5d91454f4fd4899c1`. Its pinned LICENSE is Apache-2.0 and its pinned NOTICE declares additional bundled or optional components under MPL-2.0, MIT, BSD-family, Apache-2.0, LGPL-2.1, CC BY 4.0, CC0, and the NVIDIA Open Model License. It also describes an optional separately executed FFmpeg download with GPL terms. The pinned CUA Driver manifest identifies MIT licensing and a PostHog telemetry endpoint; the install-count feature is on by default when configured. See [ROW_BOT_V5_4_0_SOURCE_AUDIT.md](ROW_BOT_V5_4_0_SOURCE_AUDIT.md) for exact findings and remaining gates.
 
-Before importing Row-Bot, verify the licence, NOTICE, dependency lockfiles, bundled assets, model weights, optional downloads, and installer contents at the exact commit being adopted. Keep Row-Bot's notices and all applicable third-party notices with the corresponding redistributed components.
+The exact tag, commit, LICENSE and NOTICE have been verified. Before importing Row-Bot, still audit dependency lockfiles, bundled assets, model weights, optional downloads, and installer contents at that commit. Keep Row-Bot's notices and all applicable third-party notices with the corresponding redistributed components.
 
 - Upstream repository: https://github.com/siddsachar/row-bot
 - Upstream licence file: https://github.com/siddsachar/row-bot/blob/main/LICENSE
