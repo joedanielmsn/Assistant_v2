@@ -145,3 +145,11 @@ Sentient's desktop node supports screen.capture with camera_requires_approval=tr
 ### Sentient swarm exception — approval architecture is not yet universal
 
 A later source pass found that swarm tasks explicitly skip approval and start processing immediately. Swarm workers call the common loop with use_approvals=false; select_tools() includes every non-disabled tool from the plugins chosen by the generated worker plan and does not filter by risk; no worker policy callback is supplied. Origin/untrusted-content rules still apply, but ordinary per-action approvals do not. This is a critical gap for HLNA. If Sentient is used, swarm workers must be read-only by default, and any side-effectful action must return to an attended loop for exact-action approval. Regular tasks also use use_approvals=false because the user approves the plan; this is broader consent than per-call approval and needs a plan-to-runtime-call binding audit.
+
+
+### Arapuca changes the sandbox integration estimate
+
+Arapuca is a promising Apache-2.0 Rust sandbox with Linux and Windows implementations plus a C ABI. It could replace the Docker-only/unsandboxed process problem in either leading route:
+- LaRuche can integrate it directly from Rust, but its approval core, MCP and autonomous execution paths still need replacement.
+- Sentient can call it through C ABI or a narrow Rust helper; its primary approval architecture still needs the swarm fix, and it still needs native desktop control.
+Arapuca does not authorize actions; it only confines a child process. The deterministic HLNA broker must decide whether code may run and construct the sandbox profile. The profile must be host-defined, never model-controlled. The new project is not yet production-proven, especially on Windows AppContainer; treat it as a validation candidate.
