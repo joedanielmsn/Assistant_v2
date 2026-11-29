@@ -16,9 +16,10 @@ This is not a commitment to any one framework. A component may be replaced when 
 
 ### Current strategic recommendation
 
-1. Keep **Pan-Agent** as a whole-application candidate: its Tauri/React shell and Go backend offer a direct route to a functioning desktop assistant, but its security and X11-only Linux computer-control paths need material review.
-2. Evaluate **Interpreter Workstation** as a second whole-application candidate: it has a mature workstation shell, OIX runtime boundary, durable goals, workspace controls, and structured approval architecture, but uses Electron and brings a larger build surface.
-3. Evaluate **Goose / oi-kit** as the leading embeddable runtime candidate: its Rust operation/state-machine architecture fits an HLNA-owned host, but approval policy, storage, UI, and product workflows remain HLNA responsibilities.
+1. Evaluate **Goose Desktop** as the leading whole-application candidate: Electron/React shell with a Rust CLI/ACP agent backend, Ollama and local-inference support, MCP extensions, and an integrated tool-inspection/approval pipeline. Its Windows setup is about 155.9 MiB. HLNA must change the default Auto tool mode to SmartApprove/Approve, remove telemetry/OTel features, and add Windows computer-control capability.
+2. Evaluate **Goose / oi-kit** as the Rust-native route for an HLNA-owned Tauri shell. The agent crate provides an ordered state machine and optional approval operation, but is alpha and requires HLNA to implement storage/effects, policy, host tools, UI, and packaging.
+3. Retain **Pan-Agent components** as a source for Tauri/React shell patterns and Windows-native Go automation (keyboard, mouse, window management, screenshot/OCR). Do not treat the current app as a ready-made desktop agent: stock desktop chat does not send tool schemas, its tool catalog is not an execution integration, and its toggle handler is unimplemented. Selected tools may be wrapped as a constrained MCP server under Goose's policy engine.
+4. Keep **Interpreter Workstation** as a permission/runtime reference and a conditional whole-app candidate only if a genuinely smaller modular package is proven; its Windows installer is about 793 MiB.
 4. Use **Nod** primarily as a security architecture reference. Adopt its trust-boundary and approval lessons; do not import its full stack by default.
 5. Use **Personal Jarvis** as a feature/workflow donor for specialist agents, routines, skills, voice, and personal knowledge—not as another complete shell or competing agent engine.
 6. Keep **sherpa-onnx** as an optional offline voice candidate.
@@ -89,8 +90,9 @@ This is a preferred boundary, not a reason to discard a better mature shell if t
 
 Do not decide prematurely between a complete existing assistant and a reusable runtime library.
 
-- **Pan-Agent path:** retain its existing Go backend and useful desktop foundation if its code quality, API, security, license, Wayland limitations, and packaging are acceptable.
-- **Goose oi-kit path:** use the runtime crates behind an HLNA-owned host/UI if the runtime provides the required execution lifecycle, tools, approvals, cancellation, and persistence integration without excessive adaptation.
+- **Goose Desktop path:** reuse the integrated Rust agent backend, ACP protocol, React UI, provider support, MCP extension system, and permission pipeline. Harden defaults (no Auto mode), remove telemetry features, and add Windows CUA.
+- **Goose oi-kit path:** embed the Rust agent/provider crates behind an HLNA-owned Tauri host if retaining Tauri is more important than minimizing integration work. HLNA owns effects, persistence, permissions, tools and UI.
+- **Pan-Agent component path:** expose selected Windows-native Go automation handlers through a constrained MCP server; do not run Pan-Agent's agent loop alongside Goose.
 - **Open Interpreter path:** reuse only well-bounded workspace/goal/permission components if they fit the chosen runtime and license.
 - **Fallback:** a smaller existing runtime or a minimal HLNA adapter may be preferable to forcing an unsuitable foundation.
 
@@ -119,7 +121,7 @@ Choose one primary browser automation engine after the source audit. Keep browse
 
 ## 5. Foundation comparison and decision gate
 
-Read [FOUNDATION_COMPARISON.md](FOUNDATION_COMPARISON.md) and [INITIAL_SOURCE_AUDIT.md](INITIAL_SOURCE_AUDIT.md). The first source pass found important trade-offs: Pan-Agent's documented security model and Linux desktop-control limitations need work; Goose oi-kit requires the host to supply approval policy and storage; Interpreter Workstation has strong scoped permission and durable-goal architecture but a heavier Electron-based build.
+Read [FOUNDATION_COMPARISON.md](FOUNDATION_COMPARISON.md) and [INITIAL_SOURCE_AUDIT.md](INITIAL_SOURCE_AUDIT.md). The latest source pass makes Goose Desktop the leading whole-app candidate, subject to changing its default Auto mode and removing telemetry. Goose/oi-kit is the Tauri-native alternative. Pan-Agent is now a donor for Windows automation and shell patterns rather than an unmodified base; its stock chat does not send tool schemas. Interpreter Workstation remains a strong policy reference but its installer is too large for HLNA's lightweight target unless modularization is proven.
 
 The comparison must inspect actual source, not just feature lists. Evaluate:
 - License and upstream provenance.
@@ -213,9 +215,11 @@ Do not assume a GitHub mirror is authoritative if upstream development occurs el
 **Exit:** implementation team can understand the product and what must be validated before selecting a foundation.
 
 ### Stage 1 — Source and compatibility audit
-- Inspect Pan-Agent's authoritative source and pin a candidate revision.
-- Inspect Goose/oi-kit runtime boundaries and examples.
-- Inspect Open Interpreter Workstation for workspace/goal/permission concepts.
+- Verify Goose Desktop's release/build path, default permission mode, telemetry-free build configuration, and Windows ACP behavior.
+- Run a minimal Goose Desktop proof with local Ollama, SmartApprove, persistence, cancellation, and an MCP test extension.
+- In parallel, confirm the oi-kit Tauri-host route and estimate its additional implementation work.
+- Wrap only selected Pan-Agent Windows automation tools as a constrained MCP server; verify tool annotations and exact-action approval.
+- Keep Workstation's scoped permission and durable-goal design as a reference; do not pursue a full package unless a smaller build is measured.
 - Review Personal Jarvis and Nod for separable modules and design patterns.
 - Evaluate browser automation options and Wayland constraints.
 - Audit licenses, dependencies, models, and packaging.
@@ -322,3 +326,14 @@ The immediate proof-of-fit should therefore begin on Windows and prioritize: cle
 For platform comparison, distinguish Windows UI Automation from Linux X11/XWayland support. Do not describe X11-based automation as native Wayland support. Candidate rankings and the weighted rubric should reflect the current Windows-first execution order while retaining Linux compatibility as a release requirement.
 
 This is a sequencing change only; it does not authorize dropping the preferred Tauri/Rust architecture, the local-first principles, or the requirement to select the foundation using source evidence.
+
+
+## Foundation source-audit update — 29 November 2026
+
+The latest source review supersedes the earlier shortlist:
+- **Goose Desktop** is the leading whole-app candidate to validate. Its current Windows installer is about 155.9 MiB, it has a Rust agent backend and MCP extension system, and its integrated inspection pipeline can ask before unknown or mutating tools in Approve/SmartApprove modes. Critical changes for HLNA: remove Auto mode (the default currently approves every tool), compile telemetry and OpenTelemetry out, and add Windows computer control.
+- **Goose oi-kit** is the Rust-native alternative if keeping Tauri is a stronger requirement than minimizing integration work. The crate is alpha and requires an HLNA host for persistence/effects, permissions, tools, UI and packaging.
+- **Pan-Agent** is no longer treated as a ready-made whole-app base. Its normal desktop chat request does not send tool schemas; the /v1/tools catalog is not a tool-execution integration and the toggle route is unimplemented. It remains valuable for Tauri/React patterns and Windows-native Go automation tools that can be exposed through MCP under Goose's permission engine.
+- **Interpreter Workstation** remains a reference for structured permissions and durable goals, but its approximately 793 MiB Windows installer conflicts with HLNA's lightweight requirement unless a genuinely smaller modular build is proven.
+
+The next gate is one focused Windows comparison: Goose Desktop with Auto disabled, telemetry removed and a constrained Pan-derived MCP automation server versus oi-kit hosted in Tauri. Validate local Ollama, exact-action approvals, unknown-tool denial, changed-argument reapproval, cancellation, persistence, and installer size. No implementation or foundation selection is authorized by this audit update.
