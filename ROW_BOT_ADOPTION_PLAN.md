@@ -1,0 +1,78 @@
+# Row-Bot Adoption Plan and Proof-of-Fit Gates
+
+**Status:** Conditional recommendation only. Row-Bot is the leading whole-assistant candidate, but it has not been selected. No Row-Bot application code has been copied into Assistant_v2.
+
+## Why Row-Bot leads the current shortlist
+
+- Apache-2.0 and actively maintained; latest inspected release 5.4.0 (29 November 2026).
+- Broadest feature coverage in the current shortlist: local/cloud models, memory, adaptive learning, skills, workflows, MCP, browser automation, computer use, voice, channels, scheduling and subagents.
+- More developed learning lifecycle than a basic memory summarizer: deterministic correction capture, held-out examples, nightly diagnosis, tested skill proposals and user approval.
+- Strong application-level security architecture: authenticated localhost API, device-bound sessions, policy-bound native grants, exact tool approvals, unknown MCP effects locked, and unattended Ask actions refused when nobody can approve.
+- Managed llama.cpp runtime with pinned/checksummed downloads, hardware-aware fitting, one model at a time, loopback-only offline inference, process-tree ownership and idle GPU release.
+- Self-contained Windows installer with embedded Python and prebuilt UI assets; Node is build-time only. Portable Node/uv runtimes can be installed privately for MCP servers.
+- Existing Ollama support means the user's current model can remain the preferred provider.
+
+## Reuse if selected
+
+Keep the mature upstream application rather than rebuilding its whole UI and agent runtime:
+
+- Desktop UI and local application server.
+- Agent loop, tool catalog, progressive tool discovery and context compaction.
+- Model/provider abstraction, Ollama connector and managed llama.cpp runtime.
+- Memory store, learning capture, held-out evaluation, skill proposals and release/rollback lifecycle.
+- MCP client, managed Node/uv runtimes, server catalog and per-tool approval UI.
+- Browser automation, voice pipeline, channels, scheduling and specialist agents as optional capabilities.
+- Session/authentication layer, permission center and approval activity history.
+
+## Required HLNA changes
+
+### Resource and model profile
+
+- Keep Ollama as preferred provider; managed llama.cpp is the fresh-install fallback.
+- One loaded model, one inference request and one active agent in Low Power.
+- Use the known Qwen3.5 2B Q4 model as the first local baseline. Row-Bot Agent Mode requires 32K context; the user's existing 16K configuration is Chat Only. The Qwen3.5-2B model supports a larger native context, so test a fixed 32K setting rather than Auto 65K.
+- Use the small-context profile: core tools/bridges only, tool_search/tool_invoke for the rest, concise schemas and a few relevant memories.
+- Keep Qwen3.5 in non-thinking/provider-default mode.
+- Use FTS-first memory; smaller embeddings only when needed, CPU-only and auto-unloaded.
+- Disable Dream Cycle, automatic two-hour memory extraction and nightly LLM reflection by default in Low Power. Keep deterministic correction/event capture available and let the user enable scheduled reflection.
+- Personal-model fine-tuning off. The smallest current Row-Bot local training tier requires 16 GB VRAM; the known 4 GB GPU should use lessons and skills, not weight training.
+- Stop the managed model after a configurable idle period (shorter than upstream's 30 minutes in Low Power). Preserve a visible option to keep it warm.
+
+### Security and privacy
+
+- Set every new conversation to Ask, not upstream Auto. Hands-off remains unavailable until the user explicitly enables a narrowly scoped mode.
+- Disable ordinary host shell execution by default. Model-generated code must use a fail-closed OS sandbox; no silent host fallback.
+- Replace Docker-only Developer isolation with Windows AppContainer/Job Object and Linux Landlock/seccomp/cgroup or another verified backend. Add explicit CPU/RAM/PID caps.
+- Run all stdio MCP and plugin processes in the same OS sandbox. Keep Row-Bot's private runtime, hash-pinned dependencies, minimal environment, source revision and process-tree ownership protections.
+- Disable install-count telemetry by default and remove the CUA Driver integration. Replace computer use with Windows UI Automation + Windows.Graphics.Capture and Linux XDG Desktop Portal/PipeWire/EIS.
+- Keep API access localhost-only; remote access stays off unless explicitly configured.
+- Preserve per-tool approval and policy revision binding. Do not let learning, plugins or the model change permissions.
+
+### Platform and packaging
+
+- Windows first: reuse the self-contained Inno Setup package, verify WebView2 on a clean Windows 10/11 image, retain no-admin per-user installation, and expose local model downloads as explicit user actions.
+- CachyOS later: the upstream Linux tarball is self-contained but defaults to browser/no-tray mode and has a command-line bootstrapper. Build a polished native desktop package and portal-based screen/computer adapters; validate KDE Plasma Wayland.
+- Keep all source, patches, build scripts, installers, tests and releases in Assistant_v2.
+
+## Proof-of-fit gates before foundation selection
+
+The goal is one focused validation pass, not a long custom test cycle.
+
+1. **Local model:** Connect the existing Ollama Qwen3.5 2B Q4 model at fixed 32K. Confirm Agent Mode, tool discovery, one simple file action, one browser action and correct approval prompts. Record prompt token use and response speed.
+2. **Resource profile:** Measure idle app RSS/CPU with no model loaded; then measure one chat, one browser task and one learning reflection separately. Confirm the model unloads and VRAM returns after the idle timeout. Do not infer runtime cost from installer size.
+3. **Fresh Windows install:** Install on a clean Windows 10/11 image without Python, Node, Git, Docker or Ollama. Confirm the app opens, local runtime setup is guided, and no install-time network access is required.
+4. **Security changes:** Verify host shell is unavailable by default, unknown MCP effects require approval, no-approver actions refuse, MCP/plugin processes fail closed without sandbox, and all telemetry is off.
+5. **Platform path:** Confirm that the Linux packaging plan can provide a native KDE Wayland app without requiring users to install development tools manually.
+
+No numeric RAM ceiling is fixed yet because the application baseline has not been measured. The pass/fail review should focus on: near-zero idle CPU, no automatic model calls in Low Power, no resident model after idle shutdown, acceptable 2B tool performance, and no loss of access to optional capabilities.
+
+## Fallback if Row-Bot fails
+
+- **LaRuche:** second whole-app option if a Rust/Tauri foundation proves materially lighter. It needs a new approval broker because MCP/CLI/background routes bypass or weaken the chat approval path.
+- **PicoClaw:** possible lightweight Go agent backend if the user later accepts a custom desktop shell and a larger integration effort. Its ToolApprover hook is promising, but the hook must be mandatory and the project is less active.
+- **Athen:** keep as a native-shell reference, not a current foundation recommendation; its release activity is stale and its MCP/shell security paths need work.
+- **Sentient:** approval/provenance reference only until the user explicitly chooses whether AGPL-3.0-only is acceptable.
+
+## Decision
+
+Row-Bot is the leading candidate to validate, not yet the selected foundation. If it passes the focused resource and security gates, it offers the shortest reuse-first path to the full HLNA feature vision. If it fails, use the evidence above to choose LaRuche or a lightweight Go/Rust composition rather than forcing Row-Bot to fit.
