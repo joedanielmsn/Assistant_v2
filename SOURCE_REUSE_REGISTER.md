@@ -301,3 +301,16 @@ This narrows the immediate desktop-chat exposure claim but does not remove the b
 Goose Desktop is now a legitimate additional whole-app candidate, not merely a runtime reference. It is more actively released and has a much more substantial ecosystem than Pan-Agent, with a moderate rather than huge Windows installer. Its main mismatches are Electron instead of Tauri, Auto-mode default approval, no built-in Windows desktop control, and telemetry code/features that must be excluded for HLNA. The oi-kit agent crate remains useful as the lower-level Rust embedding option.
 
 No foundation selected; no code copied or merged.
+
+
+## 14. Superseding Pan-Agent stock desktop tool-exposure finding (29 November 2026)
+
+This section supersedes any earlier wording that described Pan-Agent as a nearly complete desktop agent with all registered tools available from its normal chat UI.
+
+The stock desktop Chat.tsx sends messages, stream=true and session_id only. It does not send the optional Tools array. The gateway does not populate a default tool schema list; it forwards req.Tools directly to the LLM client. The /v1/tools endpoint only returns name, label, description and enabled status, not JSON schemas. The /tools slash command simply displays that catalog. The toggle handler is 501 Not Implemented.
+
+Therefore the standard desktop chat UI does not currently expose the 24 registered Go tools through the normal function-calling request path. The backend can dispatch tools for API clients that supply their own function schemas, but this is not the same as a working out-of-box desktop agent. This is a substantial product gap for HLNA's intended computer-assistant experience.
+
+**Revised Pan-Agent role:** retain it as a source of Tauri/React shell patterns and Windows-native Go automation tools (keyboard, mouse, window_manager, screenshot/OCR), not as the presumed ready-made HLNA agent foundation. Those tools can be wrapped as a constrained MCP server for a different agent runtime, with a single upstream permission engine controlling calls. This approach would require a small adapter and explicit policy metadata; it avoids inheriting Pan's incomplete chat tool exposure and unauthenticated local API boundary.
+
+This finding, combined with the earlier default-allow and release/provenance issues, removes Pan-Agent from first place as an unmodified whole-app foundation. No code copied or merged.
