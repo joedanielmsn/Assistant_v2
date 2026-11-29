@@ -98,3 +98,52 @@ This register is not legal advice. If a license creates material uncertainty for
 - Recent release inspected: v0.2.264 (26 November 2026), with Linux and Windows assets.
 - Project source license: Apache-2.0; docs CC BY 4.0; pinned submodules, runtime binaries, and models retain their own terms.
 - Risks: Electron host, Node/pnpm/Bun/Rust/submodule build surface, OIX runtime pinning, native Wayland capability not yet verified.
+
+
+## 7. Deeper source inspection — Windows-first follow-up (29 November 2026)
+
+### Interpreter Workstation — strengthened whole-app candidate
+- Upstream: https://github.com/openinterpreter/interpreter-workstation
+- Official release inspected: v0.2.264, release commit `e22af82b1ff32fb61f4c827e091733d28626bf03` (26 November 2026).
+- Additional current-main source inspection reference: `10cae6fbe462468f82474b6bd03ca6b75530bf38` (used for policy/source searches; pin the exact release commit before any adoption).
+- License: Apache-2.0 for project source; project documentation CC BY 4.0. Pinned submodules, OIX runtime, models, and dependencies retain their own licenses.
+- Relevant inspected paths/docs:
+  - `README.md` — shell/runtime ownership split, OIX pinning, shared home, build requirements.
+  - `docs/overlay-architecture.md` — one approval queue; structured grant key includes owner, source kind, server, capability, workspace path, window session, and target scope; per-agent permissions narrow global ceilings.
+  - `docs/releases.md` — official build provenance, Authenticode signing, SHA256 sums, SBOM and GitHub attestations.
+  - `server/routes/agent.ts`, `src/ipc.ts` — host and access boundaries to inspect further before adoption.
+  - CUA driver and Windows-specific smoke-test paths identified through source search; Windows UI Automation is an explicit implementation target.
+- Windows evidence: public official releases are published for Windows and Linux; release page identifies Windows artifacts and provenance. First-launch flow supports workspace selection, provider/model profile selection (including Ollama), and OS permission prompts.
+- Build burden: Node 22, pnpm 9, Bun, Rust/Cargo, Git submodules, and downloading pinned OIX plus other runtime assets. This is not a lightweight source build.
+- Security/policy assessment: best documented structured approval design among the current whole-app finalists. Its approval queue and target-bound grants are useful patterns; still inspect actual enforcement paths and denial parity before treating it as a security guarantee.
+- Platform caveat: Windows UI Automation is supported. Linux computer-use documentation identifies X11/accessibility; native Wayland remains unproven.
+- Current assessment: most complete policy/workspace/Windows distribution candidate; Electron and dependency footprint remain meaningful costs.
+
+### Goose / oi-kit — exact embedding boundary inspected
+- Upstream: https://github.com/aaif-goose/goose
+- Inspected revision: `c546eaa1cd02696e4cd628e203df51429e158175`.
+- Workspace version at that revision: `1.61.0`; Rust minimum `1.95.0`; workspace license Apache-2.0.
+- `oi-kit-agent` crate version: `0.1.0-alpha.16`; its related oi-kit crates are pinned to matching alpha versions.
+- Relevant inspected paths:
+  - `crates/oi-kit-agent/README.md` — ordered operation/state-machine API, session loader/effect handler, tool providers, approvals, cancellation and compaction.
+  - `crates/oi-kit-agent/src/tool_approval.rs` — `ToolApprovalOperation`, `Allow`/`Deny`/`Ask`, persisted confirmation messages and pause while approvals are pending.
+  - `crates/oi-kit-providers/src/ollama.rs` — first-party Ollama provider implementation.
+  - `crates/oi-kit-agent/Cargo.toml` — crate dependency and feature surface.
+  - Root `Cargo.toml` — workspace Rust minimum and Apache-2.0 license.
+- Important semantics: approvals are optional; tool execution is allowed unless the host explicitly inserts and implements `ToolApprovalOperation`. This is a strong extension point, not a ready-made HLNA permission center.
+- Cancellation caveat: the state machine drops the active future and finalizes pending tool responses, but the docs explicitly warn that dropping a future cannot undo external actions or stop blocking work already started. HLNA must own subprocess cancellation, process-tree cleanup, and compensation for external effects.
+- API maturity: oi-kit is alpha-versioned and actively evolving. Pin the revision and crate set; do not rely on Goose application internals as stable public APIs.
+- Current assessment: best Rust embedding candidate if HLNA accepts building its own UI, persistence adapter, host services, permission policy, tools and packaging.
+
+### Pan-Agent — canonical-source check status
+- The GitHub project README identifies GitLab as the source of truth and GitHub as the CI/release mirror.
+- Direct access to the canonical GitLab project was unavailable during this pass, so no file-for-file canonical comparison was completed.
+- Do not treat mirror-only evidence as final provenance verification. Before adoption, obtain a canonical source snapshot or maintainer-confirmed commit mapping and compare the security, approval, Windows tools, and packaging paths.
+- Existing mirror evidence remains: MIT stated license; Tauri v2/React + Go; native Windows user32 PC-control; unsigned Windows NSIS/MSI packages; unauthenticated localhost API; restrictive-permission plaintext .env credentials; X11/XWayland-only Linux PC control.
+- Current assessment: remains the closest architectural fit and potentially quickest base, but the security boundary and provenance questions are not resolved.
+
+### Comparative implication
+- Workstation leads on ready-made structured workspace/agent permissions and verified Windows release process.
+- Pan-Agent leads on matching the desired Tauri/React shell and compact Go-backed app, but requires substantial security remediation and canonical provenance verification.
+- oi-kit leads on clean Rust runtime embedding and explicit host ownership, but leaves more product assembly to HLNA.
+- No foundation selected. No code copied or vendored.
