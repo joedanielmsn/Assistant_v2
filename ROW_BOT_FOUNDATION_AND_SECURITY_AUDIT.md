@@ -185,6 +185,19 @@ The learning system is a particularly strong fit for HLNA's original goal. A dee
 
 **Best reusable ideas:** structured event capture, a separate learning store, provenance and deletion ownership, held-out evaluation, memory review, reversible skill releases, and a quiet background writer that exits when idle. Keep routine preference/pattern learning deterministic; reserve LLM calls for occasional reflection and skill proposals.
 
+### Adaptive learning: what is cheap and what costs inference
+
+Row-Bot's learning system is more than a nightly memory summary. It separates four workloads:
+
+1. **Capture (cheap, per turn):** model/tool/approval seams enqueue small references. A single daemon writer serializes, redacts and persists records off the active turn. It starts on the first item, exits when idle, and does not keep a database handle between batches. Confirmed corrections are classified with conservative fixed rules rather than a model call.
+2. **Diagnosis (model calls, scheduled):** during quiet hours, the runner groups user corrections, retries, denied/stopped actions and failed steps. It makes at most six issue-diagnosis calls per night at the lowest effort, then drafts a lesson, workflow behaviour or skill proposal. Drafts are not activated immediately.
+3. **Evaluation (bounded model/tool work):** proposed changes are tested against held-out user corrections and task packs in throwaway workspaces, with executable verifiers preferred over judge models. Equal budgets and fixed metrics compare a change against no change. A passing proposal is presented for user review/approval; learning cannot change permissions, tools, goals, limits or hidden tests.
+4. **Experimental learning and personal-model training (optional, expensive):** method-vs-method trials require a substantial new-problem threshold and reserve part of the monthly token budget. Personal-model fine-tuning requires a separate engine, weights, datasets and GPU room; it is not the mechanism needed for ordinary adaptive behaviour.
+
+**Important distinction:** HLNA can preserve the useful adaptive-learning loop without continuously running a second agent or training model weights. Keep capture and correction detection on; defer diagnosis, drafting and evaluation until user-configured quiet hours; cap model calls and stop immediately when the user returns. Leave experimental method comparison and personal-model fine-tuning off by default. This preserves learning from use while keeping the active chat model as the only normal inference workload.
+
+Memory extraction and Dream Cycle are separate from learning capture. Extraction turns eligible conversation messages into structured memories; Dream Cycle periodically reconciles similar memories and inferred relationships. Neither is required to capture corrections for the learning system. HLNA should keep these schedules independently configurable and avoid launching either in Low Power unless explicitly enabled.
+
 ### Startup work and resident background services
 
 A source-level pass through app.py shows a broad startup sequence, even before the user requests a feature:
