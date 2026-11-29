@@ -234,3 +234,10 @@ Recovery supports receipts/reversers for filesystem write/delete, shell, browser
 The GitHub mirror's current main HEAD is still the 30 Apr 2026 commit; v0.6.6 is the latest public release. The README says Phase 13 is in progress, but the Phase 13 design file says planned/design-only/no implementation as of 26 Apr 2026. This discrepancy needs clarification from maintainers before adoption. No application code has been copied or changed.
 
 **Conclusion:** Pan-Agent remains a useful candidate and low-footprint reference, but it is not safe to adopt as-is. A default-deny capability policy, operation-level risk classification, a separate unattended policy, actual tool-disable controls, end-to-end journal receipts, stronger local process boundary, and verified canonical-source parity are required before it can pass HLNA's foundation gate.
+
+
+## Addendum — Interpreter Workstation package size attribution (29 November 2026)
+
+Workstation v0.2.270 Windows installer: 831,623,816 bytes (~793.1 MiB). Source audit confirms Windows excludes Qwen ASR bundling (Windows voice uses Moonshine), so the large installer is not explained by a bundled Qwen model. The build pins OIX rust-v0.0.65; the corresponding Windows x64 OIX package archive is 249.7 MiB compressed and includes the runtime package's binaries and Codex support structure. The installer also includes pdfcpu, JS REPL, browser-extension relay, simple-interface runtime and their dependencies, plus Electron app assets.
+
+A bootstrap installer could defer OIX/auxiliary runtime downloads until first use, reducing initial installer size but not total downloads or installed disk footprint. Removing OIX would mean replacing the agent runtime, not just trimming packaging. No measured slim package exists yet. Keep Workstation as a policy/runtime reference rather than the lightweight default candidate.
