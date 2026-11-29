@@ -6,10 +6,11 @@
 
 ## 1. Decision summary
 
-**No foundation selected.** The current whole-assistant shortlist is LaRuche and Sentient; Conduit is a strong desktop trust-boundary/workspace reference but not a complete personal assistant. Pan-Agent and JARVIS remain selective component/Windows references. Operance, Touri and Arapuca are focused action/isolation references. Goose/oi-kit and Interpreter Workstation remain earlier research candidates, not current leading recommendations.
+**No foundation selected.** The whole-assistant shortlist now includes LaRuche, Sentient and **Athen**. Athen is the most promising lightweight native candidate found so far (Rust/Tauri, Ollama/llama.cpp, Windows and CachyOS packaging), but it is alpha and its risk/approval and sandbox paths need deeper source audit. Conduit remains a strong desktop trust-boundary/workspace reference but not a complete personal assistant. Pan-Agent and JARVIS remain selective component/Windows references. Operance, Touri and Arapuca are focused action/isolation references. Goose/oi-kit and Interpreter Workstation remain earlier research candidates, not current leading recommendations.
 
 | Candidate | Best potential role | Current recommendation |
 |---|---|---|
+| Athen | Lightweight Rust/Tauri personal assistant; Ollama/llama.cpp; native Windows and CachyOS packages | New whole-assistant finalist; alpha, feature gaps and exact-action security broker need validation |
 | LaRuche | Complete Rust/Tauri personal assistant | Serious whole-app candidate; permission semantics and direct MCP/CLI dispatch require security-core replacement |
 | Sentient | Complete personal assistant with shared approval loop | Serious candidate/reference; AGPL-3.0-only, alpha, plan-level task consent and unattended-route gaps require resolution |
 | Conduit | Rust-owned desktop trust boundary and workflow workspace | Security architecture reference or conditional shell base; not a complete personal assistant |
@@ -22,7 +23,7 @@
 | sherpa-onnx | Offline voice primitives | Optional subsystem candidate |
 | Screenpipe | Screen context capture | Not core; optional only after licensing/performance review |
 
-See [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md), [SANDBOX_RUNTIME_RESEARCH.md](SANDBOX_RUNTIME_RESEARCH.md), and [UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) for the latest source-level evidence.
+See [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md), [SANDBOX_RUNTIME_RESEARCH.md](SANDBOX_RUNTIME_RESEARCH.md), and [UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) for the latest source-level evidence. See [LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) for Athen, Row-Bot, Sinapsis and DreamCycle.
 
 ## 2. Pan-Agent
 
