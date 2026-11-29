@@ -104,3 +104,8 @@ Next: evaluate integration cost for (A) LaRuche runtime + new broker, (B) Sentie
 ## Updated candidate evaluation criteria — 29 November 2026
 
 Installer size is no longer a major optimization target. The user's requirement is that HLNA should not take a performance hit during use. Evaluate package size as a secondary convenience factor only. Prioritize measured or credible runtime performance: idle CPU/RAM, startup, UI and action latency, local inference VRAM/RAM and throughput, background voice/indexing/screen-awareness costs, gaming impact, and concurrent tasks. A larger bundled application/runtime is acceptable if it improves fresh-install reliability without materially degrading runtime performance.
+
+
+## Runtime-performance research milestone — 29 November 2026
+
+Created `PERFORMANCE_AND_RUNTIME_PROFILE.md` after inspecting process manifests and runtime code paths for LaRuche, Sentient, Conduit, Pan-Agent and JARVIS. The note distinguishes installed footprint from always-running processes and documents background timers, lazy voice loading, metrics polling and optional indexing. It defines a fair benchmark protocol for Windows first and CachyOS later. No candidate has been called faster without measurements. Next: cost the hybrid integrations and create a reproducible benchmark harness/measurement checklist; continue security audit and licensing review before any foundation choice.
