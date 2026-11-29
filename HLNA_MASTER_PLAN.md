@@ -374,3 +374,12 @@ A source-level audit of [Moltis](MOLTIS_AND_IRONCLAW_FOUNDATION_AUDIT.md) and [I
 Moltis has a broad personal-assistant runtime and separate GPUI desktop client, but the inspected release has no Windows desktop client. Its automatic sandbox can fall back to restricted-host or no isolation; do not adopt that behavior. IronClaw has a strong default-deny, exact-invocation capability architecture and Windows MSI, but no native desktop shell; its current Reborn sandbox crate says the production process-execution constructor is not wired.
 
 Continue evaluating candidates before selection. The likely direction remains an HLNA-owned permission/capability broker, with reusable assistant runtime and desktop components selected independently. Windows packaging and a no-prerequisite desktop experience remain first priority; CachyOS KDE Wayland remains required later. No code copied and no foundation selected.
+
+
+## Research update — Hermes Agent / Desktop (30 November 2026)
+
+Hermes Agent / Desktop has been added as a high-priority Windows-first candidate. It offers a native Electron/React desktop backed by a broad shared runtime, local Ollama support, and a bundled Windows MSIX containing its Python/Node runtime and dependencies. The packaged MSIX requires Windows 11 22H2 or later; Windows 10 uses a more involved source installer. Current Linux desktop release publication is not established, so CachyOS remains a separate proof requirement.
+
+The project's own security policy explicitly says OS-level isolation is the only security boundary against an adversarial LLM. Its default terminal backend is host execution; terminal-only sandboxing does not contain code execution, MCP subprocesses, plugins, hooks or skills. Whole-process wrapping requires Docker/Compose or NVIDIA OpenShell. Hermes's approval UX and unattended fail-closed behaviors are useful references, but its in-process approval heuristics must not become HLNA's security kernel.
+
+**Planning consequence:** compare Hermes and LaRuche as Windows desktop/runtime candidates, while retaining an HLNA-owned capability broker and fail-closed sandbox strategy as independent requirements. Do not select or fork either before a packaging, resource, execution-route and license review. Detailed evidence: [HERMES_AGENT_DESKTOP_FOUNDATION_AUDIT.md](HERMES_AGENT_DESKTOP_FOUNDATION_AUDIT.md).
