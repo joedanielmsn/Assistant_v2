@@ -122,3 +122,8 @@ The computer-use-rs crate is not sufficient alone for native Wayland (docs state
 
 ### Wayland adapter validation caveats (29 Nov 2026)
 The deeper lamco-portal audit found that its defaults request persistent permissions plus keyboard/pointer and monitor/window access. HLNA must override to least privilege: visual-only ScreenCast without input, separate opt-in control/clipboard, application-lifetime permission persistence by default, and session teardown on pause/stop. Portal live integration tests are ignored in CI, so source/CI review is not enough; validate the actual KDE portal and PipeWire behavior on CachyOS. A recent PipeWire threading fix confirms this path needs runtime profiling, not just API integration.
+
+
+## Integration effort and license milestone — 29 November 2026
+
+Created INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md. The current direction is one assistant runtime plus HLNA-owned security broker and native adapters, not a merge of multiple whole applications. Keep LaRuche and Sentient as leading whole-app routes pending deeper coupling analysis. Conduit remains a security-shell reference. Need resolve HLNA distribution license before any AGPL source reuse; no code has been copied. Next: map all LaRuche/Sentient authorization entry points and measure the amount of security code that must be replaced, then make a concise final comparison for the user.
