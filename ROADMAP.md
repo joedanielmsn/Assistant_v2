@@ -7,7 +7,7 @@
 **Exit:** One authoritative product direction; no stale repo split or conflicting platform priority.
 
 ## Stage 1 — Finish foundation and license selection
-**Work:** Complete source-level comparison of LaRuche, Sentient and Conduit, with Pan-Agent/JARVIS and focused adapter projects as selective references. Inspect all invocation paths, approvals, sandboxing, Windows-first packaging, Ollama tool calling on target hardware, maintenance burden, and exact licenses.  
+**Work:** Complete source-level comparison of Row-Bot, LaRuche, Sentient and Athen as whole-assistant candidates, with PicoClaw as a possible lightweight Go agent backend and Conduit/Plumbq as trust-boundary references. Compare Pan-Agent/JARVIS and focused adapters selectively. Inspect all invocation paths, approvals, sandboxing, Windows-first packaging, local-model/runtime bundling, Ollama tool calling on target hardware, idle/active resource profiles, maintenance burden, and exact licenses.  
 **Exit:** One evidence-backed foundation recommendation with pinned source revision, integration boundaries, replacement plan, license implications and known gaps. Present the major decision to the user before integrating a foundation.
 
 ## Stage 2 — Focused Windows proof of fit
