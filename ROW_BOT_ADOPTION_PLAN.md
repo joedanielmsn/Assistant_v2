@@ -1,6 +1,6 @@
 # Row-Bot Adoption Plan and Proof-of-Fit Gates
 
-**Status:** User approved proceeding with Row-Bot v5.4.0 as the foundation direction on 30 November 2026. Adoption is staged and remains conditional on exact-source/licence verification and focused proof-of-fit. LaRuche v1.7.0 is the fallback. No Row-Bot application code has been copied into Assistant_v2.
+**Status:** User approved proceeding with Row-Bot v5.4.0 as the foundation direction on 30 November 2026. The user currently has a new Windows-only environment and cannot access the former CachyOS setup. All immediate development and proof-of-fit work must run on Windows. Adoption remains conditional on exact-source/licence verification and focused proof-of-fit. LaRuche v1.7.0 is the fallback. No Row-Bot application code has been copied into Assistant_v2.
 
 ## Why Row-Bot leads the current shortlist
 
@@ -106,7 +106,7 @@ The goal is one focused validation pass, not a long custom test cycle.
 2. **Resource profile:** Measure idle app RSS/CPU with no model loaded; then measure one chat, one browser task and one learning reflection separately. Record model VRAM/RAM at 16K and 32K, confirm unload releases VRAM, and repeat while a game is running only if the user wants to test that workload. Do not infer runtime cost from installer size.
 3. **Fresh Windows install:** Install on a clean Windows 10/11 image without Python, Node, Git, Docker or Ollama. Confirm the app opens, local runtime setup is guided, and no install-time network access is required.
 4. **Security changes:** Verify host shell is unavailable by default, unknown MCP effects require approval, no-approver actions refuse, MCP/plugin processes fail closed without sandbox, and all telemetry is off.
-5. **Platform path:** Confirm that the Linux packaging plan can provide a native KDE Wayland app without requiring users to install development tools manually.
+5. **Platform path (deferred):** Keep the Linux packaging design documented, but do not block Windows proof-of-fit on inaccessible CachyOS hardware. Validate native KDE Wayland packaging when a Linux environment becomes available.
 
 No numeric RAM ceiling is fixed yet because the application baseline has not been measured. The pass/fail review should focus on: near-zero idle CPU, no automatic model calls in Low Power, no resident model after idle shutdown, acceptable 2B tool performance, and no loss of access to optional capabilities.
 
@@ -126,7 +126,7 @@ Row-Bot is the leading candidate to validate, not yet the selected foundation. I
 
 The exact v5.4.0 release is pinned to commit 29f38e47f76e41ba86e866b5d91454f4fd4899c1 (Apache-2.0). The release tag object is unsigned, but the target commit is GitHub-verified as signed. The published Windows installer is 433,819,528 bytes and the Linux x86_64 tarball is 819,087,223 bytes. The Windows Inno Setup package bundles embedded Python and runtime dependencies; Node is required only when building the client/package. The package does not download Python packages during installation.
 
-The Windows launcher uses pywebview. Its Chromium renderer depends on WebView2 Runtime, which is included with Windows 11 and most Windows 10 installations but is not guaranteed on every Windows 10 device. HLNA's installer must detect and provision WebView2 or provide a verified fallback. The current upstream installer script does not itself make that dependency a documented guaranteed component.
+The Windows launcher uses pywebview. Its Chromium renderer depends on WebView2 Runtime, which is included with Windows 11 and most Windows 10 installations but is not guaranteed on every Windows 10 device. HLNA's installer must detect and provision WebView2 or provide a verified fallback. For developers building the installer from source, the upstream PowerShell builder additionally requires Node v24.15.0 exactly, Python 3.13.2 by default, Visual Studio Build Tools with the C++ x64 workload, and Inno Setup; these are build-machine requirements, not end-user requirements. The current upstream installer script does not itself make that dependency a documented guaranteed component.
 
 Row-Bot 5.4.0 Learning is enabled by default. It captures the user's corrections, stopped replies, retries, declined actions and failures; it excludes other people's chats, incognito chats, autonomous work and secrets. Quiet-hours analysis has a default monthly model-call budget of 2M tokens, with Ask First for applying changes. Experimental learning and personal-model training are separate opt-ins. HLNA Low Power should preserve cheap capture but set the Learning model-call budget to zero by default; Balanced and Full can expose user-configurable quiet-hours budgets. This keeps adaptive learning available without scheduling inference on the reference 4 GB GPU by default.
 
@@ -136,3 +136,8 @@ The no-telemetry requirement is stricter than upstream:
 - Update checks and explicitly enabled model/app catalogs are service contacts rather than install telemetry; document them and make optional connections visible.
 
 The exact final reuse boundary, security policy, resource profile and implementation sequence are in [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md).
+
+
+## Current Windows-only development environment
+
+The user's current machine is a fresh Windows environment. Treat Windows as the only available build/test platform until told otherwise. The immediate plan is to clone/init the pinned submodule on Windows, install the exact build-time toolchain in an isolated and reproducible way, run the smallest supported frontend/backend build, and then perform the focused proof-of-fit. Do not require Node 26/npm 12 from the prior machine: the pinned frontend explicitly declares Node >=24.15.0 <25 and npm >=11 <12, and the installer script checks for Node v24.15.0 exactly. Linux/CachyOS packaging and validation are deferred, not dropped.
