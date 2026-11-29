@@ -12,13 +12,13 @@ This repository is the planning and architecture workspace for **HLNA v3**. It i
 6. [Source Reuse Register](SOURCE_REUSE_REGISTER.md) — provenance, licenses, exact paths, and integration method.
 7. [Architecture Decision Log](ARCHITECTURE_DECISIONS.md) — accepted decisions and open choices.
 8. [Execution Roadmap](ROADMAP.md) — stages and exit criteria.
-9. [Expanded Candidate Research Audit](CANDIDATE_EXPANSION_AUDIT.md) — Sentient, Conduit, Personal Jarvis/Dodaios, Goose, Monaw, NOVA, Pan-Agent and Interpreter Workstation.
+9. [Expanded Candidate Research Audit](CANDIDATE_EXPANSION_AUDIT.md) — LaRuche, Sentient, Conduit, Dodaios, Goose and other candidates, with source-level security findings.
 
 ## Current direction
 
 - Reuse-first, but evidence-led: reuse mature whole applications or components when they genuinely reduce work without inheriting unacceptable security, licensing, maintenance or platform problems.
 - All previous technology preferences are revisable. Tauri/Electron, Rust/Go/Python, and every foundation candidate remain open to evidence.
-- The expanded shortlist is Sentient, Conduit, Personal Jarvis/Dodaios, Goose Desktop/oi-kit, with Monaw, Pan-Agent, NOVA and Interpreter Workstation as selective references. No foundation has been selected.
+- The expanded shortlist now includes LaRuche, Sentient, Conduit, Personal Jarvis/Dodaios and Goose Desktop/oi-kit. Monaw, Pan-Agent, NOVA, Interpreter Workstation, xopc, Thoth, SenClaw, Nekko Agent and zanto remain selective/exploratory references. No foundation has been selected.
 - HLNA owns its identity, privacy posture, permissions, data ownership and final user experience.
 - Local-first, local models by default, cloud opt-in, no telemetry.
 - Windows is the current first validation platform; Linux/CachyOS remains required.
@@ -31,4 +31,4 @@ See [HLNA_MASTER_PLAN.md](HLNA_MASTER_PLAN.md) for the authoritative product pla
 
 ## Current work — 29 November 2026
 
-Stage 1 source audit has narrowed the decision. See [Initial Source Audit](INITIAL_SOURCE_AUDIT.md) and [Foundation Comparison](FOUNDATION_COMPARISON.md) for the latest findings. The next step is a narrow Windows proof-of-fit, not a full implementation.
+Stage 1 source audit has broadened and narrowed the decision in parallel: LaRuche is now a serious Tauri/Rust candidate, but its MCP/CLI paths bypass chat approvals. The See [Initial Source Audit](INITIAL_SOURCE_AUDIT.md) and [Foundation Comparison](FOUNDATION_COMPARISON.md) for the latest findings. The next step is a narrow Windows proof-of-fit, not a full implementation.
