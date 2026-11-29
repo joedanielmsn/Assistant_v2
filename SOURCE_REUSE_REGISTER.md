@@ -263,3 +263,14 @@ Pan-Agent remains attractive as a small whole-app base, but the inspected mirror
 - Replacing OIX with a different runtime would be a real architecture change, not a packaging tweak. It would sacrifice Workstation's integrated runtime unless HLNA separately reimplements the relevant host interfaces and behavior.
 - For HLNA, Workstation remains a strong policy/runtime reference but its current all-in-one package conflicts with the lightweight installer goal. A modular installer is a possible future experiment, not yet a demonstrated fix.
 
+
+
+## 12. Pan-Agent built-in desktop chat tool-exposure clarification (29 November 2026)
+
+A second pass traced the frontend request, gateway request schema and LLM client. The built-in desktop Chat.tsx sends messages, stream=true and an optional session_id to /v1/chat/completions; it does **not** send a tools array. The gateway's chatRequest accepts an optional Tools array and forwards it to llm.Client.ChatStream, which simply serializes the supplied array into the provider request. Thus the approval/dispatch audit applies to API callers that provide function schemas (and any other caller that supplies them), not proof that the normal desktop chat currently exposes all 24 registered tools to the model.
+
+The /v1/tools endpoint and /tools slash command enumerate the registered tools, but this is a catalog, not evidence that those schemas are included in the chat request. The source comment for the tool toggle handler says it returns 501 Not Implemented; the catalog marks all registered tools enabled. Slash commands such as /tools and /memory are handled locally by the UI; they do not add tool definitions to the LLM request.
+
+This narrows the immediate desktop-chat exposure claim but does not remove the backend design flaw: any API client can submit tool schemas for registered names, and executeToolCall gates only five names. The direct-dispatch bot loop also remains in source; runAgentLoop currently calls ChatStream with nil tool definitions, so reachability depends on provider behavior or another caller/context, but any returned tool_call is dispatched without approval. Treat this as a latent bypass path requiring a single shared policy enforcement point, not as evidence that the standard desktop UI is presently exposing every tool.
+
+**Audit wording correction:** distinguish (1) tools registered/catalogued, (2) tools supplied by a particular client in its Tools array, and (3) tools actually dispatched. Do not conflate the three.
