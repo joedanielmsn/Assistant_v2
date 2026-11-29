@@ -185,6 +185,25 @@ The learning system is a particularly strong fit for HLNA's original goal. A dee
 
 **Best reusable ideas:** structured event capture, a separate learning store, provenance and deletion ownership, held-out evaluation, memory review, reversible skill releases, and a quiet background writer that exits when idle. Keep routine preference/pattern learning deterministic; reserve LLM calls for occasional reflection and skill proposals.
 
+### Startup work and resident background services
+
+A source-level pass through app.py shows a broad startup sequence, even before the user requests a feature:
+
+- Stability hooks and the local performance monitor start at launch. The monitor ticks every 2 seconds for event-loop lag, logs RSS/VMS/thread count every 60 seconds, and walks Python object counts hourly.
+- The shared tools/knowledge-graph/MCP import set is warmed before background workers start.
+- Memory extraction and Dream Cycle schedulers are started on every normal launch; actual LLM work is idle/quiet-window gated. The learning runner starts when learning is enabled (upstream default is enabled).
+- Workflow scheduler, updater scheduler, integration catalog scheduler, plugin runtime refresh and enabled-MCP discovery are started.
+- All channel adapter modules (Telegram, Slack, SMS, Discord and WhatsApp) are imported at startup so they self-register, even though live channel auto-start only happens for explicitly configured channels.
+- An apps prewarm task is scheduled in the background. Configured channels and tunnels may auto-start only if previously enabled.
+
+Most of this is useful product infrastructure, but the resident-service count is larger than a minimalist chat client. For HLNA Low Power, retain crash recovery and essential state repair, but:
+- Import only enabled channel adapters; load plugins and MCP servers on first use or when explicitly enabled.
+- Skip app prewarm unless an integration is opened.
+- Keep the event-loop monitor but lower its cadence; make object-count walks manual/diagnostic-only.
+- Do not start Dream Cycle, automatic memory extraction or learning reflection until the user enables a quiet-hours schedule. Keep cheap structured learning capture separate.
+- Start the task scheduler only when at least one schedule exists; use event-driven OS wakeups where possible.
+- Keep updater/catalog refresh and account connection checks manual or explicitly enabled.
+
 ## 9. Resource profile and optimization evidence
 
 Positive signals:
