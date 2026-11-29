@@ -401,3 +401,18 @@ https://github.com/satyamyadav/zanto-rust (MIT)
 7. **xopc, Thoth, SenClaw, Nekko Agent and zanto** — exploratory references pending source-level proof.
 
 This ranking is only a research priority. No foundation is selected.
+
+
+### Critical clarification — LaRuche's approval gate is not enforced by the registry itself
+
+A deeper dispatch-path trace found an important distinction that must not be missed:
+
+- The actual chat-agent approval decision is performed in the Butinage bridge before it dispatches a tool.
+- AbeilleRegistry::executer validates arguments, masks secret echoes and enforces disabled_tools, but it does **not** itself call the permission engine or approval broker.
+- The HTTP/stdio MCP server calls AbeilleRegistry::executer directly. Therefore MCP tool calls do not traverse the chat-agent approval gate. The optional MCP token is disabled by default; the source explicitly notes that any local process can call tools (including shell) when token auth is off.
+- The CLI also calls AbeilleRegistry::executer directly. That is a user-invoked interface, but it demonstrates that the registry is not a universal policy boundary.
+- run_script also dispatches its inner steps through the registry. The outer run_script call is marked sensitive and goes through the agent approval path, but inner tool actions are not individually re-authorized.
+
+This corrects the earlier shorthand that the registry is the mandatory execution-enforcement point: it is the mandatory disabled-tool/argument-validation point, not a universal approval point.
+
+**Adoption blocker:** HLNA must move authorization into a capability broker that every entry point uses (chat, MCP, CLI, schedules, scripts, helpers and external channels). The broker must bind approvals to the exact action/arguments/target/session, and no alternate dispatcher may invoke tools directly. Any endpoint without an interactive approval surface must fail closed for actions requiring approval. Enable authentication for local tool endpoints by default.
