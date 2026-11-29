@@ -6,11 +6,11 @@
 **Work:** Keep the master plan, source-reuse register, architecture decisions, security requirements, platform plan and research aligned with the user's latest direction.  
 **Exit:** One authoritative product direction; no stale repo split or conflicting platform priority.
 
-## Stage 1 — Finish foundation and license selection
-**Work:** Complete source-level comparison of Row-Bot, LaRuche, Sentient and Athen as whole-assistant candidates, with PicoClaw as a possible lightweight Go agent backend and Conduit/Plumbq as trust-boundary references. Compare Pan-Agent/JARVIS and focused adapters selectively. Inspect all invocation paths, approvals, sandboxing, Windows-first packaging, local-model/runtime bundling, Ollama tool calling on target hardware, idle/active resource profiles, maintenance burden, and exact licenses. Compare Qwen3.5-2B, Toolcall-2B and BotPsy-0.8B on the same target hardware; BotPsy is restricted to synthetic/non-sensitive evaluation because its model card excludes personal and sensitive information.  
-**Exit:** One evidence-backed foundation recommendation with pinned source revision, integration boundaries, replacement plan, license implications and known gaps. Present the major decision to the user before integrating a foundation.
+## Stage 1 — Foundation recommendation prepared; await approval
+**Work completed:** Consolidate the whole-app comparison, exact source/license review, Windows-first packaging, adaptive learning, resource profiles, model candidates, security replacements, privacy changes and Linux/Wayland path in [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md). Row-Bot v5.4.0 is the preferred candidate; LaRuche v1.7.0 is the fallback. The proposed Row-Bot commit is pinned, and no code has been copied.  
+**Remaining decision:** User approval of the foundation and HLNA's distribution license. Do not import source before both decisions.
 
-## Stage 2 — Focused Windows proof of fit
+## Stage 2 — Focused Windows proof of fit (after approval)
 **Work:** On Windows, build the smallest proof using the selected upstream foundation: launch, connect Ollama, complete a chat, run one harmless read-only tool, prove broker-mediated exact approval, prove denial, cancel an operation, persist/reopen a session, and produce a development build. Validate 32K Agent Mode and model tool quality, and compare the selected Qwen/Toolcall/BotPsy route without running models concurrently. Reuse upstream tests; avoid broad test cycles.  
 **Exit:** Highest-risk assumptions are proven and the integration route is viable. Do not expand scope during this stage.
 
