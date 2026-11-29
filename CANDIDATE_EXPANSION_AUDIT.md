@@ -294,3 +294,110 @@ Revised assessment: Dodaios is the most mature broad product candidate in this e
 | Goose Desktop v1.61.1 | ~155.9 MiB | Earlier audit measured Linux assets | Apache-2.0; Auto mode and telemetry require changes |
 
 Sizes are release-asset measurements, not estimates of installed disk usage or runtime memory. A smaller installer is not by itself proof of a better product.
+
+
+## 3. LaRuche — new serious Rust/Tauri candidate and source audit (29 November 2026)
+
+Repository: https://github.com/infinition/LaRuche  
+License: MPL-2.0.  
+Status: beta; README reports 741 Rust workspace tests and CI. The inspected latest release is v1.7.0 from 14 September 2026, despite substantial newer main-branch activity. Treat the main-branch source and released installer as different versions until parity is checked.
+
+### Why it matters
+
+LaRuche is unusually close to HLNA's desired product:
+- Rust agent engine, Tauri desktop shell, bundled web UI and a local server/node.
+- Ollama, llama.cpp, LM Studio, vLLM, OpenAI-compatible endpoints, Anthropic and Codex auth.
+- SQLite/FTS5 memory graph, optional embeddings, sessions, skills, schedules, watchers, missions, specialists and multi-agent deliberation.
+- 89 built-in tools in the README's current main-branch description, including files, shell, git, browser, web, scheduling and computer control.
+- Native Rust Windows desktop control: screen capture, accessibility tree, mouse, keyboard, clipboard and window management; visible halo and emergency stop.
+- Chrome extension controls the user's existing browser profile, including signed-in sessions; consent banners are reported rather than accepted automatically.
+- Loopback bind by default, authentication for mutating routes, restricted CORS, sanitized chat rendering and secret substitution at execution time.
+- Windows installer v1.7.0: about 13.2 MiB NSIS / 19.5 MiB MSI. Linux DEB about 22.6 MiB / AppImage 93.8 MiB. Portable Windows archive about 28 MiB. These are excellent packaging sizes.
+
+### Source-level positive findings
+
+Inspected:
+- laruche/laruche-permissions/src/lib.rs
+- laruche/laruche-essaim/src/permissions.rs
+- laruche/laruche-essaim/src/approbation.rs
+- laruche/laruche-essaim/src/butinage_pont.rs
+- laruche/laruche-essaim/src/abeilles/ordinateur.rs
+- laruche/laruche-essaim/src/abeilles/shell.rs
+- laruche/laruche-essaim/src/abeilles/execute_code.rs
+- laruche/laruche-node/src/mcp.rs
+- laruche/laruche-node/src/mcp_pare_feu.rs
+- laruche/laruche-essaim/src/config.rs
+
+Positive findings:
+- A single central AbeilleRegistry execution function is documented as the mandatory enforcement point; disabled tools are checked there, not merely hidden from the model. MCP calls route through that registry execution path.
+- The tool permission engine has explicit Allow/Ask/Deny decisions, user deny rules take precedence over allows, and Default mode asks when there is no matching allow/path rule. Plan mode denies writes.
+- Tool calls can be wrapped by tool_call for dynamic tool selection; the approval layer unwraps the inner tool and judges the effective action rather than approving the harmless wrapper. run_script is treated as a multi-step sensitive action.
+- Smart approvals use a pure decision core; the auxiliary judge is given a bounded action summary, strips comments, and fails closed to Escalate on timeout, errors or unparsable responses.
+- Computer control is marked NeedsApproval. Its action-specific pattern key distinguishes capture from clicks and other operations, so approval of one class does not automatically approve every computer action.
+- The computer-control tool refuses to interact with LaRuche's own window (preventing it from clicking its own approval UI) and yields when the user physically moves the mouse.
+- The central tool registry applies disabled-tool settings to chat and MCP; an external client cannot call a disabled tool simply by remembering its name.
+- Shell and Python execution have timeouts, output limits and process cleanup. The shell can optionally run in a Docker container with no network and CPU/memory/process limits.
+
+### Material security and adoption caveats
+
+1. **Autonomous approval is permissive by default.** Config has smart_approvals enabled by default, while approbation_stricte is false by default. In a context with no human approval channel, an unresolved/ESCALATE call is allowed unless strict mode is enabled. This is explicitly tested and described as historical autonomous behavior for cron/scout/watchers. HLNA must set strict mode by default and independently test every unattended entry point.
+2. **The auxiliary model can approve sensitive calls without a human.** With smart_approvals on, the judge runs before the human prompt and an APPROVE verdict authorizes the call. This is not equivalent to deterministic exact-action human approval. HLNA should not use an LLM judge as the authority for consequential actions; it may only advise/escalate.
+3. **Approval memory is by pattern class, not exact arguments.** This reduces friction, but it is broader than HLNA's intended exact-action approval. Rework to bind approvals to the exact action, arguments, target, session and relevant state.
+4. **Code and shell are not sandboxed by default.** Shell uses the host shell unless ESSAIM_SANDBOX_DOCKER=1 and Docker is available. execute_code runs the host Python interpreter directly with a timeout; it is not an OS/container sandbox. HLNA must disable these paths until a real sandbox is available, or require strong isolation and fail closed.
+5. **MCP token authentication is opt-in.** Config says mcp_token_actif defaults false; the source comment explicitly warns that any local process can then call the MCP tools, including shell. HLNA should enable auth by default, scope capabilities, and not expose privileged tools on an unauthenticated local endpoint.
+6. **Auto permission mode exists.** It allows tools broadly and must not be offered as a default or unattended HLNA mode. User deny rules remain first, but this is not sufficient as the main authorization boundary.
+7. **Linux/Wayland desktop control is not established.** The README explicitly describes the Windows accessibility tree; the source uses cross-platform capture/input libraries, but no native Wayland support was found in the inspected docs. Verify X11/XWayland/native Wayland separately on CachyOS.
+8. **Release freshness is a concern.** Latest published v1.7.0 is dated 14 September 2026, while the main branch has continued changing. Inspect the exact tagged source, release pipeline, signatures, SBOM and provenance before adopting any release asset.
+9. **Community and maintenance concentration.** About 35 GitHub stars and one visible maintainer/fork at inspection, despite 1,091 commits and a large Rust workspace. The test count is promising, but independent review and bus-factor risk remain.
+10. **Fresh-install model dependency.** The desktop installer is small and includes the node, but local inference still expects an external provider/runtime such as Ollama or llama.cpp. A truly no-prerequisite HLNA installer needs a guided first-run model/runtime setup, or an explicitly selected cloud provider.
+
+Revised assessment: LaRuche is now a leading whole-app / Rust-Tauri foundation candidate because it combines a very small installer, native Windows control, local models, memory and a single Rust execution engine. It is not security-cleared. The permissive autonomous defaults, model-judged approvals, broad pattern grants, unisolated host execution and optional MCP auth must be corrected before HLNA can safely adopt it.
+
+## New candidates discovered in the second expanded sweep
+
+### xopc — broad local-first assistant and workspace
+https://github.com/xopcai/xopc (MIT)
+- Personal Agent for everyday life, project workspaces, memory, delegated tasks, artifacts, tools, MCP, voice and mobile/desktop/web access.
+- Electron/Vite stack; desktop app for Windows/macOS/Linux; computer-use preview only on Windows x64 and macOS, with compatible GUI/visual models.
+- Local model service supported, but XOPC Cloud is also a primary onboarding path. Local-only defaults, no telemetry and exact action policy need source audit.
+- Provisional role: product UX and task/memory/workspace reference, not a foundation yet.
+
+### Thoth — feature-rich but very early
+https://github.com/zeroitp/Thoth (Apache-2.0)
+- Forked from row-bot; repository had 0 stars and 203 commits at inspection.
+- Nice ideas: local Ollama, 30 core tool modules, knowledge graph, workflows, voice, MCP, sandboxed plugins, shell/browser, one-click Windows/macOS installer.
+- Destructive actions are approval-gated; background task permissions can be configured per task. Strong isolation and real release/build maturity remain unverified.
+- Provisional role: feature and UX reference only until maturity and policy code are audited.
+
+### SenClaw — Rust agent daemon with Flutter desktop
+https://github.com/SenClaw/senclaw (MIT)
+- Single Rust daemon, SQLite, permissions, memory, DAG teams, scheduling, MCP apps, channel adapters, desktop app. Current desktop shell is Flutter and has Windows/Linux/macOS bundles.
+- Only 1 GitHub star and no repository releases at inspection; local inference via MLX is described specifically for Apple Silicon. No evidence of Ollama support for Windows/AMD/NVIDIA targets.
+- Provisional role: architecture ideas only, not a foundation.
+
+### Nekko Agent — local model and coding workspace
+https://github.com/nekko-labs/nekko-agent (MIT)
+- Strong local-model story: built-in local model server, Ollama/LM Studio/vLLM, context inspector, privacy shield, approvals, recovery, scheduled tasks, subagents and MCP.
+- Rust/TypeScript desktop; Node 22 + Rust required to build. Windows release builds currently unsigned.
+- Product focus is coding/cowork rather than a broad personal assistant; computer-use breadth and general assistant features need further proof.
+- Provisional role: model-server, context inspection, file recovery and coding-workspace reference.
+
+### zanto — small Tauri/Rust consented workspace
+https://github.com/satyamyadav/zanto-rust (MIT)
+- Tauri/Rust, Ollama and 10+ providers, keychain, no telemetry, SQLite resumable sessions, consented file/shell/web tools, rich artifacts.
+- v1.0.0 early release; 3 stars at inspection; Windows builds unsigned. No broad native computer control, proactive assistant or voice system documented.
+- Provisional role: focused Rust provider/consent/artifact reference, not a whole-app foundation.
+
+### Thoth, SenClaw, xopc, Nekko and zanto are recorded as exploratory references, not promoted to the top shortlist until their source, platform and test evidence justify it.
+
+## Revised top candidates for proof-of-fit
+
+1. **LaRuche** — best newly discovered Tauri/Rust whole-app fit and smallest measured full Windows installer; needs strict-policy, sandbox, MCP-auth and release-freshness remediation.
+2. **Sentient** — strongest personal-assistant architecture and approval model; alpha/Electron/Python, process fallback and risk-metadata audit remain blockers.
+3. **Conduit** — best measured Tauri/Rust workflow foundation with strong Windows folder confinement; release candidate and AGPL-3.0-only, lacks full desktop control.
+4. **Personal Jarvis / Dodaios** — broad mature product with strong Docker sandbox, but 399 MiB installer, default-on Flight Recorder and X11-only Linux computer control.
+5. **Goose Desktop / oi-kit** — mature runtime and ecosystem; Electron, Auto default, telemetry build changes and Windows desktop-control gap.
+6. **Personal Jarvis/Dodaios, Monaw, Pan-Agent, NOVA and Interpreter Workstation** — retain their previously described selective roles.
+7. **xopc, Thoth, SenClaw, Nekko Agent and zanto** — exploratory references pending source-level proof.
+
+This ranking is only a research priority. No foundation is selected.
