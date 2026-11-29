@@ -292,3 +292,23 @@ Advance Sentient, Conduit, Personal Jarvis/Dodaios, Goose Desktop and Goose oi-k
 Trace all tool-dispatch paths including scheduled/background/channel tasks; default-deny unknown tools; exact-argument approval and changed-argument invalidation; journal coverage and reversibility; code/terminal isolation and fail-closed behavior; browser and desktop-control boundaries; secret storage, local API auth, renderer isolation and telemetry; Ollama tool-calling/small-model performance; cancellation and persistence; Windows fresh-install footprint; CachyOS packaging and Wayland capabilities; and every relevant license.
 
 No code has been copied or merged. HLNA_v3 remains untouched. Full evidence is recorded in CANDIDATE_EXPANSION_AUDIT.md.
+
+
+## LaRuche source audit — 29 November 2026
+
+LaRuche is a serious new Tauri/Rust candidate: 17 Rust packages, Rust agent engine, SQLite/FTS memory, Ollama/llama.cpp, browser extension, scheduling/missions/watchers, 89 tools and native Windows computer control. The repository reports 741 workspace tests/CI. v1.7.0 installer assets are about 13.2 MiB Windows NSIS, 19.5 MiB MSI and 22.6 MiB Linux DEB. MPL-2.0. The latest published release is dated 14 Sep 2026; main branch is newer, so release/source parity is unresolved.
+
+Source audit confirms a permission engine and action-specific approval patterns, but also found critical policy gaps:
+- Actual chat approval is in the Butinage bridge, not AbeilleRegistry::executer.
+- The MCP server calls AbeilleRegistry::executer directly, bypassing the chat approval broker. The CLI does too. Registry execution enforces disabled_tools and argument validation, not the approval policy.
+- MCP token authentication is opt-in and false by default. When off, local processes can invoke the MCP tool surface, including shell.
+- smart_approvals defaults on; the auxiliary model can authorize a flagged action without a human. approbation_stricte defaults off; unresolved unattended actions may execute when no human is reachable.
+- Approval persistence is by pattern class, not exact arguments/target/session.
+- Shell runs on the host unless Docker is explicitly enabled; execute_code always launches host Python. Timeouts/process cleanup are not isolation.
+- Auto permission mode exists and allows tools broadly; must not be offered as HLNA default.
+- Computer control has good anti-self-approval and physical-mouse handoff guards, but its uniform NeedsApproval plus pattern-class memory is not exact-action approval.
+- Windows accessibility support is explicit; native Wayland support is not established.
+
+This makes LaRuche a high-potential source and likely the best lightweight Tauri/Rust product candidate, but not safe to adopt unchanged. HLNA would need one universal policy broker used by every tool entry point (chat, MCP, CLI, scripts, background work and channels), exact-action approvals, strict unattended behavior, no LLM authorization, strong code isolation and default-on local endpoint authentication.
+
+Other newly identified candidates (xopc, Thoth, SenClaw, Nekko Agent, zanto) are recorded in CANDIDATE_EXPANSION_AUDIT.md as exploratory references.
