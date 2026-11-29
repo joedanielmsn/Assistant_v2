@@ -591,3 +591,8 @@ A new [PERFORMANCE_AND_RUNTIME_PROFILE.md](PERFORMANCE_AND_RUNTIME_PROFILE.md) r
 - Pan-Agent: Tauri + Go sidecar; optional/configured RAG watcher polls every 5s and performs asynchronous embedding.
 - JARVIS: Tauri + Python service; local voice and document dependencies need profiling.
 No fair idle-memory or latency benchmarks have been established. Do not state that any candidate is faster based on language/framework alone. Run the same Windows benchmark protocol before selection, then repeat on CachyOS. The report defines test states and measures process memory, idle CPU, startup, first-token latency, throughput, tool latency, background activity, screen-capture cost and gaming impact.
+
+
+## 28. Desktop automation adapter audit — Windows and native Wayland
+
+See [DESKTOP_AUTOMATION_ADAPTER_AUDIT.md](DESKTOP_AUTOMATION_ADAPTER_AUDIT.md). A major portability uncertainty is reduced: Windows UI Automation offers semantic access to most UI frameworks; Windows Graphics Capture offers system-selected, visibly indicated capture. KDE's XDG portal backend supports RemoteDesktop and ScreenCast, and the RemoteDesktop portal requires a system consent dialog before granting keyboard/pointer control; it can be combined with ScreenCast over PipeWire. The Rust lamco-portal crate (MIT OR Apache-2.0) wraps these interfaces and is a candidate to reuse. computer-use-rs 0.3.3 is useful for Windows/X11 semantic UI and some Wayland accessibility-tree operations, but its docs explicitly say Wayland screenshots are unavailable and synthetic input only reaches X11/XWayland apps. It cannot be the sole native Wayland backend. This suggests one HLNA-owned typed action schema/broker plus native OS adapters. No CachyOS runtime validation has been done.
