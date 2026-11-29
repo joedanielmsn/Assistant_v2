@@ -14,6 +14,7 @@ Plumbq is currently the strongest newly inspected reference for the **shape** of
 - Approval requests carry the actor, action summary, exact request/diff, environment, warnings and reason.
 - Sensitive contexts can force approval even when a broad rule says Allow.
 - Destructive and production-sensitive actions can require stronger confirmation.
+- If no approver exists, the operation is denied; unanswered approvals expire after 120 seconds by default.
 
 However, Plumbq's permission vocabulary and context are tightly coupled to its API-testing/workspace domain. Its code is not a drop-in general-purpose computer-use or operating-system action broker. Reuse should be evaluated at the small, well-separated primitives and tests level, not by transplanting its whole permission module unchanged.
 
@@ -32,7 +33,11 @@ Stack: Rust workspace, Tauri desktop shell, Svelte UI, MCP server, built-in assi
 
 **Approval is tied to the proposed operation.** `crates/mcp/src/server/authorize.rs` builds a structured approval request containing the actor, tool, permission, action, exact request/diff, environment, warnings and reason. It waits for the approver and races the wait against cancellation. The authorization helper records outcomes such as ran, approved, denied and blocked.
 
-**Strong confirmation is differentiated.** The core permission model can mark approvals as strong. The product documentation describes typing the production environment name before production writes/deletes. Always-allow is deliberately unavailable for production writes, deletes and risky sends.
+**Separate approver implementations.** `crates/mcp/src/approval.rs` supports an in-process channel for the desktop app, private request/answer files for a separate stdio process, and an explicit `Nobody` mode. The latter denies any operation that needs approval. The stdio path does not approve itself; it writes a request for the app to answer. The source explicitly documents that another process running as the same OS user can write those files, which is an important trust-boundary limitation rather than a cryptographic identity guarantee.
+
+**Timeout and cancellation.** The default approval timeout is 120 seconds. The app's channel path times out; the stdio file path polls for an answer and removes request/answer files when the wait ends. In the server authorization path, cancellation races the approval wait. This is a useful lifecycle pattern, but HLNA should prefer a typed authenticated IPC channel over filesystem polling where practical.
+
+**Strong confirmation is differentiated.** The core permission model can mark approvals as strong. The product documentation describes typing the production environment name before production writes/deletes. Always-allow is deliberately unavailable for production writes, deletes and risky sends. The core checks the typed confirmation in Rust, not only in the UI.
 
 **Shared activity.** Calls through chat and outside MCP clients use the same activity mechanism, with source attribution and redacted summaries.
 
@@ -41,6 +46,7 @@ Stack: Rust workspace, Tauri desktop shell, Svelte UI, MCP server, built-in assi
 - Permission classes are API-workspace-specific: reading a workspace, HTTP safe/write sends, editing request files, changing environments and destructive API-workspace changes. HLNA needs typed classes for files, shell/process execution, browser, desktop UI, screen capture, messaging, purchases, secrets, system settings and other OS capabilities.
 - `PermissionContext` models production hosts, secrets, URL variables and environment access. HLNA needs target identity, data sensitivity, reversibility, privilege boundary, process ancestry, destination, scope, and whether the action is visible/foreground.
 - A policy decision alone does not sandbox a process or constrain the OS. HLNA still needs a separate execution-isolation layer and OS permission adapters.
+- The filesystem approval bridge shares the current user's trust boundary. For HLNA, use OS-protected IPC and validate the identity/permissions of the broker client; do not assume a request file proves which process created it.
 - The MIT license is favourable, but every copied file still needs attribution and a source-reuse record. Inspect the full dependency tree and notices before reuse.
 - The project is a young, domain-specific application; its tests and architecture should be independently validated before treating them as production-proven.
 
