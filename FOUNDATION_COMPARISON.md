@@ -573,3 +573,10 @@ Current architecture hypothesis to test (not a decision): HLNA-owned desktop she
 **Conduit:** AGPL-3.0, v1.0.0-rc.40 (26 Nov 2026), Windows setup 20.2 MiB, Linux DEB 32.7 MiB. Strong Rust-owned trust boundary; renderer does not receive provider keys or make provider calls. MCP consent is fail-closed: only explicit read-only tools auto-run; undeclared tools ask. Scheduled workflow permissions are approved as a set; widened capabilities ask again; connector side effects show exact editable arguments. Windows computer actions use typed program+argv, ask for unknown commands, taint commands after outside content, and use a write-restricted token + Job Object. Confinement is incomplete: network is throttled to near-zero, TLS/piped subprocesses/cargo may fail, and workflows can opt out. Product is a workspace, not full assistant; foundation excludes code execution, memory and skills. AGPL compliance and unsigned bundles need review. No native Wayland automation.
 
 Ranking remains provisional: LaRuche (lightweight whole-app), Sentient (approval/task architecture), Conduit (trust boundary/workflow confinement). Compare hybrid integration cost against replacing one foundation's security core. No choice yet.
+
+
+## 26. Updated optimization target — runtime performance over installer size (29 November 2026)
+
+The user clarified that HLNA does not need a small installer or small disk footprint if runtime performance remains good. Accordingly, installer size is now a secondary convenience metric, not a major selection criterion. Do not prefer a smaller project solely because its installer is 13–20 MiB rather than several hundred MiB.
+
+Reassess candidates primarily on measured/credible runtime costs: idle CPU/RAM, UI responsiveness, startup-to-ready, interactive action latency, local inference RAM/VRAM and tokens/sec, background indexing/memory/voice/screen-awareness overhead, gaming impact, and concurrent task behavior. Bundled runtimes and larger dependencies can be an advantage when they improve clean-install reliability without meaningful runtime overhead. Keep download size, disk footprint and update bandwidth as secondary factors.
