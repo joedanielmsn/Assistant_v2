@@ -124,6 +124,12 @@ Performance interpretation:
 - Python backend can be performant for orchestration, but bundled voice/document packages and background listeners need profiling.
 - Voice and screen awareness must not be continuously active unless explicitly enabled.
 
+### BotPsy-0.8B: specialist-model candidate
+
+BotPsy is a 0.8B Qwen3.5-derived function-calling model with published GGUF weights at about 0.53 GB (Q4_K_M) and 0.81 GB (Q8_0). Its publisher reports strong results for its size, and the Q4 GGUF remains close to BF16 on the reported tool benchmarks. The evaluation used llama.cpp on H100 hardware, so it is not evidence of performance on the reference RTX 3050.
+
+BotPsy must run with thinking enabled and is best suited to low/medium difficulty English tasks. Its published limitations explicitly exclude personal information and sensitive use. It is therefore not a candidate for HLNA's general assistant model or private-memory workflows. It may be worth testing only as an optional generic low-risk tool router, with synthetic prompts, a local llama.cpp endpoint, external deterministic policy and no access to private context.
+
 ## 3. Cross-candidate conclusions
 
 1. **The inference engine dominates many user-visible performance costs.** HLNA should own a provider abstraction and keep Ollama/llama.cpp replaceable. The desktop foundation should not force a particular model or inference backend.
