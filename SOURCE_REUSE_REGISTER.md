@@ -21,7 +21,7 @@ A repository-level license does not automatically cover every asset, model, subm
 
 | Project | Candidate role | Current status | Key checks |
 |---|---|---|---|
-| Row-Bot v5.4.0 | Complete personal assistant with adaptive learning, approvals, MCP, managed llama.cpp/Ollama, local voice, browser, computer use and channels | Preferred foundation candidate, pending user approval; Apache-2.0; pinned candidate commit 29f38e47f76e41ba86e866b5d91454f4fd4899c1; no source copied | 32K Agent Mode and 4GB VRAM fit; Windows WebView2 provisioning; remove install-count telemetry; replace CUA Driver/PostHog telemetry; universal broker and OS sandbox; lazy background services; CachyOS KDE Wayland packaging |
+| Row-Bot v5.4.0 | Complete personal assistant with adaptive learning, approvals, MCP, managed llama.cpp/Ollama, local voice, browser, computer use and channels | User-approved foundation direction (30 Nov 2026); upstream project states Apache-2.0; candidate commit recorded in planning but exact release snapshot still requires verification; no source copied | Verify exact tag/commit and release assets; inspect licence/NOTICE and all bundled/model/optional dependency terms at that snapshot; 32K Agent Mode and 4GB VRAM fit; Windows WebView2 provisioning; remove install-count telemetry; replace CUA Driver; universal broker and OS sandbox; lazy background services; CachyOS KDE Wayland packaging |
 | BotPsy-0.8B | Small local function-calling model | Conditional model-only candidate; Apache-2.0; not selected | Q4/Q8 GGUF integration, thinking mode, llama.cpp endpoint probe, real 4GB GPU fit, English quality, no personal/sensitive data, low-risk-only scope |
 | PicoClaw | Ultra-light Go agent backend, channels, MCP, cron and procedural self-evolution | Backend contender; not selected | Mandatory Rust ToolApprover hook, sanitized process-hook environment, exec child-process gap, cron/MCP routes, latest activity Aug 2026, actual RAM and v1.0 maturity |
 | Athen | Lightweight Rust/Tauri whole-assistant runtime | Whole-app finalist; not selected; latest release/main activity observed 24 July 2026 | Maintenance cadence, exact-action approval routes, Windows AppContainer, Ollama fit, idle/active footprint, feature gaps |
@@ -72,6 +72,8 @@ A repository-level license does not automatically cover every asset, model, subm
 - Decision and rationale:
 
 ## 5. Known licensing cautions
+
+- HLNA project licence selected: Apache-2.0. See [LICENSING_POLICY.md](LICENSING_POLICY.md). This does not relicense third-party components.
 
 - Pan-Agent: confirm canonical upstream and the exact license at the selected revision; do not rely solely on a mirror.
 - Personal Jarvis: disambiguate similarly named repositories and inspect license history.
