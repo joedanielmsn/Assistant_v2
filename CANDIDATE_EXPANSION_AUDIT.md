@@ -662,3 +662,17 @@ Updated assessment: LaRuche remains valuable as a feature-rich Rust assistant/ru
 ### Sentient desktop-control scope clarification (29 November 2026)
 
 The desktop node is not a general mouse/keyboard control adapter in the inspected v3 source. The nodes protocol exposes screen.capture and other device capabilities; the desktop node is the local app's own paired node. NodesConfig defaults camera_requires_approval=true and allow_desktop_screen=true, so screenshot capture is gated by approval. The inspected tool set includes browser control and terminal, but no equivalent to LaRuche's general computer tool for native OS UI interaction was found. If Sentient is the foundation, HLNA still needs the Windows UIA/WGC adapter and KDE Wayland portal adapter described in DESKTOP_AUTOMATION_ADAPTER_AUDIT.md. This is additional integration work, but a well-contained module rather than a reason to reject Sentient.
+
+
+### Sentient swarm approval-path caveat (29 November 2026)
+
+A further source audit found a significant exception to the otherwise strong shared approval loop:
+- Task-service documentation explicitly says swarm tasks skip approval and start processing immediately.
+- The swarm worker calls the common agent loop with use_approvals=false and source="task".
+- The worker's select_tools() builds its tool list from every registered tool in the plugins selected by the generated worker plan. It excludes disabled/blocked tools and the task plugin, but does not filter tools by Risk or require a human approval for each action.
+- The worker call supplies no additional policy callback. The main run-loop still applies its origin/untrusted-content checks, and the second-look logic can flag outbound actions, but the ordinary approval broker is not invoked for these calls.
+- This means a generated swarm plan can potentially expose side-effectful plugin tools without a user approving the swarm plan or each exact action. It must be treated as a critical approval gap until proven otherwise.
+
+Required HLNA remediation if using Sentient: make swarm workers read-only by default; require an explicit user-approved plan and a tool/risk allowlist; ensure all writes/sends/exec actions are returned to the main attended loop for exact-action approval; never let the planner choose privileged tools without a deterministic policy check.
+
+Regular task runs are different: the task's plan is approved before execution, and the loop still holds Ask-rule/open-home actions and untrusted-content sends. However, use_approvals=false means the plan-level consent is broader than a per-call broker grant. Inspect how closely runtime tool calls are bound to the approved plan before reusing this path.
