@@ -175,3 +175,9 @@ A promising hybrid is still:
 - HLNA-owned provider and resource scheduler.
 
 Before choosing, compare the engineering cost of integrating these pieces against adapting one whole app. Do not copy AGPL components into HLNA until the intended HLNA distribution license and obligations have been reviewed.
+
+
+## 6. Additional LaRuche runtime details
+A deeper pass found that the default persistent memory backend is SQLite + FTS5 + semantic embeddings using an Ollama embedding model (nomic-embed-text by default). If Ollama is unavailable, a circuit breaker allows memory to fall back to FTS5, so the missing embedder does not continually block memory access. When enabled and active, embedding can add model memory and inference contention; treat it as a separately measurable optional workload. LaRuche's periodic memory consolidation defaults to six hours with a ten-minute startup delay and can be disabled by configuration. It also runs lightweight housekeeping loops for metrics, auth challenge cleanup, Ollama health, cron/watchers and task dispatch. Their exact aggregate idle cost is unknown and needs measurement.
+
+This reinforces the performance rule: the model backend and optional embedding model can dominate the resource footprint more than the desktop shell. Consider reusing a single embedding model or turning semantic indexing off/deferred when resources are constrained.
