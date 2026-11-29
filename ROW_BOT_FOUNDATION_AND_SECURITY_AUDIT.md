@@ -1,0 +1,188 @@
+# Row-Bot Foundation, Security and Resource Audit
+
+**Date:** 30 November 2026  
+**Inspected release:** 5.4.0 (published 29 November 2026)  
+**License:** Apache-2.0  
+**Status:** Whole-assistant contender; no foundation selected and no code copied.
+
+## Executive assessment
+
+Row-Bot is now a serious whole-assistant candidate, not merely a feature reference. It is one of the closest existing products to HLNA's desired breadth: local models, memory, adaptive learning, skills, workflows, MCP, browser automation, computer use, offline voice options, channels, scheduling, subagents and a unified desktop/web interface.
+
+Its package is large: the latest Windows installer is about 434 MB, Linux release archive about 819 MB and macOS installer about 651 MB. The user has said installer size is acceptable if runtime performance is good. These package sizes must therefore not be mistaken for runtime RAM/CPU usage.
+
+The important unresolved question is runtime footprint. The project has explicit resource optimizations and performance probes, but this audit did not find trustworthy published idle/active RSS, CPU or VRAM measurements. Row-Bot must remain in the finalist comparison until it is benchmarked under a small local model and a low-resource profile.
+
+**Current position:** Strongest broad, actively maintained whole-assistant candidate found in this research pass. It has a substantially more developed approval model and adaptive-learning system than Athen or PicoClaw. It is not ready for unchanged HLNA adoption because shell execution, optional Docker sandboxing, CUA integration, telemetry defaults and resource use need deliberate treatment.
+
+## 1. Product breadth and packaging
+
+- Upstream: https://github.com/siddsachar/row-bot
+- Latest release at inspection: 5.4.0, 29 November 2026.
+- Recent repository commits were also dated 29 November 2026, so it is actively maintained.
+- License: Apache-2.0, verified from the repository LICENSE.
+- Windows installer: approximately 434 MB.
+- Linux release archive: approximately 819 MB.
+- macOS installer: approximately 651 MB.
+- Source setup uses Python 3.12/3.13, uv, Git and Node 24.15+. The packaged Windows app bundles its Python/Node application runtime and frontend assets, reducing fresh-install prerequisites.
+- Windows desktop uses pywebview and a native host/tray surface. Linux can use a browser or native pywebview when the required GTK/Qt environment is available. CachyOS KDE should be tested with its Qt stack rather than assumed compatible.
+- Local model support includes Ollama and other OpenAI-compatible/local backends. The application does not bundle Ollama or llama.cpp itself; HLNA must package/manage one local model runtime if fresh-install, no-prerequisite operation is required.
+- Features include multi-provider chat, tool calling, MCP, plugin tools, browser automation, computer use, local/offline speech options, channels, tasks and schedules, multi-agent workflows, workspace/developer tools, memory, knowledge graph, learning and skill management.
+
+## 2. Approval and tool-policy architecture
+
+### Central action gate
+
+- Agent tool construction gathers built-in and external tools, plus a destructive/approval-required tool-name set.
+- Mutating tools in that set are wrapped by a shared interrupt gate. The wrapper covers synchronous and asynchronous execution.
+- The approval card includes the tool identity, readable label, action description and supplied arguments. MCP cards render the fields sent to the external app.
+- Approval answers are associated with an action question identity. For MCP, the displayed fields are derived from the exact call arguments; a changed call should produce a different approval description/question.
+- Read-only actions can run without interruption. Block removes destructive tools from the offered graph and refuses direct calls.
+- MCP tool metadata includes destructive/effect classification, per-tool approval overrides and explicit run-without-asking exceptions. Unknown effects are locked and require approval; this is a strong fail-closed default for unknown MCP tools.
+- Plugin and app tools have source/parent identity so access can be scoped by app, plugin and tool.
+- Per-profile tool authority is enforced outside approval wrappers, including tools invoked through progressive discovery. Disallowed tools are refused rather than merely hidden from the model.
+- Approval decisions and outcomes are recorded in activity history and can feed the learning subsystem without participating in the decision itself.
+
+### Approval levels and important default
+
+The levels are Block, Ask, Auto and Hands-off:
+
+- Block refuses changes.
+- Ask requires the person to approve each change.
+- Auto asks a reviewer model first and escalates uncertain actions to the person.
+- Hands-off allows actions without asking, except explicitly person-only risk classes.
+
+The one-time confirmation dialog for Hands-off is a useful safeguard; the agent cannot turn it on itself, and shared channel conversations are capped at Auto.
+
+**Important default nuance:** The fallback approval mode is Ask, but new conversations use the last level the person chose and default to Auto until they choose one. HLNA should explicitly set new conversations to Ask, not inherit this default. Auto also incurs reviewer-model calls and should not be used as a resource-saving default.
+
+Person-only classes include actions such as posting/sending in the user's name, installing system software, enabling security capabilities and calendar actions that notify guests. These cannot be approved by the Auto reviewer alone.
+
+### Unattended execution
+
+- Workflow and chat tool gates share the same approval mechanism.
+- Background workflows carry approval mode and can pause when an approver is available.
+- When no person is available, the approval result is refused rather than silently treated as consent.
+- Hands-off is a user-selected mode, not an agent-settable profile/workflow setting.
+- Shared channel conversations cannot inherit Hands-off.
+
+**Assessment:** This is one of the strongest reusable approval UX and policy implementations found. It is not an OS security boundary: it is in-process application policy and must be paired with process isolation for untrusted code.
+
+## 3. MCP, plugins and untrusted data
+
+- MCP tools are discovered into a local catalog and classified by annotations, declared effects and configuration overrides.
+- Unknown MCP effects are locked and require approval. A tool can be explicitly configured to run without asking, but this should be visible and scoped.
+- External MCP tools are included in the shared destructive-name set when approval is required, then wrapped by the same action gate as built-in tools.
+- The tool profile policy is applied after tool collection and again at dispatch, so a tool omitted from the current profile cannot simply be invoked directly.
+- Tool results and external content are treated as untrusted and fenced in the agent context. This is a useful prompt-injection mitigation, not a complete guarantee against malicious content.
+- HLNA should retain default-untrusted MCP servers, require per-tool approval for mutations, and keep external data provenance through memory and subagent boundaries.
+
+## 4. Shell execution and sandbox boundaries
+
+### Ordinary shell tool
+
+- The general run_command tool classifies commands, blocks selected dangerous patterns, checks for access to private Row-Bot data paths and requests approval for non-safe commands.
+- After approval it executes in a persistent host shell session. This path is not an OS sandbox.
+- Background process start also asks, validates environment variables and tracks process ownership, but still launches host processes.
+- Approval reduces accidental execution risk but does not contain a malicious or mistaken command after it has been approved.
+- For HLNA, do not treat the ordinary shell classifier as a sandbox. Disable host shell by default or route it through a strict sandbox/broker. Keep explicit user-run terminal actions distinct from model-originated commands.
+
+### Developer workspace sandbox
+
+- A separate Developer sandbox can use Docker or Podman.
+- It makes a shadow copy of the selected workspace, executes against that copy, records changed files as patches, and imports changes through a reviewable diff workflow.
+- Network is off when configured off. If network access is enabled, the sandbox is placed behind an egress gate; if the gate cannot start, it runs offline rather than silently using Docker's default network.
+- If Docker/Podman is missing or unavailable, the sandbox reports unavailable and returns a failed execution result. It does not silently fall back to host execution. This is a valuable fail-closed pattern.
+- The sandbox is not available inside the official application container; it expects a host Docker/Podman engine.
+- The inspected Docker create arguments drop NET_RAW and constrain network mode, but do not add explicit CPU, memory or PID limits, do not explicitly select a non-root user, and do not drop all capabilities. These need hardening before HLNA relies on it for resource and security isolation.
+- The container image must already exist locally; Row-Bot does not auto-pull it during command execution. This avoids surprise credential/network behavior but complicates fresh installs.
+
+**HLNA implication:** Reuse the shadow-workspace/diff-import workflow conceptually. For actual isolation, use a native Windows AppContainer/Job Object backend and a Linux Landlock/seccomp/cgroup or microVM backend where supported. Fail closed if the chosen backend is unavailable. Add explicit resource caps and no-network-by-default.
+
+## 5. Computer use and screen access
+
+- Computer use is a separate CUA Driver session. The service requires the driver's notice/permission to be accepted before starting.
+- The UI displays an active session bar and a visible Stop action. The session tracks a selected window, foreground state and cancellation.
+- The policy layer classifies consequential actions such as payments, bookings, sending, deletion, account changes and system settings using accessible control labels, window context and text.
+- This is a useful UX and action-classification reference, but it is still heuristic and depends on the external CUA Driver.
+- The README discloses CUA Driver telemetry as part of the beta integration. That conflicts with HLNA's no-telemetry requirement unless removed/replaced.
+- HLNA should not adopt the CUA Driver as its permanent OS adapter. Use Windows UI Automation + Windows.Graphics.Capture and Linux XDG Desktop Portal/PipeWire/EIS adapters. Preserve the visible active state, selected-window scope, immediate stop and explicit session consent.
+
+## 6. Adaptive learning and memory
+
+The learning system is a strong fit for HLNA's original goal.
+
+- Learning is a separate module with a pause/enable setting and ask-first application mode.
+- Capture hooks observe model calls, tool calls, approval events, retries and channel senders. They enqueue lightweight records; a background writer handles serialization, redaction and persistence away from the active agent turn.
+- The writer starts when work arrives, exits when idle and does not hold a database connection open between batches.
+- Learning uses a separate SQLite database in WAL mode, per-operation connections, secure_delete, content-addressed blobs and conversation ownership/provenance.
+- Excluding/deleting a conversation purges owned records/blobs and marks derived lessons/releases for review.
+- Held-out decisions are kept out of training/drafting evidence.
+- The learning subsystem is lazily imported only when enabled. Experimental practice, quick questions and strategy trials have a separate switch.
+- Current defaults enable learning and provide a monthly model-call budget. HLNA should ask during onboarding or make learning opt-in, with clear pause, inspect, export and delete controls.
+- The personal-model training path targets Qwen3.5 9B by default and can use local or hosted training routes. It is optional and not appropriate as a default on the known 4 GB VRAM hardware.
+- The broader memory system includes SQLite, vector retrieval/FAISS, knowledge graph and periodic extraction/refinement. Background memory extraction runs while idle and stops when the user returns. This should be made less frequent or manual on low-power profiles.
+
+**Best reusable ideas:** structured event capture, a separate learning store, provenance and deletion ownership, held-out evaluation, memory review, reversible skill releases, and a quiet background writer that exits when idle. Keep routine preference/pattern learning deterministic; reserve LLM calls for occasional reflection and skill proposals.
+
+## 7. Resource profile and optimization evidence
+
+Positive signals:
+- Optional extras separate voice, browser, media, embeddings and training dependencies.
+- Lazy imports keep optional subsystems out of startup paths.
+- Local embedding sessions and model resources are loaded on demand and released after use where possible.
+- Background memory extraction is idle-aware and stops when the user returns.
+- Agent orchestration has bounded child-agent concurrency and iteration limits.
+- Computer use is session-scoped rather than a permanent screen-capture service.
+- The project includes performance probes for RSS/VMS, thread counts, event-loop lag, provider/model settings, token counters and UI rendering.
+
+Unknowns:
+- No trustworthy published idle/active RAM or CPU benchmark was found in the inspected documentation.
+- No measured 4 GB VRAM local-model benchmark was found.
+- No evidence yet that the full installed product keeps all optional modules unloaded at runtime.
+- The package size is large, but it is not a runtime measurement.
+
+Required benchmark before selection:
+1. Fresh Windows 11 install, no developer tools and no Docker.
+2. First launch with no model configured.
+3. Idle desktop for 30 minutes with channels, browser, voice, computer use, background memory and scheduled tasks disabled.
+4. Chat with the user's 2B quantized Ollama model.
+5. One browser task, one MCP task, one offline voice task, one computer-use session and one learning reflection, each measured separately.
+6. A low-power profile with one model request at a time, one agent, FTS-only memory and no automatic reflection.
+7. Record app RSS, total system RAM, CPU, VRAM, startup time, model load time, background wakeups and package size separately.
+
+## 8. HLNA adaptation plan if Row-Bot is selected
+
+- Keep the existing UI and core agent loop if performance is acceptable.
+- Make Ask the default for every new conversation; Auto and Hands-off are explicit choices.
+- Disable install-count telemetry and all CUA telemetry. Replace CUA Driver with native OS adapters.
+- Disable host shell by default. Route model-generated code through a fail-closed sandbox; do not silently fall back to host.
+- Retain the Developer shadow-workspace/diff-import UX but replace or harden its Docker sandbox with Windows AppContainer and Linux-native isolation, with explicit CPU/RAM/PID caps.
+- Make learning opt-in, keep deterministic capture cheap, and run LLM reflection only on demand or in configured quiet windows.
+- Disable Qwen3.5 9B personal-model training by default. Do not make model fine-tuning necessary for adaptive learning.
+- Use one shared Ollama/llama.cpp provider service. Avoid duplicate local model servers and parallel agent swarms on low-power devices.
+- Package the local inference runtime and download a suitable small model only after user selection; do not require a separately installed Ollama runtime on a fresh machine.
+- Expose Low Power, Balanced and Full capability profiles. These profiles change concurrency and background activity, not the set of features the user can access.
+
+## 9. Decision
+
+Row-Bot is now a **whole-assistant finalist** because it combines broad feature coverage, an advanced approval UX, MCP fail-closed defaults for unknown effects, adaptive learning, local voice options, active maintenance and a permissive Apache-2.0 license.
+
+It is **not selected yet**. The decisive unknown is runtime performance on modest hardware. The largest engineering gaps are host-shell isolation, fresh-install model runtime packaging, telemetry removal and replacing the CUA Driver. If its idle/active resource profile is acceptable after disabling optional background work, it may be the best reuse-first foundation; if not, its learning, approval and UX systems remain valuable references.
+
+## Sources
+
+- Repository and README: https://github.com/siddsachar/row-bot
+- Latest release: https://github.com/siddsachar/row-bot/releases/tag/v5.4.0
+- Architecture: https://github.com/siddsachar/row-bot/blob/main/docs/ARCHITECTURE.md
+- Approval policy: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/approval_policy.py
+- Approval gate: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/tools/approval_gate.py
+- Agent tool gate: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/agent.py
+- MCP runtime: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/mcp_client/runtime.py
+- Shell tool: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/tools/shell_tool.py
+- Developer sandbox runtime: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/developer/sandbox_runtime.py
+- Computer-use policy: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/computer_use/policy.py
+- Computer-use service: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/computer_use/service.py
+- Learning capture: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/learning/capture.py
+- Learning store: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/learning/store.py
+- Learning settings: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/learning/__init__.py
