@@ -16,7 +16,7 @@ This repository is the planning and architecture workspace for **HLNA v3**. It i
 ## Current direction
 
 - Reuse-first: start from mature software; do not rebuild working subsystems without a strong reason.
-- Pan-Agent is a leading complete-app candidate; Goose/oi-kit is a serious runtime challenger.
+- Pan-Agent and Interpreter Workstation are whole-app finalists; Goose/oi-kit is the leading embeddable runtime candidate. No foundation has been selected.
 - Open Interpreter informs durable workspace execution; Nod informs security architecture; Personal Jarvis informs features and workflows.
 - HLNA owns identity, permissions, data ownership, provider abstraction, and user experience.
 - Local-first, Ollama by default, cloud opt-in, no telemetry.
@@ -26,3 +26,8 @@ This repository is the planning and architecture workspace for **HLNA v3**. It i
 **Important:** The foundation has not yet been selected and no candidate code is claimed to be integrated. The next step is source-level and license validation, followed by a small proof-of-fit.
 
 See [HLNA_MASTER_PLAN.md](HLNA_MASTER_PLAN.md) for the authoritative product plan.
+
+
+## Current work — 29 November 2026
+
+Stage 1 source audit has begun. See [Initial Source Audit](INITIAL_SOURCE_AUDIT.md) for the first evidence-backed findings and revised shortlist. The next step is a narrow proof-of-fit, not a full implementation.
