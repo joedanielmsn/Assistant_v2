@@ -1,0 +1,177 @@
+# HLNA Runtime Performance & Resource Profile
+
+**Status:** Research note; not an architecture decision  
+**Updated:** 29 November 2026  
+**Target order:** Windows first, then CachyOS/Linux KDE Wayland  
+**Primary requirement:** Rich capability without noticeable runtime performance degradation. Installer size and disk footprint are secondary.
+
+## 1. Evaluation rule
+
+Do not equate a large installer with a slow application. Bundled runtimes, language interpreters, model support libraries and UI assets generally affect download/install/disk use; they do not necessarily remain active or consume meaningful CPU/RAM after launch.
+
+Evaluate the actual runtime:
+- cold start and time-to-ready;
+- idle resident memory and CPU after settling;
+- number of processes/threads and which are always alive;
+- CPU wakeups/polling frequency and recurring subprocess launches;
+- RAM/VRAM use when optional capabilities are inactive and active;
+- responsiveness while local inference is running;
+- effect of screen capture, indexing, voice and browser automation on gaming;
+- concurrency, queueing, cancellation and shutdown behavior.
+
+No reliable, apples-to-apples idle-memory or latency benchmarks were found in this source audit. Architectural observations below are not presented as measured performance claims. Before selecting a foundation, we should run the same benchmark protocol on a Windows machine and later on CachyOS.
+
+## 2. Source-level runtime observations
+
+### LaRuche — Rust node + Tauri shell
+
+Source inspected:
+- `laruche/laruche-bureau/src/main.rs`
+- `laruche/laruche-node/src/main.rs`
+- `laruche/laruche-node/src/background.rs`
+- `laruche/laruche-essaim/src/abeilles/ordinateur.rs`
+- workspace manifests at current inspected main revision.
+
+Architecture:
+- Native Tauri desktop shell opens the local node's own web UI.
+- The node is a separate Rust process, serving the dashboard/API and hosting agent, memory, provider, skill, watcher and integration functionality.
+- Computer-control dependencies (`enigo`, `xcap`, Windows UI Automation) are optional Cargo dependencies but enabled by default for the desktop-capable build. This increases binary/build dependency footprint, but does not itself imply continuous screen capture.
+- Screen capture and mouse/keyboard control live in the computer tool implementation and are invoked through agent tool execution; no always-on capture loop was established in this audit.
+- Camera support is compiled by default, but compilation alone does not establish active camera use.
+- Node background activity includes system metrics refresh every 2 seconds, an Ollama HTTP heartbeat every 60 seconds, auth challenge cleanup every 30 seconds, and a memory consolidation/dedup task with a 6-hour default interval and a 10-minute first-run delay.
+- The metrics loop refreshes CPU/memory, keeps bounded metric history and invokes `nvidia-smi` every 20 seconds when available. This is a candidate for a lower-frequency/opt-in or event-driven implementation if profiling shows measurable overhead.
+- Tauri shell and node are separate processes; clean startup/shutdown supervision exists. The shell reuses an existing local node rather than launching a duplicate.
+
+Performance interpretation:
+- Strong candidate for low-overhead core execution because the agent/runtime is Rust rather than a separate Python service and the UI uses the system WebView.
+- The persistent node is a deliberate always-running process while HLNA is open. It must be profiled for idle memory and polling cost.
+- The two-second system metrics loop and periodic external GPU query are concrete optimization targets, not grounds to reject it without measurement.
+- Screen-awareness policy can be enforced separately: no continuous capture by default; capture only on explicit user request or a clearly enabled, visible session.
+
+### Sentient v3 — Electron shell + frozen Python engine
+
+Source inspected:
+- `desktop/package.json`
+- `desktop/electron-builder.yml`
+- `desktop/electron/main/index.ts`
+- `desktop/electron/main/backend.ts`
+- `sentient/app.py`
+- `sentient/services.py`
+- `sentient/voice/service.py`
+- `sentient/memory/dreaming.py`.
+
+Architecture:
+- Electron desktop shell (Electron 44 in inspected package) supervises a separate frozen Python engine built with PyInstaller. User does not install Python separately.
+- Engine starts as a loopback HTTP/WebSocket service with a per-launch bearer token, health checks, crash restart/backoff and process-tree shutdown.
+- Composition root constructs memory, approvals, tasks, integrations, browser, sandbox, terminal, proactivity, voice, channels, notifications, backups and other services. Most are async service objects; they do not necessarily mean every feature is doing heavy work continuously.
+- Voice providers are lazy: STT/TTS models are not loaded at app start unless `preload_on_start` is enabled. They load on first use/session or optional warm-up. Wake-word listening is a distinct configured mode and may keep audio/model processing active.
+- Memory dreaming is scheduled on a 5-minute service tick, but the expensive consolidation work is bounded and only runs at configured idle/nightly times or on demand.
+- Electron shell deliberately keeps the engine running when the app is hidden to tray; always-listening mode disables background throttling for the renderer.
+
+Performance interpretation:
+- Electron + Python engine is a larger baseline process stack than a single native shell/runtime, but it may be acceptable if measured responsiveness and resource use are good.
+- Bundled frozen Python engine improves fresh-install reliability and removes a system Python prerequisite.
+- The biggest avoidable performance costs are optional always-listening voice, background warm-up/preload, any continuous sensors and active scheduled/proactive work—not simply the number of installed packages.
+- A fair comparison must measure the idle Electron renderer, engine and optional services separately, and compare voice disabled vs push-to-talk vs wake-word enabled.
+
+### Conduit — single Tauri/Rust desktop process with optional connector subprocesses
+
+Source inspected:
+- `apps/desktop/src-tauri/src/main.rs`
+- `apps/desktop/src-tauri/src/state.rs`
+- `apps/desktop/src-tauri/src/workflows/scheduler.rs`
+- Tauri and Cargo manifests.
+
+Architecture:
+- Tauri/Rust owns app state, provider transport, database, credentials, encryption, workflows, permissions and scheduler; frontend runs in system WebView.
+- One Tokio runtime is created by the desktop process; the scheduler is one async task that sleeps until work is due and wakes on schedule changes (with a 60-second maximum heartbeat).
+- Connector runtimes are managed separately and only needed when those connectors are used.
+- Runtime creates Tokio worker threads with 16 MiB stack reservations; reserved virtual address space is not equivalent to 16 MiB of resident physical RAM per thread. Still worth measuring thread count/committed memory.
+- No separate always-on Python agent daemon is required by the core app.
+
+Performance interpretation:
+- Architecturally attractive for a responsive desktop core and a small always-on process count.
+- Its current product scope is a workspace, so adding voice, broad computer control, deeper memory and assistant routines adds code and background services. Those should remain lazy/opt-in where possible.
+- Need benchmark UI responsiveness under concurrent workflow runs and connector activity; a native runtime alone does not guarantee it.
+
+### Pan-Agent — Tauri shell + Go sidecar
+
+Source inspected:
+- `desktop/src-tauri/src/main.rs`
+- `desktop/src-tauri/tauri.conf.json`
+- `desktop/package.json`
+- `internal/gateway/server.go`
+- `internal/rag/watcher.go`
+- `go.mod`.
+
+Architecture:
+- Tauri shell starts a bundled Go `pan-agent` sidecar on loopback and terminates it when the desktop app exits.
+- The Go service owns API, SQLite, providers, RAG and integrations. RAG watcher polls every 5 seconds when configured; this decouples embedding from chat's write path, but can trigger background embedding work when messages arrive.
+- Native Go sidecar is a modest process architecture in principle; no idle-memory measurements were established.
+
+Performance interpretation:
+- Worth retaining as a candidate for a simple, cross-platform native shell + single Go runtime.
+- RAG should be configurable and idle when disabled; embedding work should be queued, bounded and never block chat streaming.
+- Validate Go sidecar idle footprint and the actual embedding model's CPU/GPU cost separately.
+
+### JARVIS — Tauri + Python backend
+
+Source inspected earlier:
+- Tauri 2 + React frontend, Python FastAPI backend and Windows agent; Python requirements include document processing, local voice and ONNX runtime.
+- Its broad feature set is promising for Windows, but the current setup is manual and no packaged installer was established in the previous audit.
+
+Performance interpretation:
+- Python backend can be performant for orchestration, but bundled voice/document packages and background listeners need profiling.
+- Voice and screen awareness must not be continuously active unless explicitly enabled.
+
+## 3. Cross-candidate conclusions
+
+1. **The inference engine dominates many user-visible performance costs.** HLNA should own a provider abstraction and keep Ollama/llama.cpp replaceable. The desktop foundation should not force a particular model or inference backend.
+2. **Keep optional features cold until requested.** Voice models, OCR/vision, browser runtimes, screen capture, camera, embeddings/indexers, connector processes and coding sandboxes should load on demand or only when the user enables them.
+3. **No continuous screen capture by default.** Screen awareness needs an explicit visible state, pause/disable control, bounded capture cadence and a gaming/performance mode. Avoid polling the full desktop when no task needs it.
+4. **Do not run a heavyweight wake-word/STT model by default.** Push-to-talk/dictation can be the default; wake-word is an explicit opt-in and should expose its CPU/RAM cost.
+5. **Separate background task priority from interactive work.** Chat and user-directed actions take priority. Memory consolidation, indexing, backups and proactive jobs yield when the machine is busy or on battery.
+6. **Avoid duplicate runtimes.** Reuse one local model service and shared process pools. Do not start a second Ollama, browser engine or Python runtime if an existing compatible instance can be reused safely.
+7. **Package dependencies for clean installs, but keep runtime activation selective.** A large installer is acceptable; unnecessary always-running services are not.
+8. **Resource-aware scheduling is a core feature.** Detect CPU, RAM, VRAM and power state; pause/defer low-priority tasks when gaming or under memory pressure. Never unload a model in the middle of an active request without an explicit policy.
+
+## 4. Proposed benchmark protocol before foundation selection
+
+Use the same Windows machine and build settings for each candidate, then repeat on CachyOS when available. Record OS, hardware, build commit, model/provider, power mode and background settings.
+
+### Test states
+
+| State | Duration | Measurements |
+|---|---:|---|
+| Cold launch | 5 launches | time to usable UI, time to ready API, failures |
+| Settled idle | 10 min | per-process working set/private bytes, CPU average/peaks, thread count, wakeups if available |
+| Chat streaming | 5 identical prompts | first-token latency, tokens/sec, UI frame responsiveness, CPU/RAM/VRAM |
+| Tool action | 5 identical local actions | approval latency, action completion latency, CPU spikes |
+| Background memory/indexing | 10 min | CPU/RAM, chat latency while work runs |
+| Screen-awareness off/on | 5 min each | CPU/GPU, memory, frame-time impact, capture cadence |
+| Voice push-to-talk/wake | 5 min each | idle CPU, active CPU, RAM/VRAM, time-to-first-transcript |
+| Gaming load | 15 min | game FPS/frame-time baseline vs HLNA idle and each optional feature |
+
+### Acceptance principles
+
+- UI must remain responsive during inference and background tasks.
+- Idle background CPU should be close to zero after settling, aside from low-frequency housekeeping.
+- No repeated full-screen capture, model warm-up or embedding work when the corresponding feature is disabled.
+- Optional capabilities must release model/device resources when stopped where practical.
+- Background indexing/dreaming must yield to chat and gaming.
+- Compare per-process memory and GPU use; do not compare installer size as a proxy.
+- Establish concrete thresholds only after collecting a baseline on the actual hardware; do not invent pass/fail numbers in advance.
+
+## 5. Candidate evaluation adjustment
+
+The runtime architecture currently makes LaRuche and Conduit attractive for a native Rust core; Pan-Agent remains a useful Go alternative; Sentient remains strongest for approval/task behavior but carries Electron + Python process overhead. These are architectural hypotheses, not benchmark conclusions.
+
+A promising hybrid is still:
+- native Tauri shell + Rust-owned lifecycle/permissions;
+- reusable assistant runtime and memory/task patterns;
+- typed OS-specific action adapters;
+- lazy voice, screen-awareness, browser and vision modules;
+- optional isolated coding-agent runtime;
+- HLNA-owned provider and resource scheduler.
+
+Before choosing, compare the engineering cost of integrating these pieces against adapting one whole app. Do not copy AGPL components into HLNA until the intended HLNA distribution license and obligations have been reviewed.
