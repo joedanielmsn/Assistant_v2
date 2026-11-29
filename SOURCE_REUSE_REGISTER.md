@@ -416,3 +416,10 @@ The current LaRuche dependency configuration does not enable enigo's optional Wa
 
 ### lamco-portal configuration caution (29 Nov 2026)
 The crate's defaults are broader than HLNA should use: PersistMode::ExplicitlyRevoked, keyboard + pointer, monitor + window, multi-source. Configure least privilege explicitly. Prefer Application persistence for the running app or DoNot for sensitive sessions; use ScreenCast-only for visual-only work, request input devices only for a control session, and keep clipboard opt-in. Session handle drop closes the portal session/streams. Live portal creation test is ignored in CI; validate on actual KDE/PipeWire. Latest source commit 51b84663e7c47dafa9105c0656fb7f8fb4f641ab (26 Nov 2026) also fixed capture work running on a PipeWire real-time thread.
+
+
+## 18. Cross-platform sandbox candidate
+
+- **Arapuca v0.2.9 (Apache-2.0):** https://github.com/LeGambiArt/arapuca — Rust process sandbox for Linux (Landlock, seccomp, cgroups v2, network/PID namespaces) and Windows (AppContainer, Job Objects, restricted tokens, mitigations), with Rust and C ABI. Candidate for isolating model-written code/build/test processes without Docker prerequisites. New 0.2.x project; Windows end-to-end integration coverage is not yet equivalent to Linux; Linux resource limits require delegated cgroups. Pin and independently audit before reuse. No host-process fallback.
+- **Deno runtime:** https://docs.deno.com/runtime/reference/permissions/ — safe JS/TS execution if subprocess and FFI permissions remain denied; not a native shell sandbox.
+- **Pyodide:** https://pyodide.org/en/stable/usage/webworker.html — Python/WebAssembly in a worker for narrow computation; no general subprocess/thread/socket support.
