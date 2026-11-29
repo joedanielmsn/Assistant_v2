@@ -185,3 +185,25 @@ The Workstation repo explicitly downloads and pins OIX, pdfcpu and Qwen ASR runt
 - Workstation remains strongest on current official release process, structured target-scoped permissions and turnkey integrated runtime, but the 793 MiB installer is a significant product mismatch.
 - Goose/oi-kit remains the clean Rust-runtime route if neither whole app meets HLNA requirements.
 - No candidate selected; no source copied.
+
+
+## 9. Pan-Agent execution and recovery path audit (29 November 2026)
+
+### Approval path verified in source
+- The desktop SSE chat path calls executeToolCall; the explicit gatedTools set currently contains terminal, filesystem, code_execution, browser and interact. These calls create an approval record containing the exact session, tool name and argument JSON, emit approval_required, wait for the user decision, then dispatch. A fresh call creates a fresh approval ID, so changed arguments do not inherit a previous approval.
+- approval.Classify has tool-specific handling for terminal, code_execution, filesystem and browser. The interact tool is gated but falls through the classifier's default Safe result; the approval wait still occurs because it is in gatedTools, but the displayed level/summary may be misleading.
+- Any tool name not in gatedTools goes directly to dispatch in the desktop chat path. The classifier's unknown-tool Safe fallback is not a global permission policy. Before adoption, enumerate every registered tool and classify each by read/write/network/OS-control capability; require explicit default-deny policy for unknown or newly added tools.
+- The messaging-bot runAgentLoop explicitly bypasses executeToolCall and dispatches tool calls directly, with a code comment that bots auto-approve because they have no interactive approval UI. HLNA should not inherit this behavior; unattended integrations need a separate constrained policy and must not silently auto-approve.
+- code_execution uses a temporary working directory and a 30-second context timeout, but it launches a real interpreter/shell. The word sandboxed in its tool description must not be treated as an OS sandbox or isolation boundary.
+
+### Recovery path evidence and limits
+- Recovery HTTP endpoints are mounted by gateway routes. recovery_handlers.go lazily creates Journal, Snapshotter, Registry and Handler; the registry includes filesystem, shell, browser-form and SaaS reversers.
+- Journal.Record HMAC-redacts payloads before persistence. Recovery data is not merely a UI mock: the DB journal, handler, routes, reverser registry and history UI are present.
+- The source/design describes filesystem snapshots for supported writes/deletes, shell receipts with pattern-based reversers, and browser/SaaS actions as audit-only. Unsupported or oversized snapshot operations may also become audit-only.
+- The current repository search surfaced the intended internal task layer as the journal writer, but exact end-to-end coverage of every mutating tool still needs a call-site audit. Do not assume every action type produces a receipt until tested against concrete tool handlers.
+
+### Local API boundary nuance
+- Middleware validates Host and Origin and supports optional bearer auth via PAN_AGENT_AUTH_TOKEN. Default loopback mode has no authentication, consistent with the documented single-user local trust model. This mitigates some browser-origin/rebinding cases but does not authenticate arbitrary local processes.
+
+### Current conclusion
+Pan-Agent is now the leading lightweight whole-app candidate for the next Windows source proof, but it is not production-ready for HLNA without a default-deny capability policy, removal of bot auto-approval, tool-by-tool recovery coverage, and stronger local process isolation/authentication. No code copied or merged.
