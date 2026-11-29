@@ -1,6 +1,6 @@
 # Foundation Comparison — HLNA
 
-**Status:** Research shortlist; no foundation selected yet  
+**Status:** Final recommendation prepared; Row-Bot v5.4.0 preferred pending user approval  
 **Last reviewed:** 30 November 2026  
 **Purpose:** Compare candidate projects by the role they could play in HLNA. This is a decision document, not an endorsement or a claim that code has been integrated.
 
