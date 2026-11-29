@@ -37,3 +37,8 @@ Stage 1 source audit has broadened and narrowed the decision in parallel: LaRuch
 ### Latest source-audit update (29 Nov 2026)
 
 The latest audit has materially changed the security comparison. LaRuche remains the lightest complete Rust assistant but needs its approval core replaced. Sentient has the strongest approval model but its default code execution falls back to an unsandboxed local process. Conduit has the strongest desktop trust boundary and Windows workflow confinement but is not a complete personal assistant. No foundation is selected; see the latest sections of the comparison and candidate audit.
+
+
+### Product optimization clarification (29 Nov 2026)
+
+HLNA does not need to be small in installer or disk size. Runtime performance is the priority: responsiveness, idle resource use, inference speed, startup, background workload overhead and gaming impact. Treat installer size as a secondary convenience metric, not a reason to reject a stronger foundation.
