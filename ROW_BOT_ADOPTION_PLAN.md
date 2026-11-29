@@ -39,6 +39,24 @@ Keep the mature upstream application rather than rebuilding its whole UI and age
 - Personal-model fine-tuning off. The smallest current Row-Bot local training tier requires 16 GB VRAM; the known 4 GB GPU should use lessons and skills, not weight training.
 - Stop the managed model after a configurable idle period (shorter than upstream's 30 minutes in Low Power). Preserve a visible option to keep it warm.
 
+### Capability profiles: same features, different activity budgets
+
+Profiles must not hide or permanently remove features. They control which services stay resident, how many jobs may run, and when expensive work is allowed.
+
+| Capability | Low Power (default on modest hardware) | Balanced | Full |
+| --- | --- | --- | --- |
+| Chat/model | One loaded model, one inference queue, one active agent; unload after short idle | One model; slightly longer warm period; bounded task queue | User may keep model warm and allow more parallel work if hardware has headroom |
+| Tool discovery | Core schemas only; discover other tools on demand | Same progressive discovery | Same; never inject the full catalogue by default |
+| Memory | SQLite/FTS first; retrieve only a few relevant records | FTS plus on-demand CPU embeddings | Optional scheduled indexing/refinement |
+| Adaptive learning | Cheap capture and correction detection always available; reflection only when manually requested | Small quiet-hours diagnosis/evaluation budget | Larger user-configured quiet-hours budget; still never changes permissions |
+| Dream Cycle / extraction | Off unless manually run | Optional scheduled, only when idle | User-configured schedule with strict stop-on-activity |
+| Browser / MCP / plugins | Start only for the active task; sandbox each process | Same | Same; isolation is never relaxed |
+| Voice | Push-to-talk; load STT/TTS only during session | Optional short warm window | Optional wake-word/continuous mode only with explicit consent |
+| Screen/computer use | Off by default; user-started, visible, immediate stop | Same | Same; no hidden capture |
+| Channels / automations | Only explicitly configured integrations; no empty polling schedulers | Configured channels and scheduled jobs | More schedules allowed, with resource caps and approval rules unchanged |
+
+The profile selector may recommend Low Power based on measured RAM/VRAM and model fit, but the user can override it. If the device is under pressure, HLNA should defer or pause optional jobs rather than degrade foreground interaction. Security, consent and sandbox guarantees remain identical in every profile.
+
 ### Security and privacy
 
 - Set every new conversation to Ask, not upstream Auto. Hands-off remains unavailable until the user explicitly enables a narrowly scoped mode.
