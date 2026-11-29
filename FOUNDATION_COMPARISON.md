@@ -639,3 +639,30 @@ See [MOLTIS_AND_IRONCLAW_FOUNDATION_AUDIT.md](MOLTIS_AND_IRONCLAW_FOUNDATION_AUD
 - **IronClaw (MIT OR Apache-2.0):** https://github.com/nearai/ironclaw — Rust assistant with Ollama, Windows MSI, WebUI, default-deny grants, exact-invocation approvals, fingerprinted capability leases, durable recovery and strict product/loop/kernel separation. Not a native desktop app. Critical current Reborn limitation: crates/lanes/ironclaw_sandbox explicitly states the Docker/CA and script execution machinery has no production constructor. Strongest new security-architecture reference; possible runtime candidate only after proof-of-fit.
 
 **Updated stance:** HLNA's owned capability broker remains the likely security architecture. Moltis expands the whole-assistant runtime shortlist; IronClaw strengthens the kernel design reference. Neither is selected. No code copied.
+
+
+## 13. Hermes Agent / Hermes Desktop
+
+**Potential role:** Full Windows-first desktop and agent-runtime foundation.  
+Repository: https://github.com/NousResearch/hermes-agent  
+License: MIT.  
+Inspected revision: `4b8866474cc77db7ae114af514ef0f7bf4fac236`.
+
+Strengths:
+- Native Electron + React desktop, not just a CLI wrapper; shared agent runtime with CLI and gateway.
+- Bundled Windows MSIX includes Python 3.14, Node, dependencies and prebuilt interfaces; no source checkout or first-launch runtime build. Requires Windows 11 22H2+.
+- Native Windows source installer also supports Windows 10 without WSL/Docker, though it is more involved.
+- Local Ollama, LM Studio and llama-server support; broad browser, voice, MCP, memory, cron, messaging, skills/plugins and tool ecosystem.
+- Sophisticated approval flows, explicit unattended-context handling, timeout-is-not-consent behavior, and untrusted-MCP per-tool approval.
+- Security policy clearly documents the limits of its own in-process controls rather than claiming they are a sandbox.
+
+Limitations:
+- Default terminal backend executes on the host. Approval pattern scanners and in-process allowlists are explicitly not security boundaries.
+- Terminal-only sandboxing does not contain Python code execution, MCP subprocesses, plugins, hooks or skills. Whole-process isolation requires Docker/Compose or NVIDIA OpenShell.
+- Linux desktop artifacts are not currently published in the release matrix; Linux AppImages are diagnostic canary artifacts. CachyOS release quality is unproven.
+- Large Python/Node/Electron runtime and broad dependency surface; no comparable idle-resource benchmarks yet.
+- Forking the entire product may create substantial divergence/maintenance burden.
+
+**Decision condition:** Advance Hermes to the top Windows desktop/runtime proof-of-fit alongside LaRuche. Select it only if the packaged UX/runtime materially reduces delivery effort and HLNA can replace/disable host execution, enforce a single HLNA-owned broker, and establish a real sandbox. Treat its approval engine as a UX/workflow reference, not the security kernel.
+
+See [HERMES_AGENT_DESKTOP_FOUNDATION_AUDIT.md](HERMES_AGENT_DESKTOP_FOUNDATION_AUDIT.md) for source-level findings. No code copied; no foundation selected.
