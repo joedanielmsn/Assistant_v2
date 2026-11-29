@@ -21,7 +21,7 @@ A repository-level license does not automatically cover every asset, model, subm
 
 | Project | Candidate role | Current status | Key checks |
 |---|---|---|---|
-| Row-Bot | Complete personal assistant with adaptive learning, approvals, MCP, managed llama.cpp/Ollama, local voice, browser, computer use and channels | Whole-app finalist; Apache-2.0; not selected | Runtime RSS/CPU/VRAM; 32K minimum for Agent Mode; host shell and MCP subprocess isolation; Docker/Podman sandbox hardening; CUA telemetry replacement; install-count telemetry off; 4GB VRAM excludes local fine-tuning |
+| Row-Bot v5.4.0 | Complete personal assistant with adaptive learning, approvals, MCP, managed llama.cpp/Ollama, local voice, browser, computer use and channels | Preferred foundation candidate, pending user approval; Apache-2.0; pinned candidate commit 29f38e47f76e41ba86e866b5d91454f4fd4899c1; no source copied | 32K Agent Mode and 4GB VRAM fit; Windows WebView2 provisioning; remove install-count telemetry; replace CUA Driver/PostHog telemetry; universal broker and OS sandbox; lazy background services; CachyOS KDE Wayland packaging |
 | BotPsy-0.8B | Small local function-calling model | Conditional model-only candidate; Apache-2.0; not selected | Q4/Q8 GGUF integration, thinking mode, llama.cpp endpoint probe, real 4GB GPU fit, English quality, no personal/sensitive data, low-risk-only scope |
 | PicoClaw | Ultra-light Go agent backend, channels, MCP, cron and procedural self-evolution | Backend contender; not selected | Mandatory Rust ToolApprover hook, sanitized process-hook environment, exec child-process gap, cron/MCP routes, latest activity Aug 2026, actual RAM and v1.0 maturity |
 | Athen | Lightweight Rust/Tauri whole-assistant runtime | Whole-app finalist; not selected; latest release/main activity observed 24 July 2026 | Maintenance cadence, exact-action approval routes, Windows AppContainer, Ollama fit, idle/active footprint, feature gaps |
@@ -431,3 +431,10 @@ The crate's defaults are broader than HLNA should use: PersistMode::ExplicitlyRe
 - **Arapuca v0.2.9 (Apache-2.0):** https://github.com/LeGambiArt/arapuca — Rust process sandbox for Linux (Landlock, seccomp, cgroups v2, network/PID namespaces) and Windows (AppContainer, Job Objects, restricted tokens, mitigations), with Rust and C ABI. Candidate for isolating model-written code/build/test processes without Docker prerequisites. New 0.2.x project; Windows end-to-end integration coverage is not yet equivalent to Linux; Linux resource limits require delegated cgroups. Pin and independently audit before reuse. No host-process fallback.
 - **Deno runtime:** https://docs.deno.com/runtime/reference/permissions/ — safe JS/TS execution if subprocess and FFI permissions remain denied; not a native shell sandbox.
 - **Pyodide:** https://pyodide.org/en/stable/usage/webworker.html — Python/WebAssembly in a worker for narrow computation; no general subprocess/thread/socket support.
+
+
+## Final preferred candidate pin — 30 November 2026
+
+Row-Bot v5.4.0 is the preferred foundation recommendation, pending explicit user approval and HLNA license choice. Upstream commit: 29f38e47f76e41ba86e866b5d91454f4fd4899c1. Repository license: Apache-2.0. Keep the exact release commit, all upstream notices and a patch/provenance log if approved. The annotated tag object is unsigned, although its target commit is GitHub-verified as signed.
+
+The final reuse boundaries, exact replacements, no-telemetry requirements, Low Power/Balanced/Full profiles and packaging gates are in [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md). No Row-Bot code has been copied or integrated.
