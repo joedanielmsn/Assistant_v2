@@ -219,3 +219,18 @@ Pan-Agent is now the first lightweight candidate to audit deeply, subject to can
 - Exact receipt coverage across every mutating tool remains a required audit item; do not infer it from the presence of journal and reverser packages.
 
 **Revised gate:** Pan-Agent can be the leading lightweight candidate for a proof-of-fit only after enumerating every tool and tracing its approval and journal path. Keep the Workstation policy architecture as reference. No code copied or merged.
+
+
+## Addendum — Pan-Agent complete tool-surface audit (29 November 2026)
+
+The current GitHub mirror main snapshot is 14555a81eb1bba3b02a42173ff2a44c077b9500e. The README identifies GitLab as canonical and GitHub as the mirror, but GitLab could not be fetched during this audit; parity remains unverified.
+
+The Go registry contains 24 named tools: browser, clarify, code_execution, cron, filesystem, image_gen, interact, keyboard, memory, mouse, ocr, screenshot, session_search, skill_curator, skill_manage, skill_review, skills_list, skill_view, terminal, todo, tts, vision, web_search, and window_manager. Only terminal, filesystem, code_execution, browser and interact are in the desktop chat's gatedTools set. This leaves Windows keyboard/mouse/window manipulation, screen capture/OCR, persistent memory, cron scheduling, skill mutation and network/provider tools outside the approval round-trip. Any registered name outside the fixed set dispatches directly.
+
+interact itself is gated but receives the classifier's default Safe level because Classify has no interact-specific branch. Standalone keyboard/mouse/window_manager are direct OS-control tools and are not gated. The settings list marks all registry tools enabled, while its toggle handler returns 501 Not Implemented; it is not a functional permission boundary. The messaging-bot loop continues to bypass the approval path.
+
+Recovery supports receipts/reversers for filesystem write/delete, shell, browser forms and SaaS API actions, but the inspected keyboard, mouse, window manager, screenshot/OCR, memory, cron and skill-management handlers do not demonstrate journal receipt creation. Browser forms/SaaS and unsupported snapshots can be audit-only. Do not assume all actions are journaled or reversible.
+
+The GitHub mirror's current main HEAD is still the 30 Apr 2026 commit; v0.6.6 is the latest public release. The README says Phase 13 is in progress, but the Phase 13 design file says planned/design-only/no implementation as of 26 Apr 2026. This discrepancy needs clarification from maintainers before adoption. No application code has been copied or changed.
+
+**Conclusion:** Pan-Agent remains a useful candidate and low-footprint reference, but it is not safe to adopt as-is. A default-deny capability policy, operation-level risk classification, a separate unattended policy, actual tool-disable controls, end-to-end journal receipts, stronger local process boundary, and verified canonical-source parity are required before it can pass HLNA's foundation gate.
