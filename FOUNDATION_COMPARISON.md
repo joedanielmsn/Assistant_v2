@@ -612,3 +612,20 @@ See [INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md](INTEGRATION_EFFORT_AND_LICENSE_MA
 ## 30. Cross-platform code sandbox candidate
 
 See [SANDBOX_RUNTIME_RESEARCH.md](SANDBOX_RUNTIME_RESEARCH.md). Arapuca v0.2.9 (Apache-2.0) is a new Rust process-sandbox candidate for both Windows and Linux: Windows AppContainer + Job Objects + restricted tokens/mitigations; Linux Landlock + seccomp + network/PID namespaces + cgroups v2. It has a Rust library and C ABI, fail-closed design, cross-platform CI and Linux adversarial integration tests. But it is a new 0.2.x project (21 stars at inspection), Windows CI is unit-level rather than end-to-end AppContainer integration, and Linux resource limits require cgroups v2 delegation. Treat as a candidate to validate, not a security guarantee. It could make Sentient/LaRuche code execution viable without requiring Docker, provided every mandatory layer is enforced. Deno and Pyodide are narrower safe scripting options. No code execution should fall back to the host.
+
+
+## 19. Approval-broker and trust-boundary follow-up (29 November 2026)
+
+New source-level audits:
+- [APPROVAL_BROKER_REFERENCE_AUDIT.md](APPROVAL_BROKER_REFERENCE_AUDIT.md)
+- [PLUMBQ_RUNTIME_AND_WINDOWS_PACKAGING_AUDIT.md](PLUMBQ_RUNTIME_AND_WINDOWS_PACKAGING_AUDIT.md)
+- [SENTIENT_POLICY_AND_MCP_TRUST_AUDIT.md](SENTIENT_POLICY_AND_MCP_TRUST_AUDIT.md)
+- [WINDOWS_FIRST_FOUNDATION_PACKAGING_COMPARISON.md](WINDOWS_FIRST_FOUNDATION_PACKAGING_COMPARISON.md)
+
+**Sentient reassessment:** its policy design is more mature than a simple Allow/Ask/Block system. Accepted ADRs document lasting Allow/Ask/Never rules, Only-if-I-asked and Hand-it-to-me modes, read-only connection ceilings, task-scoped/time-limited grants, untrusted-content provenance, outbound/exfiltration reapproval, and a narrow MCP-only token with identity proof and a read-mostly tool whitelist. Task Ask calls pause for user approval; swarm workers and subagents without an approver refuse. These are high-value design references. The remaining concerns are AGPL-3.0-only, alpha maturity, Python/Electron packaging, distributed policy enforcement, and lack of the required native Windows UIA/WGC plus KDE Wayland adapter. Do not describe Sentient's unattended task paths as blanket approval bypasses; their secondary hold/pause mechanism must be considered.
+
+**Plumbq reassessment:** its in-process MCP gateway, Rust-owned typed policy, exact approval request, cancellation, timeout and activity log are strong broker references. Its filesystem approval bridge is same-user writable and therefore not a secure process identity boundary. Its API-workspace-specific permission taxonomy is not a direct HLNA policy schema.
+
+**LaRuche remains conditional:** its Rust workspace and bundled node are attractive, but the MCP handler dispatches directly to the registry and does not itself invoke the interactive permission decision. Its Ask mode also allows tools classified Safe. Any use requires an HLNA-owned broker across every execution surface.
+
+**No foundation selected.** The new findings strengthen Sentient as a policy reference and Plumbq as a broker reference; they do not yet establish the best whole-app runtime. No source code has been copied.
