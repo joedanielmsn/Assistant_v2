@@ -294,13 +294,13 @@ Release-critical checks must include clean install/startup, local chat, persiste
 
 ## 14. Immediate next actions
 
-1. Complete the source-level comparison in [FOUNDATION_COMPARISON.md](FOUNDATION_COMPARISON.md).
-2. Pin Pan-Agent's authoritative upstream and a candidate revision; do not assume the GitHub mirror is the source of truth.
-3. Inspect Goose oi-kit APIs for operation lifecycle, approvals, cancellation, storage hooks, and tool registration.
-4. Inspect Open Interpreter Workstation for reusable workspace and durable-goal boundaries.
-5. Confirm which Personal Jarvis modules are separable and which are coupled to its app.
-6. Turn Nod's trust-boundary lessons into HLNA policy requirements, not an automatic code dependency.
-7. Audit current Screenpipe license and resource/platform suitability; keep it optional.
+1. Complete the focused Windows proof comparison between Goose Desktop and Goose oi-kit hosted in Tauri.
+2. Verify Goose Desktop's release/build path, default Auto mode, telemetry/OTel feature removal, local Ollama, persistence and cancellation.
+3. Test a constrained MCP extension that exposes only selected Pan-Agent Windows automation tools, with explicit read-only/write annotations and exact-action approvals.
+4. Verify Pan-Agent's canonical GitLab source against the inspected GitHub mirror and pin an exact revision before reusing code.
+5. Keep Interpreter Workstation as a permission/durable-goal reference; only revisit its whole-app route if a genuinely smaller modular package is measured.
+6. Confirm which Personal Jarvis modules are separable and which are coupled to its app.
+7. Turn Nod's trust-boundary lessons into HLNA policy requirements, not an automatic code dependency; keep Screenpipe optional.
 8. Record a selected foundation, fallback, and reasons in the decision log before implementation.
 
 ## 15. Definition of success
@@ -314,7 +314,7 @@ HLNA succeeds when a non-developer can install it on supported fresh Linux/Windo
 
 ## 16. Initial source-audit update — 29 November 2026
 
-The first source-level pass has started. Interpreter Workstation is now a whole-application finalist, not merely a donor of durable-goal ideas. Pan-Agent remains attractive, but its own security documentation explicitly accepts an unauthenticated localhost API and plaintext .env credentials, and its Linux computer-control implementation is X11/XWayland-dependent rather than native Wayland. Goose oi-kit provides a clean runtime extension point, but tool execution does not require approval by default; HLNA must implement and insert its own approval operation. See [INITIAL_SOURCE_AUDIT.md](INITIAL_SOURCE_AUDIT.md) for evidence and next validation questions.
+The first source-level pass is now substantially complete. The latest audit ranks Goose Desktop as the leading whole-app candidate to validate, with Goose oi-kit as the Tauri/Rust alternative. Goose Desktop has a strong integrated permission pipeline in Approve/SmartApprove modes, but its default Auto mode approves every tool; HLNA must remove Auto and compile telemetry/OTel out. Pan-Agent is now a component source for Tauri/React patterns and Windows-native automation, not an unmodified whole-app base: its stock desktop chat does not send tool schemas, its tool catalog is not a tool-execution integration, and its toggle route is unimplemented. Interpreter Workstation remains a permission/runtime reference but its installer is too large for HLNA's lightweight target. See [INITIAL_SOURCE_AUDIT.md](INITIAL_SOURCE_AUDIT.md) and [FOUNDATION_COMPARISON.md](FOUNDATION_COMPARISON.md) for the latest evidence.
 
 
 ## Platform-priority update — 29 November 2026
