@@ -276,3 +276,51 @@ This supports a split-cost design:
 - Make capability and permission contracts independent of the runtime language, so a small Go or Rust worker can be replaced without changing HLNA's product layer.
 
 Clawlet now deserves a focused source audit as a lightweight runtime donor. Picobot and PicoClaw are references rather than adoption candidates until their security and maturity concerns are resolved. These findings do not change the current foundation decision: no foundation selected and no source copied.
+
+## 11. Row-Bot (formerly Thoth) — strongest adaptive-learning reference found so far
+
+**Canonical source:** https://github.com/siddsachar/row-bot  
+**Inspected revision:** `4f21d4d6d18726c001ee60f3ee96d3b4f75a803a` (learning implementation and architecture files).  
+**License:** Apache-2.0 (official repository license inspected).  
+**Product identity:** The official repository README explicitly identifies Row-Bot as the renamed successor to Thoth. The earlier `tokwalabs/Thoth` README is not the canonical current source; future audits should use `siddsachar/row-bot`.
+
+### Why it matters
+
+Row-Bot's Learning subsystem is the most directly relevant implementation reference found in this pass. It learns from corrections, stopped replies, retries, declined actions, and failed steps. In quiet hours it groups evidence by type of work, diagnoses a bounded number of issues, drafts a lesson, a way of working, or a skill create/patch, and tests each proposed change on held-out work before offering it.
+
+Notable safeguards and efficiency controls documented and reflected in source:
+
+- Learning runs during quiet hours and yields when Row-Bot is in use.
+- A monthly model-token budget bounds diagnosis and testing; the UI exposes spend, pause/resume, and delete-learning-data controls.
+- Diagnosis uses the default model at the lowest effort and is bounded to at most six issues per night, with a limited evidence window and small excerpts.
+- The pipeline requires evidence from the user's own feedback; tool/web-only evidence cannot make a change eligible for automatic use.
+- It tests the same tasks with and without a change, on held-out work, with repeated runs and a small regression set for other work types.
+- The default is Ask me first. An optional automatic mode can apply a change that passes, but every change remains undoable.
+- Learning is structurally forbidden from changing approvals, tools, permissions, spending, or who can reach the assistant.
+- Lesson, skill, and behavior changes are separate types and have their own storage and review paths.
+- Experimental changes to the learning method itself are compared against the current method using fresh problems and equal budgets; a tie keeps the current method.
+- The learning record uses strict versioned data contracts and redacts secrets before capture.
+
+The design is much stronger than simply asking an LLM to rewrite its own instructions. It treats learning as an auditable improvement experiment with provenance, held-out evaluation, budget controls, review, and rollback.
+
+### Resource and product-fit caveats
+
+- The official README reports Windows installer size around 430 MB and Linux tarball around 820 MB. These are download sizes, not RAM/VRAM benchmarks.
+- The locked Python dependency export is very large and includes LangChain/LangGraph, FAISS, sentence-transformers, PyTorch-related packages, Transformers/Hugging Face, browser automation, document processing, voice, and media libraries. This is a substantial packaging/dependency surface.
+- No trustworthy idle-RAM or 4 GB VRAM performance benchmark was established in this pass. Do not claim it is proven too heavy or proven efficient on HLNA's reference laptop.
+- Linux is described as browser-first; native window/tray requires desktop libraries, and the README only lists native Computer Use on Windows and macOS. CachyOS/KDE Wayland suitability is not established.
+- Its optional personal-model training is not needed for HLNA's initial adaptive-learning feature. Row-Bot's own learning loop is retrieval/procedure/skill based and does not require model fine-tuning for ordinary corrections.
+
+**HLNA role:** top-tier adaptive-learning and evaluation reference; broad feature reference; conditional whole-app candidate only after runtime/resource and Linux/Wayland fit are measured. Do not adopt its full dependency stack merely to obtain its learning design.
+
+### What HLNA should borrow conceptually
+
+1. Capture corrections and failures as structured, provenance-bearing signals.
+2. Group evidence by task/work type, and avoid turning every chat into a learning event.
+3. Draft lessons and skill diffs only after enough evidence exists.
+4. Evaluate proposed changes on held-out tasks before offering them.
+5. Bound all learning work by idle windows, low-effort model calls, per-night limits, and a monthly budget.
+6. Make Ask me first the default; provide a one-step undo.
+7. Keep learning unable to modify the permission system, tool registry, spending limits, or external access policy.
+
+For HLNA's small local model, begin with simpler correction-to-lesson and successful-workflow capture. Add held-out testing gradually and only where it demonstrates enough benefit to justify the extra inference cost.
