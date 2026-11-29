@@ -147,3 +147,41 @@ This register is not legal advice. If a license creates material uncertainty for
 - Pan-Agent leads on matching the desired Tauri/React shell and compact Go-backed app, but requires substantial security remediation and canonical provenance verification.
 - oi-kit leads on clean Rust runtime embedding and explicit host ownership, but leaves more product assembly to HLNA.
 - No foundation selected. No code copied or vendored.
+
+
+## 8. Installer and release reality check (29 November 2026)
+
+### Direct GitHub release asset measurements
+Release metadata was queried directly for the latest public releases. Sizes below are uploaded asset sizes, not installed disk footprint.
+
+| Project / release | Windows installer | Linux package | Notes |
+|---|---:|---:|---|
+| Interpreter Workstation v0.2.270 (29 Nov 2026) | **793.1 MiB** EXE | 765.8 MiB DEB / 921.1 MiB AppImage | Very large bundled distribution; exact size breakdown not yet established |
+| Pan-Agent v0.6.6 (30 Apr 2026) | **21.6 MiB** NSIS / 24.8 MiB MSI | 26.4 MiB DEB / 99.3 MiB AppImage | Much lighter installer; unsigned; Windows Defender false-positive/SmartScreen friction documented |
+| Goose v1.61.1 (26 Nov 2026) | 155.9 MiB setup EXE | 134.1 MiB DEB / 137.8 MiB Flatpak | Full app is larger than a runtime-only embed; CUDA ZIP 391.4 MiB |
+
+The Workstation repo explicitly downloads and pins OIX, pdfcpu and Qwen ASR runtime assets as part of its distribution build. The exact contribution of each asset to the 793 MiB Windows installer has not yet been measured; do not assume the entire difference is model weights without inspecting the release manifest or unpacked package.
+
+### Workstation installer implications
+- Current public release observed: v0.2.270, published 29 Nov 2026; Windows EXE is 793.1 MiB.
+- Official packaging includes a pinned OIX release and bundled runtime assets, enabling a more turnkey fresh-install experience.
+- This is a major download/storage burden for a user on a modest machine or constrained connection. It conflicts with HLNA's resource-efficient, lightweight preference unless assets can be split into optional downloads without breaking runtime guarantees.
+- Workstation is still strongest on policy architecture and release provenance, but no longer the obvious recommendation as HLNA's end-user base.
+
+### Pan-Agent update — prior assessment needs refinement
+- Current README and source search show a later Trust-First substrate than the earlier audit described:
+  - internal/secret/: OS keyring wrapper and HMAC-SHA256 deterministic redaction.
+  - internal/recovery/: action journal, snapshots, reversers, and recovery API.
+  - internal/taskrunner/: durable task runner with CAS/heartbeat reaper.
+  - Phase 12 includes session cost budgets and a History UI with reversible/audit-only lanes.
+- Important qualification: Phase 12 design document still labels Phase 12 IN PROGRESS and says Go backend WS#1–4 implemented while frontend/WS#5 was pending at the design document's date. Changelog v0.6.0 later records UI work shipping. Some journal/recovery functionality is implemented, but this does not mean all tool families are fully reversible.
+- Security documentation explicitly states that loopback binding is the security boundary and auth is disabled on 127.0.0.1 by design. It also acknowledges prompt-injection and exfiltration limits in agent tools. Do not describe it as safe against arbitrary local processes.
+- Secrets are no longer accurately summarized as simply plaintext .env: OS keyring/HMAC work exists. However, provider key resolution still reads profile env files in gateway code; inspect exact write/read and ACL behavior before adoption.
+- Windows release assets include detached .sig files for NSIS/MSI, but the official README still describes the desktop application as unsigned and warns of Defender false positives. Detached asset signatures must not be confused with Windows Authenticode code signing.
+- Latest public desktop release remains v0.6.6 (30 Apr 2026), despite ongoing main-branch development visible in source. Release cadence/stability is a risk compared with Workstation's frequent current releases.
+
+### Updated assessment
+- Pan-Agent now offers a compelling low-footprint product substrate and more of HLNA's desired trust/recovery features than previously credited. It deserves a renewed first-place contender for the lightweight foundation.
+- Workstation remains strongest on current official release process, structured target-scoped permissions and turnkey integrated runtime, but the 793 MiB installer is a significant product mismatch.
+- Goose/oi-kit remains the clean Rust-runtime route if neither whole app meets HLNA requirements.
+- No candidate selected; no source copied.
