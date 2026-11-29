@@ -1,6 +1,6 @@
 # Row-Bot Adoption Plan and Proof-of-Fit Gates
 
-**Status:** Conditional recommendation only. Row-Bot is the leading whole-assistant candidate, but it has not been selected. No Row-Bot application code has been copied into Assistant_v2.
+**Status:** Preferred foundation recommendation, pending explicit user approval. Row-Bot v5.4.0 is the proposed base; LaRuche v1.7.0 is the fallback. No Row-Bot application code has been copied into Assistant_v2.
 
 ## Why Row-Bot leads the current shortlist
 
@@ -120,3 +120,19 @@ No numeric RAM ceiling is fixed yet because the application baseline has not bee
 ## Decision
 
 Row-Bot is the leading candidate to validate, not yet the selected foundation. If it passes the focused resource and security gates, it offers the shortest reuse-first path to the full HLNA feature vision. If it fails, use the evidence above to choose LaRuche or a lightweight Go/Rust composition rather than forcing Row-Bot to fit.
+
+
+## Final source and packaging correction — 30 November 2026
+
+The exact v5.4.0 release is pinned to commit 29f38e47f76e41ba86e866b5d91454f4fd4899c1 (Apache-2.0). The release tag object is unsigned, but the target commit is GitHub-verified as signed. The published Windows installer is 433,819,528 bytes and the Linux x86_64 tarball is 819,087,223 bytes. The Windows Inno Setup package bundles embedded Python and runtime dependencies; Node is required only when building the client/package. The package does not download Python packages during installation.
+
+The Windows launcher uses pywebview. Its Chromium renderer depends on WebView2 Runtime, which is included with Windows 11 and most Windows 10 installations but is not guaranteed on every Windows 10 device. HLNA's installer must detect and provision WebView2 or provide a verified fallback. The current upstream installer script does not itself make that dependency a documented guaranteed component.
+
+Row-Bot 5.4.0 Learning is enabled by default. It captures the user's corrections, stopped replies, retries, declined actions and failures; it excludes other people's chats, incognito chats, autonomous work and secrets. Quiet-hours analysis has a default monthly model-call budget of 2M tokens, with Ask First for applying changes. Experimental learning and personal-model training are separate opt-ins. HLNA Low Power should preserve cheap capture but set the Learning model-call budget to zero by default; Balanced and Full can expose user-configurable quiet-hours budgets. This keeps adaptive learning available without scheduling inference on the reference 4 GB GPU by default.
+
+The no-telemetry requirement is stricter than upstream:
+- Row-Bot install statistics send a daily random identifier, version and system by default. Set ROW_BOT_INSTALL_COUNT=0 and remove the feature from the HLNA build.
+- The upstream CUA Driver sends product events to PostHog and cannot be disabled/rebranded by Row-Bot. Do not ship it; replace it with the native Windows and KDE Wayland adapters in the blueprint.
+- Update checks and explicitly enabled model/app catalogs are service contacts rather than install telemetry; document them and make optional connections visible.
+
+The exact final reuse boundary, security policy, resource profile and implementation sequence are in [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md).
