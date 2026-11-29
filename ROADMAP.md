@@ -5,8 +5,8 @@
 **Exit:** Decisions and unresolved questions are documented.
 
 ## Stage 1 — Source and license audit
-**Work:** Inspect Pan-Agent, Goose/oi-kit, Open Interpreter Workstation, Nod, Personal Jarvis, browser candidates, sherpa-onnx, and Screenpipe as relevant. Pin exact revisions and inspect licenses/dependencies.  
-**Exit:** A chosen foundation and fallback have evidence, exact provenance, integration boundaries, and known limitations.
+**Work:** Compare Goose Desktop, Goose/oi-kit in Tauri, selected Pan-Agent Windows automation components, and Interpreter Workstation as a policy reference. Verify exact revisions, licenses, Windows build/release path, telemetry-free configuration, approval defaults, MCP tool integration, and package size.  
+**Exit:** A chosen foundation and fallback have evidence, exact provenance, integration boundaries, and known limitations. The decision must explicitly resolve Electron Goose Desktop versus Tauri + oi-kit.
 
 ## Stage 2 — Minimal proof of fit
 **Work:** On the target Linux environment, connect a local Ollama model, chat, call one harmless tool, enforce exact approval, cancel work, persist/reopen a session, and demonstrate a packaging path.  
