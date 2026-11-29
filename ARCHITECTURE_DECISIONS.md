@@ -94,3 +94,8 @@ This log records decisions and their status. Proposed decisions are not implemen
 ### ADR-011 clarification — Goose whole-app and oi-kit are separate reuse paths
 
 The Goose candidate includes two distinct options: reuse the complete Goose Desktop + Rust CLI/ACP product, or embed oi-kit-agent/providers inside an HLNA-owned Tauri shell. The whole-app route uses Electron and has a default Auto tool mode that must be changed for HLNA's permission requirement; the embedded route leaves storage, effects, permissions, host tools and UI to HLNA. Both remain unselected.
+
+
+### ADR-011 update — Pan-Agent whole-app status revised
+
+Pan-Agent remains a candidate source for its Tauri/React shell patterns and Windows-native Go automation, but not as the presumed ready-made full desktop agent. The stock desktop chat request does not send tool schemas; the API only executes tool calls when a caller supplies them. The registry catalog is not a working tool-in-chat integration and the UI toggle handler is unimplemented. Keep Pan-Agent components in the reuse register; prioritize a focused Goose Desktop / oi-kit proof for the main agent runtime. This does not select a foundation.
