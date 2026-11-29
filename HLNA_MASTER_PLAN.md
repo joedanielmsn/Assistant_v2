@@ -396,3 +396,8 @@ The user clarified that HLNA does **not** need to be small in installer size, di
 - concurrency and degradation under realistic workloads.
 
 Package size, disk use and download time remain secondary convenience considerations, not architecture vetoes. Bundling runtimes or dependencies may be preferable if it improves fresh-install reliability and does not impose a meaningful runtime penalty. This clarification supersedes any earlier preference that treated lightweight installer size as a primary product requirement.
+
+
+## Runtime performance research note
+
+See [PERFORMANCE_AND_RUNTIME_PROFILE.md](PERFORMANCE_AND_RUNTIME_PROFILE.md) for source-level runtime observations, lazy-loading recommendations and the proposed benchmark protocol. Key rule: installer size is secondary; measure idle and active runtime costs. Keep voice, screen capture, OCR, embeddings, browser engines, connectors and coding sandboxes dormant until enabled/needed. The model runtime/inference backend and background scheduling are likely to matter more to user-perceived responsiveness than packaged dependency count.
