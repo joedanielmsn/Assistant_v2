@@ -157,3 +157,29 @@ Important configuration details from Profile:
 The Windows implementation explicitly says AppContainer is always engaged, including the zero-explicit-path case; this avoids a previous restricted-token-only fallback that lacked filesystem read confinement. It also saves/restores DACLs during normal cleanup and uses a Job Object with kill-on-close. Review abnormal parent-crash cleanup and ensure orphaned DACL grants cannot become reusable or persist in a harmful way.
 
 The Linux implementation validates workspace paths, rejects cgroup paths, uses a minimal environment and explicit inherited-FD list, and can fail before launching if mandatory controls cannot be established. Resource limits and cgroup delegation must be verified on the actual CachyOS user session.
+
+
+## Windows AppContainer source audit — 29 November 2026
+
+Inspected Arapuca revision `f1f95746f10ba4eb09f5a2a515f57c6fec78662f`, principally `src/platform/windows.rs` and `src/process.rs`.
+
+Positive findings:
+- The Windows path always creates an AppContainer; it does not silently fall back to a restricted token when no paths are granted.
+- AppContainer is created with a deny-by-default filesystem posture, then explicitly granted read/write access to configured paths and the sandbox temp directory.
+- Child creation uses `CreateProcessW` with `PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES`, an explicit inherited-handle list, atomic Job Object assignment, and process mitigation policies.
+- Job Objects enforce kill-on-close, with optional memory/process/CPU caps and UI restrictions.
+- The environment replaces the caller's profile, temp, PATH and related home variables with sandbox values.
+- Child-process creation can be restricted when `allow_exec=false`; HLNA still needs to set this and all resource caps explicitly.
+
+Important lifecycle caveat:
+- The Job Object handle is retained by the parent and configured with kill-on-close, so a parent crash should cause Windows to terminate the job's child processes.
+- However, AppContainer DACL grants and profile cleanup are performed by the parent-side `Process::wait`/cleanup or `Drop` path. A hard parent crash cannot run Rust `Drop`; the child is killed by the Job Object, but the granted DACL entries and AppContainer profile may remain.
+- The profile name is derived from task ID plus parent PID. On a later name collision, `create_app_container` deletes the stale profile and retries. The inspected code does not demonstrate a durable crash-recovery journal that restores every DACL before reusing a profile name. This is a cleanup/recovery risk to test, not a demonstrated privilege-escalation exploit.
+- `restore_dacl` restores the previously saved security descriptor to the path. This needs concurrency testing: if another process legitimately changes that path's ACL while the sandbox is running, restoration could overwrite that intervening change. A safer design would remove only the ACE added for the sandbox SID or serialize ACL changes.
+
+Test-coverage limitation:
+- The Windows-specific test module contains argument quoting, working-directory conversion and environment-construction unit tests. The inspected revision does not show an end-to-end Windows test that launches a child, proves denied-by-default file access, proves only explicitly granted paths work, verifies network denial, tests child-process containment, kills the parent abruptly, and checks DACL/AppContainer cleanup.
+- The repository CI's Windows coverage therefore should not be treated as proof of the full AppContainer security boundary. HLNA must run a focused Windows integration suite on real Windows before relying on it.
+
+Current decision:
+Arapuca remains the most promising Docker-free cross-platform sandbox candidate in this research set, but it is not yet approved as HLNA's mandatory code-execution boundary. Require fail-closed behavior, explicit CPU/memory/process limits, no network by default, parent-crash cleanup validation, and Windows end-to-end isolation tests. The broker must independently authorize the operation before constructing the sandbox profile.
