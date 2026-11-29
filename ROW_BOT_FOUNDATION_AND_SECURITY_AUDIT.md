@@ -284,3 +284,30 @@ It is **not selected yet**. The decisive unknown is runtime performance on modes
 - Learning capture: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/learning/capture.py
 - Learning store: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/learning/store.py
 - Learning settings: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/learning/__init__.py
+
+
+## Final 5.4.0 update — 30 November 2026
+
+The final foundation recommendation is now recorded in [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md). Row-Bot v5.4.0 is the preferred candidate, not yet selected. The exact release commit is 29f38e47f76e41ba86e866b5d91454f4fd4899c1. The annotated tag object is unsigned, while the target commit is verified as signed. The published Windows and Linux assets have release SHA-256 digests; verify them before any reuse or redistribution.
+
+### 5.4 Learning defaults
+
+The 5.4 release changes the adaptive-learning baseline materially:
+- Learning is enabled by default and captures corrections, stopped replies, retries, declined actions and failed steps from the user's own eligible chats/workflows/goals.
+- It excludes other people's chats, incognito chats, autonomous work and secrets; users can exclude individual chats.
+- Quiet-hours diagnosis and tests use the selected default model, with a default 2M-token monthly budget for hosted model calls. The local-model path does not count against provider token costs, but still consumes local compute.
+- Ask First is the default for adopting lessons/workflow/skill changes.
+- Experimental practice/strategy trials and personal-model training are separately opt-in.
+- Personal-model training targets a much larger GPU tier than the known 4 GB laptop GPU.
+
+HLNA should set Low Power Learning's model-call budget to zero while retaining inexpensive capture; Balanced and Full may offer explicit user-configurable quiet-hours budgets. This is a profile policy, not a removal of Learning features.
+
+### 5.4 privacy and Windows package corrections
+
+- Install statistics are a separate daily telemetry feature, on by default. The app setting/environment switch can turn it off, but HLNA should remove the feature and set ROW_BOT_INSTALL_COUNT=0 as defense in depth.
+- The CUA Driver sends content-free product events to PostHog after a consent notice. Row-Bot cannot disable or rebrand that upstream telemetry. HLNA must not ship the CUA integration.
+- The 433.8 MB Windows installer bundles Python and runtime dependencies; Node is build-time only and the package does not download Python packages during installation.
+- The launcher uses pywebview. Its Chromium renderer requires WebView2 Runtime. Windows 11 includes it, and most Windows 10 systems have it, but Microsoft documents devices where it is absent. The current installer script does not guarantee this dependency is provisioned. Add a WebView2 detection/bootstrapper or verified browser fallback and test clean Windows 10/11.
+- The 819.1 MB Linux x86_64 tarball is a self-contained Python app package but defaults to browser mode; native window/tray and Playwright system dependencies remain platform-specific. CachyOS KDE Wayland is not proven by Ubuntu/Debian/Fedora CI coverage.
+
+These findings strengthen Row-Bot's candidacy while defining non-negotiable HLNA patches. No application code has been copied.
