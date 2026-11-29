@@ -195,7 +195,8 @@ Architecture and resource signals:
 - Local embeddings default to mxbai-large-v1 (about 675 MB) on CPU, with auto_unload=false; the provider is cached after first use. This is not VRAM load, but it can add RAM use. HLNA should use FTS-first or a smaller model and enable auto-unload.
 - Local voice, browser, media, embedding and training dependencies are optional. They should not be loaded at startup unless explicitly selected.
 - Agent child concurrency and iteration counts are bounded. HLNA should lower these further on modest hardware.
-- The code includes cached system-health checks, UI status-check timing logs and browser performance tests. This audit did not find trustworthy app-level process RSS/VMS/thread benchmarks or published idle/active resource measurements.
+- Startup warms shared tools/knowledge graph/MCP imports, imports all channel adapters, starts the task/updater/catalog schedulers, refreshes plugins, and schedules app prewarming. HLNA should lazy-load disabled channels/plugins, skip prewarming until needed, and avoid starting empty schedulers in Low Power.
+- Row-Bot has a local performance monitor: event-loop lag every 2 seconds, process RSS/VMS/thread count every 60 seconds, and Python object counts hourly on a worker thread. It is local-only diagnostics, not telemetry. No published numeric idle/active benchmarks were found; GPU VRAM is not sampled.
 - Ordinary shell commands run on the host after approval. The separate Developer sandbox requires Docker/Podman and uses a shadow workspace plus diff import; it fails closed when the container runtime is unavailable. Its current container flags need explicit CPU/RAM/PID limits before reuse.
 - Computer use is session-scoped and has a visible stop bar; the external CUA Driver integration is not a suitable no-telemetry final adapter.
 
