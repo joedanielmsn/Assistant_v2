@@ -1,0 +1,3 @@
+[submodule "upstream/row-bot"]
+	path = upstream/row-bot
+	url = https://github.com/siddsachar/row-bot.git
