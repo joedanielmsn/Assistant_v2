@@ -140,3 +140,8 @@ HLNA_v3 remains untouched until these gates are satisfied and the user approves 
 ### Sentient desktop-control scope correction (29 Nov 2026)
 
 Sentient's desktop node supports screen.capture with camera_requires_approval=true by default, but it is not a general mouse/keyboard automation layer in the inspected source. Its browser automation is separate. A Sentient-based HLNA therefore still needs native OS interaction adapters (Windows UIA/WGC and KDE Wayland portal) to match the full computer-control scope of LaRuche/JARVIS. Add this to Route B's desktop integration work; it is bounded but real.
+
+
+### Sentient swarm exception — approval architecture is not yet universal
+
+A later source pass found that swarm tasks explicitly skip approval and start processing immediately. Swarm workers call the common loop with use_approvals=false; select_tools() includes every non-disabled tool from the plugins chosen by the generated worker plan and does not filter by risk; no worker policy callback is supplied. Origin/untrusted-content rules still apply, but ordinary per-action approvals do not. This is a critical gap for HLNA. If Sentient is used, swarm workers must be read-only by default, and any side-effectful action must return to an attended loop for exact-action approval. Regular tasks also use use_approvals=false because the user approves the plan; this is broader consent than per-call approval and needs a plan-to-runtime-call binding audit.
