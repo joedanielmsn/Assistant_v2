@@ -312,3 +312,8 @@ Source audit confirms a permission engine and action-specific approval patterns,
 This makes LaRuche a high-potential source and likely the best lightweight Tauri/Rust product candidate, but not safe to adopt unchanged. HLNA would need one universal policy broker used by every tool entry point (chat, MCP, CLI, scripts, background work and channels), exact-action approvals, strict unattended behavior, no LLM authorization, strong code isolation and default-on local endpoint authentication.
 
 Other newly identified candidates (xopc, Thoth, SenClaw, Nekko Agent, zanto) are recorded in CANDIDATE_EXPANSION_AUDIT.md as exploratory references.
+
+
+### LaRuche Linux/Wayland dependency correction
+
+The inspected Cargo.lock pins enigo 0.6.1 and xcap 0.9.8. enigo is declared without its optional Wayland/libei features; the lockfile includes X11 dependencies but no Wayland/libei backend. XCap's Wayland capture path is marked incomplete. Therefore the current Linux desktop-control build is X11-based, not native Wayland. On CachyOS KDE Wayland, XWayland apps may be reachable but native Wayland apps and reliable screen capture are not established. A portal/libei backend must be separately implemented and tested.
