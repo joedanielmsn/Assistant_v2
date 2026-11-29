@@ -455,3 +455,22 @@ The previous tool-surface audit identified 24 registered tool names and five nam
 The /v1/tools endpoint and /tools slash command list registered tools, but the UI catalog is not a tool-schema injection mechanism. The toggle handler is 501 Not Implemented. API clients that do provide tool definitions can reach the backend execution path, where only terminal, filesystem, code_execution, browser and interact are gated. Every other registered name can be dispatched without that approval round-trip. The bot agent loop's direct-dispatch path remains present; it currently passes nil tool definitions, so actual reachability is conditional, but returned tool calls bypass executeToolCall.
 
 **Revised risk statement:** Pan-Agent has a weak backend policy boundary for tool-enabled API callers and an unimplemented tool-toggle surface. The default desktop UI appears not to pass tool schemas to the LLM at present. This is a meaningful clarification, not a reason to omit the policy remediation requirement.
+
+
+## 19. Goose Desktop whole-app option versus oi-kit embedding (29 November 2026)
+
+Goose should be evaluated as two separate reuse paths: (A) reuse the complete Goose Desktop + Rust Goose CLI/ACP backend, or (B) embed the oi-kit agent/provider crates inside an HLNA-owned Tauri shell.
+
+**Whole-app strengths**
+- Latest release v1.61.1 (26 Nov 2026); Windows setup 155.9 MiB; Apache-2.0.
+- Rust agent backend, React desktop UI, MCP extension system, broad provider support, Ollama and in-process local inference.
+- Built-in security/egress/adversary/permission/repetition inspection pipeline and integrated oi-kit approval operation.
+
+**Whole-app mismatches**
+- Desktop shell is Electron 45 + React, not Tauri.
+- GooseMode defaults to Auto, and new session rows default to auto. Auto mode explicitly allows every tool call. HLNA must change the default to SmartApprove/Approve and remove or tightly restrict Auto.
+- The built-in Computer Controller extension is disabled by default and its official documentation describes macOS automation via Peekaboo; it is not a Windows desktop-control solution. Windows CUA would need an alternative extension/adapter.
+- CLI default features include telemetry and OpenTelemetry. The app has PostHog telemetry with explicit opt-in and frontend analytics currently disabled, but HLNA's strict no-telemetry requirement still calls for a custom build with telemetry/OTel excluded.
+- The oi-kit agent API is still 0.1.0-alpha.16; embedding it directly means HLNA must supply storage, effect handling, permissions, host tools, UI and packaging.
+
+**Comparison consequence:** Goose Desktop deserves to join Pan-Agent and Interpreter Workstation as a whole-app candidate. Goose/oi-kit is also the most credible Rust-native runtime path if HLNA keeps its own Tauri shell. Do not treat the whole app and the embedded crate as interchangeable. No selection yet.
