@@ -16,7 +16,7 @@
 10. [Unattended Execution and Approval Audit](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) — exact approval-path findings for LaRuche and Sentient.
 11. [Row-Bot Foundation and Security Audit](ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md) — active whole-assistant finalist, approval model, sandbox limits and resource unknowns.
 12. [Lightweight Runtime and Adaptive Learning Audit](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) — Athen, PicoClaw, Row-Bot, Sinapsis and DreamCycle.
-13. [Row-Bot Adoption Plan](ROW_BOT_ADOPTION_PLAN.md) — conditional reuse plan and proof-of-fit gates; not yet selected.
+13. [Row-Bot Adoption Plan](ROW_BOT_ADOPTION_PLAN.md) — preferred-candidate reuse plan and proof-of-fit gates; awaiting approval.
 14. [Adaptive Learning and Resource Architecture Audit](ADAPTIVE_LEARNING_AND_RESOURCE_ARCHITECTURE_AUDIT.md) — resource-aware learning and capability lifecycle design.
 15. [BotPsy Small Agent Model Audit](BOTPSY_SMALL_AGENT_MODEL_AUDIT.md) — a 0.8B local tool-use specialist candidate; sensitive workflows excluded.
 16. [Local Agent Model Comparison](LOCAL_AGENT_MODEL_COMPARISON.md) — Qwen3.5-2B, Toolcall-2B and BotPsy-0.8B trade-offs.
@@ -44,7 +44,7 @@ Final source review now recommends Row-Bot v5.4.0 as the preferred base, pending
 
 ### Latest source-audit update (30 Nov 2026)
 
-Row-Bot has the most complete feature set and strongest integrated approval UX in the current whole-app shortlist. Its localhost API is authenticated and policy-bound, unknown MCP effects are locked for approval, and unattended Ask actions refuse when nobody can approve. Its ordinary shell and MCP/plugin subprocesses still execute with host privileges; the Docker/Podman Developer sandbox is not a fresh-install solution. Its startup imports all channel adapters and starts several schedulers, so Low Power needs lazy activation. Agent Mode requires a fixed 32K context and a focused tool profile. No foundation is selected.
+Row-Bot has the most complete feature set and strongest integrated approval UX in the current whole-app shortlist. Its localhost API is authenticated and policy-bound, unknown MCP effects are locked for approval, and unattended Ask actions refuse when nobody can approve. Its ordinary shell and MCP/plugin subprocesses still execute with host privileges; the Docker/Podman Developer sandbox is not a fresh-install solution. Its startup imports all channel adapters and starts several schedulers, so Low Power needs lazy activation. Agent Mode requires a fixed 32K context and a focused tool profile. Row-Bot is the preferred candidate pending user approval; no foundation has been selected or copied yet.
 
 
 ### Product optimization clarification (30 Nov 2026)
@@ -64,7 +64,7 @@ Added [DESKTOP_AUTOMATION_ADAPTER_AUDIT.md](DESKTOP_AUTOMATION_ADAPTER_AUDIT.md)
 
 ### Integration effort and licensing matrix
 
-Added [INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md](INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md). It compares the work needed to adapt LaRuche, Sentient, Conduit, Pan-Agent and JARVIS, and records their license implications. The current recommendation is to choose one whole-app runtime, then add narrowly scoped libraries/adapters—not merge multiple complete assistant applications. No foundation has been selected.
+Added [INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md](INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md). It compares the work needed to adapt LaRuche, Sentient, Conduit, Pan-Agent and JARVIS, and records their license implications. The current recommendation is Row-Bot v5.4.0 as one whole-app runtime, then narrowly scoped adapters—not merging complete assistants. Approval remains pending.
 
 
 ### Cross-platform code-sandbox research
