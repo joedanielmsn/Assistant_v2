@@ -47,3 +47,19 @@
 - Minimize progress pings; report at major decisions or completed deliverables.
 - Consolidate any required terminal actions into one understandable batch.
 - Avoid repeated manual testing when upstream automation and focused integration checks can establish confidence.
+
+
+## Candidate research update — 29 November 2026
+
+Stage 1 is broadened. It must compare Sentient, Conduit, Personal Jarvis/Dodaios, Goose Desktop, Goose oi-kit and the relevant selective sources (Monaw, Pan-Agent, NOVA, Interpreter Workstation). The previous Goose/Pan-Agent blend is not a default plan and may be replaced entirely.
+
+The Stage 1 exit gate now requires evidence for:
+- one complete app or runtime with the lowest practical integration burden;
+- real source-level permission/default-deny and execution-isolation behavior;
+- local Ollama performance on small models and the known 4 GB GPU / 16 GB RAM class of hardware;
+- Windows installer size, signing/provenance and fresh-install experience;
+- CachyOS/Linux packaging and explicit native Wayland capability boundaries;
+- licenses for the exact code, submodules, bundled assets and copied components;
+- a credible route to remove telemetry and preserve local-first behavior.
+
+The next proof must compare candidates using the same small set of tests. No foundation is selected by the expanded audit. HLNA_v3 remains untouched until the evidence-backed selection.
