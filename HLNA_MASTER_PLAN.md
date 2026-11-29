@@ -311,3 +311,14 @@ HLNA succeeds when a non-developer can install it on supported fresh Linux/Windo
 ## 16. Initial source-audit update — 29 November 2026
 
 The first source-level pass has started. Interpreter Workstation is now a whole-application finalist, not merely a donor of durable-goal ideas. Pan-Agent remains attractive, but its own security documentation explicitly accepts an unauthenticated localhost API and plaintext .env credentials, and its Linux computer-control implementation is X11/XWayland-dependent rather than native Wayland. Goose oi-kit provides a clean runtime extension point, but tool execution does not require approval by default; HLNA must implement and insert its own approval operation. See [INITIAL_SOURCE_AUDIT.md](INITIAL_SOURCE_AUDIT.md) for evidence and next validation questions.
+
+
+## Platform-priority update — 29 November 2026
+
+**Execution order revised by user:** Windows is now the first development and proof-of-fit target because the user currently cannot access the CachyOS machine. CachyOS/Linux remains a required supported platform and is not being removed from the product scope.
+
+The immediate proof-of-fit should therefore begin on Windows and prioritize: clean launch/build path, local Ollama chat, safe tool execution, exact-action approval, changed-argument reapproval, cancellation, session persistence, and a realistic Windows installer path. Linux packaging and desktop automation are the next platform gate once the CachyOS machine is available.
+
+For platform comparison, distinguish Windows UI Automation from Linux X11/XWayland support. Do not describe X11-based automation as native Wayland support. Candidate rankings and the weighted rubric should reflect the current Windows-first execution order while retaining Linux compatibility as a release requirement.
+
+This is a sequencing change only; it does not authorize dropping the preferred Tauri/Rust architecture, the local-first principles, or the requirement to select the foundation using source evidence.
