@@ -188,3 +188,109 @@ For the top five, inspect the real source rather than relying on feature descrip
 - Prefer one complete product where it is genuinely safer and cheaper to adapt; otherwise reuse isolated components behind clear interfaces.
 - Do not create a multi-agent Frankenstack with overlapping agent loops, memory stores, permission systems or browser engines.
 - No foundation is selected by this audit. No code has been copied or merged. HLNA_v3 remains untouched until the evidence-backed foundation decision.
+
+
+## Source-level follow-up — Sentient, Conduit and Dodaios (29 November 2026)
+
+### Sentient: approval design is substantially stronger than the initial README-level assessment
+
+Inspected source paths:
+- sentient/agent/loop.py
+- sentient/agent/approvals.py
+- sentient/agent/grants.py
+- sentient/tools/base.py
+- sentient/tools/registry.py
+- sentient/terminal/guard.py
+- sentient/terminal/service.py
+- sentient/sandbox/service.py
+- sentient/sandbox/backends.py
+- sentient/sandbox/policy.py
+- sentient/agent/subagents.py
+
+Positive findings:
+- Chat, tasks, subagents, proactive work and voice use the reusable Agent.run_loop; unknown tool names and names outside the supplied tool subset are refused in _plan_call.
+- Risk is evaluated in code per tool call. A risk_fn error is treated as Risk.exec, not downgraded. Approval prompts carry exact tool arguments, risk, target, untrusted-content context and only the offered decisions.
+- Grants are scoped to a tool and task or time window, and cannot cover purchases, untrusted-content-triggered outbound calls, host terminal commands, or code execution. Approval choices are checked against what the broker originally offered.
+- Lasting Never/Ask/Allow/Only-if-I-asked/Hand-it-to-me rules are evaluated in code. Unprompted tasks are restricted to lookups and Sentient-internal changes. Untrusted content triggers additional approval for data leaving the system, regardless of an Allow rule or approval mode.
+- Subagents use the same loop but with use_approvals=False and a code policy that refuses Risk.send or higher, and refuses any tool that would need approval. This is a deliberate hand-back to the parent assistant, not an approval bypass.
+- Terminal is disabled by default and requires the user to add allowed folders. Host commands have Risk.exec, ask each time (no chat grant), run with a secret-stripped environment and timeout/process-tree cleanup. There is a hard-coded destructive-command blocklist, explicitly described upstream as a seatbelt rather than the security boundary.
+- Code execution defaults to backend=auto: Docker when available, otherwise a separate local process. Docker can be configured without network and has CPU/memory/process limits. The local process backend uses a temporary folder, reduced environment, timeout and process-tree cleanup, but is not an OS sandbox. Therefore the default fallback is not isolation.
+- Approval mode defaults to ask; it asks for changes outside Sentient, outbound sends, deletes and code. Internal writes may proceed without interruption in ask mode.
+
+Important open risks:
+- Tool and integration decorators default to Risk.read. Existing source conventions and examples explicitly annotate risk, but this default means an omitted risk annotation can silently classify a mutating tool as read-only. Before adoption, audit every built-in and third-party tool declaration and add a registry/test invariant that rejects missing or unsafe risk metadata. Do not assume the README's approval claims prove complete metadata coverage.
+- The process fallback for code execution is not a sandbox. HLNA should either require a real OS/container sandbox for untrusted code or disable code execution when strong isolation is unavailable; it must not silently downgrade.
+- The approval engine is sophisticated, but the full integration surface still needs audit for plugins, browser, MCP, messaging channels, APIs, task resume paths and any direct tool invocation outside Agent.run_loop.
+- The default terminal folder model limits the starting directory, not the process's complete filesystem read/write access. It is not a filesystem sandbox.
+- The Windows process Job Object is for process-tree cleanup, not filesystem/network isolation.
+
+Revised assessment: Sentient has the strongest approval/risk architecture inspected so far, but its code-execution fallback and risk-metadata defaults are material issues. It is a serious candidate, not yet security-cleared.
+
+### Conduit: source confirms a real Windows confinement mechanism and conservative MCP consent
+
+Inspected source paths:
+- apps/desktop/src-tauri/src/workflows/permissions.rs
+- apps/desktop/src-tauri/src/workflows/confine.rs
+- apps/desktop/src-tauri/src/workflows/computer.rs
+- apps/desktop/src-tauri/src/connector_runtime/execution.rs
+- apps/desktop/src-tauri/src/connector_runtime/consent.rs
+- apps/desktop/src-tauri/src/agent_tools.rs
+
+Positive findings:
+- MCP execution resolves a cached capability by connector version and tool name; absent or filtered capabilities are refused.
+- MCP consent uses the live tool declaration. Only a tool explicitly declared read-only (Conduit permission level or standard readOnlyHint) runs automatically; undeclared tools prompt.
+- Tool calls are persisted as Pending before consent, then have a terminal status recorded. Results are size-capped, redacted before persistence/display, and kept out of prompt reinjection by the current connector-runtime contract.
+- Scheduled workflows require the user to approve a set of required permissions before enabling the schedule. If the workflow later exceeds that set (new host, provider, tools or edited steps), it pauses for a review instead of silently expanding permissions.
+- Windows workflow commands use a restricted token with write access limited by ACLs to the workflow folder and per-run temp folder, plus a Job Object that kills descendants and severely throttles network bandwidth. The code comments explicitly document limitations: it is not full network blocking, and user-writable folders remain writable.
+- The Windows confinement can be disabled for compatibility via allow_outside. This opt-out must remain explicit and clearly disclosed; verify that the user is asked before each out-of-folder execution and that it cannot be enabled by model-controlled workflow input.
+- File writes/edits default to Ask in ComputerConfig; Free mode is a deliberate workflow setting.
+
+Release evidence:
+- v1.0.0-rc.40 (26 Nov 2026) has a Windows x64 setup executable of about 20.2 MiB, Linux DEB about 32.7 MiB, and Linux AppImage about 109.2 MiB.
+- Detached signature assets exist, but README says OS installers are not code-signed; do not equate a .sig file with Authenticode signing.
+- The product is still a release candidate and AGPL-3.0-only. Its CLA/commercial-license path requires review.
+
+Revised assessment: Conduit is now the strongest measured lightweight Tauri/Rust candidate and has a more meaningful Windows folder-confinement design than a simple allowed-working-directory check. It still lacks full desktop mouse/keyboard control in the reviewed computer workflow and is not yet a complete Helena-style personal assistant.
+
+### Personal Jarvis / Dodaios: strong product maturity, but much heavier and not a clean local-first fit by default
+
+Inspected source/docs:
+- dodaios/safety/action_policy.py
+- dodaios/safety/approval.py
+- dodaios/safety/approval_surface.py
+- docs/agent-sandbox.md
+- docs/risky-actions.md
+- docs/privacy-safety-and-support/privacy-and-local-data.md
+- docs/desktop-installers.md
+- docs/code-signing-policy.md
+- docs/licensing.md
+- pyproject.toml
+
+Positive findings:
+- Central action policy classifies free/ask/confirm/block actions and is shared by browser, tool gate and chat approval bridge. Confirm actions cannot be bypassed; unattended approval surfaces fail fast instead of waiting for a person who cannot answer.
+- A dedicated Docker code-sandbox mode requires Linux containers, refuses fallback when Docker/image is unavailable, and runs disposable unprivileged containers with networking disabled, read-only root filesystem, no host mounts, no credentials and no Docker socket. It has CPU/memory/process/temp-storage/time limits and explicit validation tests.
+- Broad product maturity: persistent agents, missions, memory vault, routines, computer use, voice, MCP and cross-platform installer workflows.
+- v5.7.0 (23 Nov 2026) is MIT-licensed according to its tagged LICENSE and docs/licensing.md; older 2.0.0–5.6.0 releases were Apache-2.0. The exact tag matters when reusing source.
+- Release includes checksums and signed installer-update metadata. The Windows installer is approximately 399.0 MiB; Linux AppImage approximately 287.5 MiB and DEB approximately 414.8 MiB.
+- The current code-signing policy says the Windows installer is unsigned until the SignPath Foundation application is approved and a signed release ships.
+
+Important limitations:
+- Product is a meta-orchestrator for coding agents, not a general-purpose Helena-style personal assistant. Its architecture has several distinct agent/workflow systems that HLNA would need to simplify or selectively reuse.
+- Computer Use is documented for Windows, macOS and Linux X11; Wayland and headless sessions refuse screen control. Its docs state there is no desktop on/off control and fresh installs enable Computer Use, which conflicts with HLNA's optional/off-by-default screen awareness.
+- A local Docker sandbox exists, but it is a separate mode; ordinary host command execution and full desktop control are not equivalent to that sandbox.
+- Privacy documentation says local Flight Recorder is on by default and stores screenshots locally; screenshots are sent to the selected vision model for Computer Use. This must be disabled or redesigned for HLNA's privacy defaults.
+- Local model support exists, but the broad runtime and optional voice/media dependencies may be heavy. The 399 MiB Windows installer is direct evidence that this is not the lightweight route.
+- The current project has a complicated license history; use the exact v5.7.0 MIT tag and inventory all third-party components. Do not assume older 2.0–5.6.0 source has MIT terms.
+
+Revised assessment: Dodaios is the most mature broad product candidate in this expanded set, and its policy, sandbox, mission and installer systems are valuable references. Its 399 MiB Windows installer, default-on screen capture, Wayland limitation and coding-orchestrator focus make it less attractive as an unmodified HLNA foundation.
+
+## Revised measured release comparison
+
+| Candidate | Windows installer | Linux package | Current maturity / licensing caveat |
+|---|---:|---:|---|
+| Conduit v1.0.0-rc.40 | 20.2 MiB | 32.7 MiB DEB / 109.2 MiB AppImage | Release candidate; AGPL-3.0-only; unsigned installers |
+| Dodaios v5.7.0 | 399.0 MiB | 414.8 MiB DEB / 287.5 MiB AppImage | Beta; MIT from v5.7.0; unsigned Windows installer per signing policy |
+| Sentient | No published signed installer observed | No release asset observed | Alpha; AGPL-3.0; build/package proof still required |
+| Goose Desktop v1.61.1 | ~155.9 MiB | Earlier audit measured Linux assets | Apache-2.0; Auto mode and telemetry require changes |
+
+Sizes are release-asset measurements, not estimates of installed disk usage or runtime memory. A smaller installer is not by itself proof of a better product.
