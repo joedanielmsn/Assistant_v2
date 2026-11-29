@@ -12,13 +12,13 @@ This repository is the planning and architecture workspace for **HLNA v3**. It i
 6. [Source Reuse Register](SOURCE_REUSE_REGISTER.md) — provenance, licenses, exact paths, and integration method.
 7. [Architecture Decision Log](ARCHITECTURE_DECISIONS.md) — accepted decisions and open choices.
 8. [Execution Roadmap](ROADMAP.md) — stages and exit criteria.
-9. [Expanded Candidate Research Audit](CANDIDATE_EXPANSION_AUDIT.md) — LaRuche, Sentient, Conduit, Dodaios, Goose and other candidates, with source-level security findings.
+9. [Expanded Candidate Research Audit](CANDIDATE_EXPANSION_AUDIT.md) — LaRuche, Sentient, Conduit, JARVIS, Operance, Touri, OpenClaw and other candidates, with source-level security and packaging findings.
 
 ## Current direction
 
 - Reuse-first, but evidence-led: reuse mature whole applications or components when they genuinely reduce work without inheriting unacceptable security, licensing, maintenance or platform problems.
 - All previous technology preferences are revisable. Tauri/Electron, Rust/Go/Python, and every foundation candidate remain open to evidence.
-- The expanded shortlist now includes LaRuche, Sentient, Conduit, Personal Jarvis/Dodaios and Goose Desktop/oi-kit. Monaw, Pan-Agent, NOVA, Interpreter Workstation, xopc, Thoth, SenClaw, Nekko Agent and zanto remain selective/exploratory references. No foundation has been selected.
+- The expanded research set now includes LaRuche, Sentient, Conduit, JARVIS, Dodaios and Goose as whole-app candidates; Operance as a Wayland action-layer reference; Touri as a coding-agent isolation reference; and OpenClaw as a gateway/channel reference. Leon, Proactive Agent, Ambient, xopc, Thoth, SenClaw, Nekko Agent and zanto remain selective/exploratory references. No foundation has been selected.
 - HLNA owns its identity, privacy posture, permissions, data ownership and final user experience.
 - Local-first, local models by default, cloud opt-in, no telemetry.
 - Windows is the current first validation platform; Linux/CachyOS remains required.
