@@ -71,6 +71,7 @@ HLNA must own:
 - Permission policy and approval UX.
 - Canonical user data contracts and data-management controls.
 - Provider abstraction and model selection policy.
+- Optional specialist-model evaluation: BotPsy-0.8B may be tested for generic, low-risk, non-sensitive tool routing only. Its 0.53 GB Q4 / 0.81 GB Q8 GGUF is attractive for constrained hardware, but it requires thinking mode and is explicitly not intended for personal or other sensitive information. It is not the general assistant model or a security/approval authority. See [BOTPSY_SMALL_AGENT_MODEL_AUDIT.md](BOTPSY_SMALL_AGENT_MODEL_AUDIT.md).
 - Task/activity model and user-visible mission states.
 - Process lifecycle, resource budgets, and OS integration.
 - Integration adapters and compatibility boundaries.
