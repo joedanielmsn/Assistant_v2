@@ -109,3 +109,12 @@ Installer size is no longer a major optimization target. The user's requirement 
 ## Runtime-performance research milestone — 29 November 2026
 
 Created `PERFORMANCE_AND_RUNTIME_PROFILE.md` after inspecting process manifests and runtime code paths for LaRuche, Sentient, Conduit, Pan-Agent and JARVIS. The note distinguishes installed footprint from always-running processes and documents background timers, lazy voice loading, metrics polling and optional indexing. It defines a fair benchmark protocol for Windows first and CachyOS later. No candidate has been called faster without measurements. Next: cost the hybrid integrations and create a reproducible benchmark harness/measurement checklist; continue security audit and licensing review before any foundation choice.
+
+
+## Desktop automation portability milestone — 29 November 2026
+
+Created DESKTOP_AUTOMATION_ADAPTER_AUDIT.md. The proposed architecture is one typed HLNA action contract and deterministic permission broker, with platform-native execution:
+- Windows UI Automation for semantic element operations; Windows Graphics Capture for explicitly consented visual capture.
+- KDE Wayland XDG RemoteDesktop/ScreenCast portals with PipeWire; lamco-portal is a promising MIT/Apache Rust integration library.
+- Optional X11/XWayland backend.
+The computer-use-rs crate is not sufficient alone for native Wayland (docs state no Wayland screenshots and synthetic input only to X11/XWayland). Next proof: inspect lamco-portal tests/release maturity, validate exact KDE portal/PipeWire compatibility, and audit Windows UIA edge cases. No implementation or foundation selection yet.
