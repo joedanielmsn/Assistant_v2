@@ -21,9 +21,9 @@ A repository-level license does not automatically cover every asset, model, subm
 
 | Project | Candidate role | Current status | Key checks |
 |---|---|---|---|
-| Pan-Agent | Complete desktop/backend foundation | Leading candidate; not selected | Canonical upstream, exact license/revision, API security, Wayland, packaging, maintenance |
-| Goose / oi-kit | Agent runtime alternative | Serious challenger; not selected | Crate stability, embedding API, approval hooks, cancellation, storage integration, license |
-| Open Interpreter Workstation | Workspace/goal execution concepts | Selective donor | Component boundaries, sandbox behavior, license, runtime duplication |
+| Pan-Agent | Complete Tauri/React + Go desktop/backend | Whole-app finalist; not selected | Canonical GitLab source, security hardening, API boundary, Wayland, packaging, license |
+| Goose / oi-kit | Embeddable Rust agent runtime | Runtime finalist; not selected | Crate stability, approval operation, cancellation, storage integration, Ollama, license |
+| Interpreter Workstation | Complete Electron workstation + OIX runtime | Whole-app finalist; not selected | Wayland, resource footprint, build chain, OIX pinning, workspace/approval policy, dependency licenses |
 | Nod | Security and computer-use reference | Design reference | License, trust boundaries, secret handling, telemetry defaults, Wayland |
 | Personal Jarvis | Specialist agents, routines, voice, knowledge | Feature donor | Exact repository identity, revision-specific license, separability, dependency coupling |
 | SenClaw | Rust/local-first patterns | Watchlist | Maturity, license, platform support, maintainers |
@@ -73,3 +73,28 @@ A repository-level license does not automatically cover every asset, model, subm
 - Browser automation projects: inspect browser binaries, drivers, and transitive packages.
 
 This register is not legal advice. If a license creates material uncertainty for a distributed product, pause adoption and obtain appropriate review.
+
+
+## 6. Initial source evidence — 29 November 2026
+
+### Pan-Agent
+- GitHub mirror: https://github.com/Euraika-Labs/pan-agent
+- Stated source of truth: https://git.euraika.net/euraika/pan-agent
+- Inspected mirror revision reference: 14555a81eb1bba3b02a42173ff2a44c077b9500e (verify against canonical GitLab before adoption).
+- Inspected files: README, go.mod, SECURITY.md, security model, Phase 12 design, Linux platform documentation.
+- License stated by mirror: MIT; verify at canonical upstream and pinned revision.
+- Risks: unauthenticated localhost API, plaintext .env credentials, limited threat model, X11/XWayland-only Linux PC control.
+
+### Goose / oi-kit
+- Upstream: https://github.com/aaif-goose/goose
+- Inspected source revision reference: c546eaa1cd02696e4cd628e203df51429e158175.
+- Inspected files: oi-kit agent README, operations guide, hello-world example, Ollama provider implementation.
+- Project license: Apache-2.0; verify crate-specific manifests/notices at pinned revision.
+- Risks: approvals are optional and must be added by host; APIs evolve; example shell is unsandboxed.
+
+### Interpreter Workstation
+- Upstream: https://github.com/openinterpreter/interpreter-workstation
+- Inspected files: README, package.json, docs/goals.md, docs/overlay-architecture.md.
+- Recent release inspected: v0.2.264 (26 November 2026), with Linux and Windows assets.
+- Project source license: Apache-2.0; docs CC BY 4.0; pinned submodules, runtime binaries, and models retain their own terms.
+- Risks: Electron host, Node/pnpm/Bun/Rust/submodule build surface, OIX runtime pinning, native Wayland capability not yet verified.
