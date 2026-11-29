@@ -487,3 +487,30 @@ A source trace now shows that Pan-Agent's stock desktop Chat.tsx does not send t
 4. **Interpreter Workstation** — strongest permission/runtime reference but its ~793 MiB Windows installer is a poor fit unless a genuinely smaller modular build is proven.
 
 This is a provisional source-reuse blend, not a foundation selection. It keeps one agent engine (Goose/oi-kit), one permission queue, and one Windows CUA tool server; do not run Pan-Agent and Goose agent loops together. No code copied or merged.
+
+
+## 21. Expanded candidate search (29 November 2026)
+
+The foundation search is deliberately reopened. The user's priority is the best practical HLNA product; earlier Tauri/Electron, language and framework preferences are not hard constraints.
+
+New candidates materially change the comparison:
+- **Sentient** is the strongest new personal-assistant architecture candidate: one agent loop shared by chat, tasks, subagents, proactivity and voice; role-specific local models; SQLite/FTS/vector memory; OS keychain; per-tool risk functions; approval policies; browser risk handling; global stop. Its own verification records Windows 11 real-PC flows on 15 GB RAM and RTX 4060 8 GB using Ollama Qwen3 8B. It is still alpha, Electron/Python, AGPL-3.0, and has no prebuilt signed Windows installer in the inspected README. Its resource profile on HLNA's smaller 4 GB GPU and small local model is unproven.
+- **Conduit** is the strongest new Tauri/Rust candidate: local-only mode, Ollama, keychain-backed secrets, SQLite, MCP consent/supervision, agents, helpers, scheduled work, durable workflows and an approval inbox. It is v1.0.0-rc.40, AGPL-3.0-only and unsigned. Its current computer-use capability is command/file work in a chosen folder (Windows folder confinement documented), not full desktop control.
+- **Personal Jarvis / Dodaios** is a broad whole-assistant candidate with local models, MCP, agents, routines, memory/wiki, browser and computer use. Its computer-use documentation says Windows/macOS/Linux X11 are supported, while Wayland is refused. Exact build, dependency, resource and policy source audits remain necessary. Current README says Apache-2.0; releases through 1.6.0 retain MIT, so check the exact source revision and component licenses.
+- **Monaw** is a useful Windows permissions/sandbox reference: layered profiles, access grants, approval tickets, MCP policy, workspace diffs and Docker enforcement that fails closed. It is Windows-focused and Electron/Python; advisory host modes are not true isolation.
+- **NOVA** has an unusually complete Windows installer story (bundled Python, DPAPI, user-mode install and data-retention uninstaller) but its small public footprint and security maturity need verification. Its reported installer is 353.72 MB, so it is a packaging reference, not a lightweight base.
+
+### Revised research priority (not a selection)
+1. Sentient
+2. Conduit
+3. Personal Jarvis / Dodaios
+4. Goose Desktop
+5. Goose oi-kit embedded in Tauri
+6. Monaw (selective Windows security components)
+7. Pan-Agent (selective Windows automation components)
+8. NOVA (packaging reference)
+9. Interpreter Workstation (policy/runtime reference; ~793 MiB Windows installer)
+
+The full evidence, caveats and next source-audit checklist are in [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md).
+
+**Important:** This broadens the candidates but does not select a foundation. Do not preserve the current shortlist for convenience. Compare actual code paths, tests, licensing, installer footprint, local-model performance and platform support before making a choice. Keep exactly one active agent loop, one policy boundary, one canonical memory store and one primary browser/computer-use strategy.
