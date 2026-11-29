@@ -21,7 +21,7 @@ A repository-level license does not automatically cover every asset, model, subm
 
 | Project | Candidate role | Current status | Key checks |
 |---|---|---|---|
-| Row-Bot | Complete personal assistant with adaptive learning, approvals, MCP, local voice, browser, computer use and channels | Whole-app finalist; Apache-2.0; not selected | Runtime RSS/CPU/VRAM, host shell isolation, Docker/Podman sandbox hardening, CUA telemetry replacement, no-telemetry packaging, local model runtime bundling |
+| Row-Bot | Complete personal assistant with adaptive learning, approvals, MCP, managed llama.cpp/Ollama, local voice, browser, computer use and channels | Whole-app finalist; Apache-2.0; not selected | Runtime RSS/CPU/VRAM; 32K minimum for Agent Mode; host shell and MCP subprocess isolation; Docker/Podman sandbox hardening; CUA telemetry replacement; install-count telemetry off; 4GB VRAM excludes local fine-tuning |
 | PicoClaw | Ultra-light Go agent backend, channels, MCP, cron and procedural self-evolution | Backend contender; not selected | Mandatory Rust ToolApprover hook, sanitized process-hook environment, exec child-process gap, cron/MCP routes, latest activity Aug 2026, actual RAM and v1.0 maturity |
 | Athen | Lightweight Rust/Tauri whole-assistant runtime | Whole-app finalist; not selected; latest release/main activity observed 24 July 2026 | Maintenance cadence, exact-action approval routes, Windows AppContainer, Ollama fit, idle/active footprint, feature gaps |
 | Pan-Agent | Complete Tauri/React + Go desktop/backend | Whole-app finalist; not selected | Canonical GitLab source, security hardening, API boundary, Wayland, packaging, license |
