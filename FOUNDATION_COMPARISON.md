@@ -10,7 +10,7 @@
 
 | Candidate | Best potential role | Current recommendation |
 |---|---|---|
-| Row-Bot | Complete cross-platform assistant with adaptive learning, approvals, MCP, local voice, browser, computer use and channels | Whole-app finalist; Apache-2.0 and actively maintained; must benchmark runtime and replace/harden host shell, Docker-only sandbox and CUA/telemetry paths |
+| Row-Bot | Complete cross-platform assistant with adaptive learning, approvals, MCP, local voice, browser, computer use and channels | Whole-app finalist; Apache-2.0 and actively maintained; managed llama.cpp runtime is a strong fit; benchmark runtime and replace/harden host shell, Docker-only sandbox and CUA/telemetry paths |
 | PicoClaw | Ultra-light Go agent backend, channels, MCP, cron and procedural self-evolution | Backend contender; needs mandatory Rust ToolApprover hook, sanitized process-hook environment and hardened execution routes; no native desktop shell |
 | Athen | Lightweight Rust/Tauri personal assistant; Ollama/llama.cpp; native Windows and CachyOS packages | Lightweight native candidate; latest release/commit observed 24 July 2026; alpha, feature gaps and exact-action security broker need validation |
 | LaRuche | Complete Rust/Tauri personal assistant | Serious whole-app candidate; permission semantics and direct MCP/CLI dispatch require security-core replacement |
