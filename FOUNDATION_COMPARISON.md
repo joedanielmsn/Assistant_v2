@@ -691,3 +691,13 @@ No foundation selected; no code copied.
 | PicoClaw | MIT, compact Go runtime, providers/channels/MCP/vision/model routing; upstream README warns it is early rapid development and not production-ready before v1.0 | Monitor for optimization patterns; no adoption recommendation yet |
 
 The likely optimization opportunity is to keep the resident control plane small and move inference, browser, speech, vision, and desktop automation into bounded on-demand workers. The assistant's full feature set need not imply that all expensive subsystems are continuously resident. See the expanded adaptive/resource audit for source revisions and limitations.
+
+## 12. Row-Bot (formerly Thoth) adaptive-learning update (30 November 2026)
+
+The canonical Thoth successor is [siddsachar/row-bot](https://github.com/siddsachar/row-bot), not the earlier `tokwalabs/Thoth` snapshot. The official README identifies Row-Bot as formerly Thoth. Its license is Apache-2.0.
+
+Row-Bot is now the strongest adaptive-learning reference in the research: it captures corrections/stops/retries/failed steps, diagnoses a bounded set of issues during quiet hours, drafts lessons/ways of working/skill diffs, tests proposed changes on held-out work, uses monthly token budgets, defaults to human review, supports undo, and structurally prevents learning from changing approvals/tools/permissions/spending. Its learning subsystem is substantially more rigorous than unconstrained self-rewriting.
+
+It is not yet a selected foundation. Its README reports roughly 430 MB Windows and 820 MB Linux downloads, and its Python dependency set is extensive (LangChain/LangGraph, FAISS, sentence-transformers, PyTorch-related packages, browser, voice, document/media libraries). Idle RAM and 4 GB VRAM fit remain unmeasured; Linux is browser-first and native Computer Use is listed for Windows/macOS, not Linux. Treat it as a top-tier learning/design reference and conditional whole-app candidate, pending a real resource and CachyOS fit audit.
+
+See [ADAPTIVE_LEARNING_AND_RESOURCE_ARCHITECTURE_AUDIT.md](ADAPTIVE_LEARNING_AND_RESOURCE_ARCHITECTURE_AUDIT.md) for exact source revision and implementation details.
