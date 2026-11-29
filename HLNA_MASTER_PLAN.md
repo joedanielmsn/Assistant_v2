@@ -416,3 +416,8 @@ See [INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md](INTEGRATION_EFFORT_AND_LICENSE_MA
 ## Cross-platform code execution isolation
 
 See [SANDBOX_RUNTIME_RESEARCH.md](SANDBOX_RUNTIME_RESEARCH.md). Arapuca (Apache-2.0) is a promising Rust process-sandbox candidate with native Linux and Windows implementations and a C ABI for Python/Go integration. It is new and not approved; Windows AppContainer and CachyOS kernel/cgroup support need adversarial validation. Deno (without subprocess/FFI) and Pyodide/WebAssembly are narrower safe script options. HLNA must never silently fall back to host execution if isolation is unavailable. Code execution remains separate from ordinary chat and native typed OS actions.
+
+
+### Foundation route update — sandbox dependency
+
+Arapuca could reduce the platform-specific sandbox implementation work for either LaRuche or Sentient, but does not remove the need to fix their approval paths. The security broker must construct a fixed, least-privilege profile and reject execution if any required sandbox layer is unavailable. See INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md and SANDBOX_RUNTIME_RESEARCH.md.
