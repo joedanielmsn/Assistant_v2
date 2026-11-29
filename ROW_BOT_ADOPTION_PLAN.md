@@ -34,7 +34,8 @@ Keep the mature upstream application rather than rebuilding its whole UI and age
 - Use the small-context profile: core tools/bridges only, tool_search/tool_invoke for the rest, concise schemas and a few relevant memories.
 - Keep Qwen3.5 in non-thinking/provider-default mode.
 - Use FTS-first memory; smaller embeddings only when needed, CPU-only and auto-unloaded.
-- Disable Dream Cycle, automatic two-hour memory extraction and nightly LLM reflection by default in Low Power. Keep deterministic correction/event capture available and let the user enable scheduled reflection.
+- Preserve adaptive learning without keeping a second agent active: leave cheap per-turn capture and deterministic correction detection enabled (the writer is asynchronous and exits when idle); defer diagnosis, proposal drafting and held-out evaluation to user-configured quiet hours, cap them to a small number of low-effort calls, and stop when the user returns. Keep experimental learning-method comparisons and personal-model fine-tuning off by default.
+- Configure conversation-to-memory extraction and Dream Cycle separately from learning capture. Both are optional scheduled LLM workloads; default them off in Low Power and never make them prerequisites for learning from corrections.
 - Personal-model fine-tuning off. The smallest current Row-Bot local training tier requires 16 GB VRAM; the known 4 GB GPU should use lessons and skills, not weight training.
 - Stop the managed model after a configurable idle period (shorter than upstream's 30 minutes in Low Power). Preserve a visible option to keep it warm.
 
