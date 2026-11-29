@@ -22,6 +22,7 @@
 16. [Local Agent Model Comparison](LOCAL_AGENT_MODEL_COMPARISON.md) — Qwen3.5-2B, Toolcall-2B and BotPsy-0.8B trade-offs.
 17. [Final Foundation and Implementation Blueprint](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md) — Row-Bot adoption direction, reuse boundaries, required replacements, privacy/security policy, resource profiles, packaging and roadmap.
 18. [Licensing Policy](LICENSING_POLICY.md) — HLNA's Apache-2.0 decision and third-party compliance rules.
+19. [Row-Bot v5.4.0 Source Audit](ROW_BOT_V5_4_0_SOURCE_AUDIT.md) — pinned upstream commit, exact release notices, telemetry findings and remaining adoption gates.
 
 ## Current direction
 
@@ -33,7 +34,7 @@
 - Windows is the first implementation and validation platform because CachyOS is temporarily unavailable; CachyOS/Linux remains a required target.
 - Screen awareness is optional and off by default; Screenpipe is not a required dependency.
 
-**Current status:** Row-Bot v5.4.0 is the user-approved foundation direction. HLNA's project licence is Apache-2.0. No Row-Bot application source has been copied yet; the next step is to verify the exact upstream release snapshot and complete its third-party licensing/source audit before a controlled import and focused Windows proof-of-fit. See [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md) and [LICENSING_POLICY.md](LICENSING_POLICY.md).
+**Current status:** Row-Bot v5.4.0 is the user-approved foundation direction. HLNA's project licence is Apache-2.0. The exact upstream v5.4.0 commit is pinned as an audit-only Git submodule at `upstream/row-bot`; no Row-Bot code has been copied or modified in HLNA's application tree. The release LICENSE and NOTICE are verified. Remaining gates are the dependency/asset/installer audit, removal of install-count telemetry, replacement of CUA Driver, and focused Windows proof-of-fit before product integration. See [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md), [LICENSING_POLICY.md](LICENSING_POLICY.md), and [ROW_BOT_V5_4_0_SOURCE_AUDIT.md](ROW_BOT_V5_4_0_SOURCE_AUDIT.md).
 
 See [HLNA_MASTER_PLAN.md](HLNA_MASTER_PLAN.md) for the authoritative product plan.
 
