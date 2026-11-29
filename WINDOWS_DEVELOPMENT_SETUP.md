@@ -28,7 +28,7 @@ These are build-machine requirements. They are not prerequisites for someone ins
 
 The published upstream Windows installer is designed to install per-user without administrator rights and bundles its Python runtime and application dependencies. Node, Python, Git, uv, Visual Studio and Inno Setup should not be required on the user's machine.
 
-WebView2 remains a clean-install gate: the app's pywebview renderer depends on the Microsoft Edge WebView2 Runtime. Windows 11 and most Windows 10 systems include it, but HLNA must detect it and provision it or use a verified fallback.
+WebView2 remains a clean-install gate: the app's pywebview renderer depends on the Microsoft Edge WebView2 Runtime. Windows 11 includes it, and Microsoft reports that most Windows 10 devices already have it, but HLNA must still detect it. The preferred deployment is Microsoft's Evergreen Runtime: check the per-user and per-machine runtime registry locations, then run the small Evergreen Bootstrapper if missing. Microsoft documents that a non-elevated install can install the runtime per-user, which fits HLNA's no-admin installer goal. For offline installs, the full standalone Evergreen installer can be bundled as an optional offline payload; it is much larger. Avoid Fixed Version unless a measured compatibility requirement justifies carrying a separate runtime copy. See [Microsoft's WebView2 distribution guide](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution).
 
 Ollama is optional. The first-run flow should detect an existing local Ollama endpoint and otherwise offer a clear, explicit setup path. Do not download a large model automatically.
 
@@ -71,6 +71,8 @@ Once the source and dependencies are ready, the minimum useful check is:
 7. Observe idle CPU/RAM and active inference behaviour; do not claim performance fit from architecture alone.
 
 The full installer is a later gate. First prove the application runs from the pinned source with the least setup effort.
+
+For the WebView2 gate, test both the normal case (runtime already installed) and a clean Windows image where it is absent. Confirm the installer detects both per-user and per-machine installations, downloads and installs the Evergreen Runtime only when needed, and handles a failed/offline bootstrapper with a clear recovery path. Do not silently require administrator elevation.
 
 ## 5. Deferred Linux work
 
