@@ -423,3 +423,14 @@ This corrects the earlier shorthand that the registry is the mandatory execution
 The critical approval findings are not limited to unreleased main-branch changes. I fetched the exact v1.7.0 tag for the MCP handler, permission policy, configuration, registry and approval files. The tagged release also has the direct MCP-to-registry execution path and the same opt-in MCP token, smart-approval and strict-unattended configuration. Therefore the published 13.2 MiB Windows installer should be treated as carrying the same architectural risks unless a binary-level check proves otherwise.
 
 This makes the security remediation a required fork change, not merely a reason to wait for an upstream fix. The current main branch is also not a drop-in safe alternative: the same dispatch architecture is present in the inspected source.
+
+
+### LaRuche Wayland build check — native input is not enabled in the inspected build
+
+I checked the exact dependency configuration rather than relying only on the upstream crate feature tables:
+- LaRuche's lockfile pins enigo 0.6.1 and xcap 0.9.8.
+- LaRuche's laruche-essaim Cargo.toml declares enigo without enabling its optional Wayland/libei features.
+- The lockfile contains x11rb/xkbcommon for enigo, but no wayland-client or reis/libei backend dependencies.
+- XCap's v0.9.8 implementation-status table marks Wayland screen/window capture as not fully supported.
+
+Therefore the inspected LaRuche build's Linux input backend is X11, not native Wayland. On CachyOS KDE Wayland, XWayland apps may be controllable through the X11 path, but native Wayland application control and reliable screen capture are not established. A real portal/libei-based backend would need to be added and tested; this is a required Linux milestone, not a minor compatibility note.
