@@ -132,3 +132,8 @@ Created INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md. The current direction is one a
 ## Cross-platform sandbox research milestone — 29 November 2026
 
 Created SANDBOX_RUNTIME_RESEARCH.md. Arapuca is a promising Apache-2.0 Rust sandbox for native process isolation on Windows and Linux, with a C ABI and fail-closed behavior. It could remove the Docker prerequisite for model-written code, but is new (0.2.x), Windows AppContainer needs real end-to-end testing, and CachyOS cgroups/user namespaces must be verified. Deno and Pyodide offer narrower safe script runtimes. Next: independently audit Arapuca's Windows cleanup/failure paths and profile defaults, then compare integration effort for Rust and Python assistant bases. Never silently fall back to host execution.
+
+
+### Foundation route update — sandbox
+
+Added Arapuca to the comparison: direct Rust integration for LaRuche; C ABI or a Rust helper for Sentient. It can reduce sandbox work but not approval-broker work. The candidate remains unapproved pending Windows AppContainer tests and CachyOS kernel/cgroup validation.
