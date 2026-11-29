@@ -424,3 +424,16 @@ The current source confirms a real interactive approval round-trip in the deskto
 - Middleware has Host/Origin validation and optional bearer token support, but default loopback mode remains unauthenticated. It is a single-user local trust model, not protection from arbitrary local processes.
 
 **Selection consequence:** Pan-Agent remains the leading lightweight candidate, but only conditionally. The first proof must audit all registered tool names, ensure default-deny permission enforcement, disable implicit bot approval, and verify journal receipts for each mutating tool. The 21.6 MiB installer advantage does not override these security requirements.
+
+
+## 16. Pan-Agent complete tool inventory, source freshness and provenance (29 November 2026)
+
+The current mirror snapshot (main HEAD 14555a81eb1bba3b02a42173ff2a44c077b9500e) registers 24 tools. Only five are in the desktop chat approval allowlist: terminal, filesystem, code_execution, browser and interact. This leaves direct Windows keyboard/mouse/window control, screenshot/OCR, persistent memory, scheduled jobs, skill mutation, and several network/provider operations outside the approval round-trip. The chat dispatcher dispatches any registered name not in the allowlist. This makes Pan-Agent's present policy default-allow for a meaningful set of capabilities.
+
+The risk classification for interact is also wrong/incomplete: it is gated but approval.Classify returns Safe by default because it has no interact-specific branch. Its router can select direct API, accessibility, vision or coordinate-based desktop interaction. The standalone keyboard/mouse/window_manager tools are not gated at all.
+
+Recovery is not universal. The journal supports FS write/delete, shell, browser form and SaaS receipts, but the inspected handlers for keyboard, mouse, window manager, screenshot/OCR, memory, cron and skill management do not demonstrate receipt creation. Browser form/SaaS operations are audit-only by design; unsupported snapshots may also be audit-only. The tool settings API marks all registered tools enabled and the toggle handler returns 501, so the visible settings surface is not a working capability-disable mechanism.
+
+Provenance remains an open gate: the README says GitLab is canonical and GitHub is a mirror; GitLab itself could not be inspected, so exact source parity cannot be claimed. GitHub main HEAD and v0.6.6 are dated 30 Apr 2026. The README calls Phase 13 in progress, but the Phase 13 design file labels it planned/design-only with no implementation as of 26 Apr 2026. Treat the release as stale until a newer signed/tagged release and its corresponding source are verified.
+
+**Updated ranking:** Pan-Agent still leads on installer footprint and reuse potential, but loses its “near-ready lightweight base” advantage unless the capability model is hardened. Workstation remains the permission architecture reference; oi-kit remains the Rust-embedding fallback. Do not select a foundation based on package size alone.
