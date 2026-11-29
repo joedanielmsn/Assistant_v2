@@ -580,3 +580,14 @@ Ranking remains provisional: LaRuche (lightweight whole-app), Sentient (approval
 The user clarified that HLNA does not need a small installer or small disk footprint if runtime performance remains good. Accordingly, installer size is now a secondary convenience metric, not a major selection criterion. Do not prefer a smaller project solely because its installer is 13–20 MiB rather than several hundred MiB.
 
 Reassess candidates primarily on measured/credible runtime costs: idle CPU/RAM, UI responsiveness, startup-to-ready, interactive action latency, local inference RAM/VRAM and tokens/sec, background indexing/memory/voice/screen-awareness overhead, gaming impact, and concurrent task behavior. Bundled runtimes and larger dependencies can be an advantage when they improve clean-install reliability without meaningful runtime overhead. Keep download size, disk footprint and update bandwidth as secondary factors.
+
+
+## 27. Runtime architecture comparison — source observations, not benchmarks
+
+A new [PERFORMANCE_AND_RUNTIME_PROFILE.md](PERFORMANCE_AND_RUNTIME_PROFILE.md) records the actual process and background-work designs found in source:
+- LaRuche: Tauri shell + Rust node; two processes, system metrics every 2s, GPU query every 20s, Ollama heartbeat every 60s, periodic memory consolidation. Screen-control dependencies are compiled into the desktop-capable build, but continuous capture was not found in the inspected path.
+- Sentient: Electron + frozen Python engine, with crash supervision and many async services. Voice STT/TTS are lazy unless preload is enabled; wake-word/always-listening can change idle costs.
+- Conduit: Tauri/Rust app with Tokio runtime and one sleeping scheduler loop; connector subprocesses are feature-specific.
+- Pan-Agent: Tauri + Go sidecar; optional/configured RAG watcher polls every 5s and performs asynchronous embedding.
+- JARVIS: Tauri + Python service; local voice and document dependencies need profiling.
+No fair idle-memory or latency benchmarks have been established. Do not state that any candidate is faster based on language/framework alone. Run the same Windows benchmark protocol before selection, then repeat on CachyOS. The report defines test states and measures process memory, idle CPU, startup, first-token latency, throughput, tool latency, background activity, screen-capture cost and gaming impact.
