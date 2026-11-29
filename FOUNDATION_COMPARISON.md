@@ -28,6 +28,7 @@ A quiet repository is not automatically unusable, but it increases the maintenan
 | Candidate | Best potential role | Current recommendation |
 |---|---|---|
 | Row-Bot | Complete cross-platform assistant with adaptive learning, approvals, MCP, local voice, browser, computer use and channels | Whole-app finalist; Apache-2.0 and actively maintained; managed llama.cpp runtime is a strong fit; benchmark runtime and replace/harden host shell, Docker-only sandbox and CUA/telemetry paths |
+| BotPsy-0.8B | Purpose-trained sub-billion local function-calling model | Model-only specialist candidate; Apache-2.0; 0.53 GB Q4 / 0.81 GB Q8 GGUF; strong published small-model tool-use results, but English-first, thinking-required, weak deep research and not intended for personal/sensitive data; evaluate only on synthetic/non-sensitive low-risk workflows |
 | PicoClaw | Ultra-light Go agent backend, channels, MCP, cron and procedural self-evolution | Backend contender; needs mandatory Rust ToolApprover hook, sanitized process-hook environment and hardened execution routes; no native desktop shell |
 | Athen | Lightweight Rust/Tauri personal assistant; Ollama/llama.cpp; native Windows and CachyOS packages | Lightweight native candidate; latest release/commit observed 24 July 2026; alpha, feature gaps and exact-action security broker need validation |
 | LaRuche | Complete Rust/Tauri personal assistant | Serious whole-app candidate; permission semantics and direct MCP/CLI dispatch require security-core replacement |
@@ -42,7 +43,7 @@ A quiet repository is not automatically unusable, but it increases the maintenan
 | sherpa-onnx | Offline voice primitives | Optional subsystem candidate |
 | Screenpipe | Screen context capture | Not core; optional only after licensing/performance review |
 
-See [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md), [SANDBOX_RUNTIME_RESEARCH.md](SANDBOX_RUNTIME_RESEARCH.md), and [UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) for source-level evidence. See [ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md](ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md) for Row-Bot's approval, MCP, shell, sandbox, computer-use and resource analysis. See [ROW_BOT_ADOPTION_PLAN.md](ROW_BOT_ADOPTION_PLAN.md) for the conditional adoption plan and proof-of-fit gates. See [LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) for Athen, PicoClaw, Row-Bot, Sinapsis and DreamCycle.
+See [BOTPSY_SMALL_AGENT_MODEL_AUDIT.md](BOTPSY_SMALL_AGENT_MODEL_AUDIT.md) for the BotPsy specialist-model assessment. See [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md), [SANDBOX_RUNTIME_RESEARCH.md](SANDBOX_RUNTIME_RESEARCH.md), and [UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) for source-level evidence. See [ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md](ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md) for Row-Bot's approval, MCP, shell, sandbox, computer-use and resource analysis. See [ROW_BOT_ADOPTION_PLAN.md](ROW_BOT_ADOPTION_PLAN.md) for the conditional adoption plan and proof-of-fit gates. See [LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) for Athen, PicoClaw, Row-Bot, Sinapsis and DreamCycle.
 
 ## 2. Pan-Agent
 
