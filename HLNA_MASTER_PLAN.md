@@ -356,3 +356,12 @@ The full evidence, licensing notes, caveats, ranking and next source-audit check
 Product-level constraints remain: local-first defaults, no telemetry/product analytics, explicit user-facing permissions, deterministic enforcement outside the model, one active agent loop, one policy boundary, one canonical memory system, Windows and Linux/CachyOS support, and optional screen awareness off by default. Native Wayland support must be stated honestly.
 
 **No foundation is selected. No candidate code has been copied or merged. HLNA_v3 remains untouched.** The next step is source-level comparison and a focused Windows proof-of-fit across the best candidates, followed by a credible Linux/CachyOS plan.
+
+
+## 2026-11-29 LaRuche source-audit update
+
+LaRuche is now a leading technical-fit candidate: Tauri/Rust, native Windows computer control, local Ollama/llama.cpp, SQLite/FTS memory, agents, schedules, watchers and very small measured Windows/Linux installers. Its beta repository reports 741 tests. However, the source audit found that MCP and CLI call the tool registry directly and bypass the chat approval broker; the MCP token is opt-in; the LLM judge can approve sensitive actions; unattended approval defaults are permissive; grants are pattern-based; and shell/Python run on the host unless Docker is enabled. It is not safe to adopt unchanged.
+
+The product plan now requires one HLNA-owned universal capability broker through which every tool entry point must pass, including chat, MCP, CLI, scripts, schedules, helpers and messaging channels. Approvals bind to exact action arguments and target; model judgments never authorize consequential actions; unattended contexts fail closed; code execution requires a real sandbox; local tool endpoints authenticate by default.
+
+Additional candidates from the second sweep (xopc, Thoth, SenClaw, Nekko Agent and zanto) are documented as exploratory references. The full comparison and exact source findings are in CANDIDATE_EXPANSION_AUDIT.md. No foundation has been selected, and HLNA_v3 remains untouched.
