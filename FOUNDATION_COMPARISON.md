@@ -10,6 +10,7 @@
 
 | Candidate | Best potential role | Current recommendation |
 |---|---|---|
+| PicoClaw | Ultra-light Go agent/gateway, channels, MCP, cron and procedural self-evolution | Runtime/learning reference; web UI rather than full desktop shell; workspace guard is not process isolation |
 | Athen | Lightweight Rust/Tauri personal assistant; Ollama/llama.cpp; native Windows and CachyOS packages | New whole-assistant finalist; alpha, feature gaps and exact-action security broker need validation |
 | LaRuche | Complete Rust/Tauri personal assistant | Serious whole-app candidate; permission semantics and direct MCP/CLI dispatch require security-core replacement |
 | Sentient | Complete personal assistant with shared approval loop | Serious candidate/reference; AGPL-3.0-only, alpha, plan-level task consent and unattended-route gaps require resolution |
@@ -23,7 +24,7 @@
 | sherpa-onnx | Offline voice primitives | Optional subsystem candidate |
 | Screenpipe | Screen context capture | Not core; optional only after licensing/performance review |
 
-See [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md), [SANDBOX_RUNTIME_RESEARCH.md](SANDBOX_RUNTIME_RESEARCH.md), and [UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) for the latest source-level evidence. See [LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) for Athen, Row-Bot, Sinapsis and DreamCycle.
+See [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md), [SANDBOX_RUNTIME_RESEARCH.md](SANDBOX_RUNTIME_RESEARCH.md), and [UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) for the latest source-level evidence. See [LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) for Athen, PicoClaw, Row-Bot, Sinapsis and DreamCycle. See [LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) for Athen, Row-Bot, Sinapsis and DreamCycle.
 
 ## 2. Pan-Agent
 
