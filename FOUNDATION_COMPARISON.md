@@ -446,3 +446,12 @@ The current v0.2.270 Windows installer is 831,623,816 bytes (about 793.1 MiB). S
 A bootstrap installer could download OIX and selected runtimes on first launch, reducing the initial installer but not total download/storage. Some auxiliary runtimes may be candidates for optional components, but no evidence yet proves they can be removed without breaking the app. Removing/replacing OIX is not a simple size optimization; it means changing the agent runtime and recreating host integration. Workstation's package size remains a major mismatch for HLNA's resource-efficient goal.
 
 **Recommendation unchanged:** keep Workstation's structured permission/runtime architecture as a reference. Do not choose it as HLNA's whole-app base unless a measured modular build demonstrates a much smaller usable base package.
+
+
+## 18. Pan-Agent registered tools versus actual desktop chat exposure (29 November 2026)
+
+The previous tool-surface audit identified 24 registered tool names and five names in the backend desktop-chat approval allowlist. A frontend trace adds an important qualification: the built-in desktop Chat.tsx sends only messages, stream=true and session_id; it does not send the optional tools array. The gateway accepts a Tools array from API clients and forwards it to the LLM provider unchanged. Therefore the inventory is the registered/catalogued capability surface, not proof that all 24 tools are currently exposed to the model in the stock desktop chat UI.
+
+The /v1/tools endpoint and /tools slash command list registered tools, but the UI catalog is not a tool-schema injection mechanism. The toggle handler is 501 Not Implemented. API clients that do provide tool definitions can reach the backend execution path, where only terminal, filesystem, code_execution, browser and interact are gated. Every other registered name can be dispatched without that approval round-trip. The bot agent loop's direct-dispatch path remains present; it currently passes nil tool definitions, so actual reachability is conditional, but returned tool calls bypass executeToolCall.
+
+**Revised risk statement:** Pan-Agent has a weak backend policy boundary for tool-enabled API callers and an unimplemented tool-toggle surface. The default desktop UI appears not to pass tool schemas to the LLM at present. This is a meaningful clarification, not a reason to omit the policy remediation requirement.
