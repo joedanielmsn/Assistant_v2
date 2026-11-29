@@ -17,6 +17,7 @@
 11. [Row-Bot Foundation and Security Audit](ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md) — active whole-assistant finalist, approval model, sandbox limits and resource unknowns.
 12. [Lightweight Runtime and Adaptive Learning Audit](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) — Athen, PicoClaw, Row-Bot, Sinapsis and DreamCycle.
 13. [Row-Bot Adoption Plan](ROW_BOT_ADOPTION_PLAN.md) — conditional reuse plan and proof-of-fit gates; not yet selected.
+14. [Adaptive Learning and Resource Architecture Audit](ADAPTIVE_LEARNING_AND_RESOURCE_ARCHITECTURE_AUDIT.md) — resource-aware learning and capability lifecycle design.
 
 ## Current direction
 
