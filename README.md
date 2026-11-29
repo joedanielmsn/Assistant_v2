@@ -1,6 +1,6 @@
-# Assistant_v2 — HLNA v3 Planning Workspace
+# Assistant_v2 — HLNA
 
-This repository is the planning and architecture workspace for **HLNA v3**. It is intentionally separate from the product implementation repository.
+**This is the one and only HLNA repository.** Plans, research, architecture, the complete application source, reused and modified upstream components, build tooling, dependencies, Windows and CachyOS installers, tests, releases, and future maintenance all live here. Do not create or use a separate HLNA application repository.
 
 ## Start here
 
@@ -12,7 +12,8 @@ This repository is the planning and architecture workspace for **HLNA v3**. It i
 6. [Source Reuse Register](SOURCE_REUSE_REGISTER.md) — provenance, licenses, exact paths, and integration method.
 7. [Architecture Decision Log](ARCHITECTURE_DECISIONS.md) — accepted decisions and open choices.
 8. [Execution Roadmap](ROADMAP.md) — stages and exit criteria.
-9. [Expanded Candidate Research Audit](CANDIDATE_EXPANSION_AUDIT.md) — LaRuche, Sentient, Conduit, JARVIS, Operance, Touri, OpenClaw and other candidates, with source-level security and packaging findings.
+9. [Expanded Candidate Research Audit](CANDIDATE_EXPANSION_AUDIT.md) — whole-app candidates and source-level findings.
+10. [Unattended Execution and Approval Audit](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) — exact approval-path findings for LaRuche and Sentient.
 
 ## Current direction
 
@@ -21,7 +22,7 @@ This repository is the planning and architecture workspace for **HLNA v3**. It i
 - The expanded research set now includes LaRuche, Sentient, Conduit, JARVIS, Dodaios and Goose as whole-app candidates; Operance as a Wayland action-layer reference; Touri as a coding-agent isolation reference; and OpenClaw as a gateway/channel reference. Leon, Proactive Agent, Ambient, xopc, Thoth, SenClaw, Nekko Agent and zanto remain selective/exploratory references. No foundation has been selected.
 - HLNA owns its identity, privacy posture, permissions, data ownership and final user experience.
 - Local-first, local models by default, cloud opt-in, no telemetry.
-- Windows is the current first validation platform; Linux/CachyOS remains required.
+- Windows is the first implementation and validation platform because CachyOS is temporarily unavailable; CachyOS/Linux remains a required target.
 - Screen awareness is optional and off by default; Screenpipe is not a required dependency.
 
 **Important:** The foundation has not been selected and no candidate code is integrated. See [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md) for the current candidate evidence and [ROADMAP.md](ROADMAP.md) for the next gate.
@@ -31,7 +32,7 @@ See [HLNA_MASTER_PLAN.md](HLNA_MASTER_PLAN.md) for the authoritative product pla
 
 ## Current work — 29 November 2026
 
-Stage 1 source audit has broadened and narrowed the decision in parallel: LaRuche is now a serious Tauri/Rust candidate, but its MCP/CLI paths bypass chat approvals. The See [Initial Source Audit](INITIAL_SOURCE_AUDIT.md) and [Foundation Comparison](FOUNDATION_COMPARISON.md) for the latest findings. The next step is a narrow Windows proof-of-fit, not a full implementation.
+Stage 1 source audit has broadened and narrowed the decision in parallel: LaRuche is now a serious Tauri/Rust candidate, but its MCP/CLI paths bypass chat approvals. The See [Initial Source Audit](INITIAL_SOURCE_AUDIT.md) and [Foundation Comparison](FOUNDATION_COMPARISON.md) for the latest findings. The next step is to finish the focused source/security and packaging comparison before selecting one foundation. Once selected, implementation and all build/release work happen in this same repository.
 
 
 ### Latest source-audit update (29 Nov 2026)
