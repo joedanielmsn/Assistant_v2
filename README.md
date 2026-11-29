@@ -23,6 +23,7 @@
 17. [Final Foundation and Implementation Blueprint](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md) — Row-Bot adoption direction, reuse boundaries, required replacements, privacy/security policy, resource profiles, packaging and roadmap.
 18. [Licensing Policy](LICENSING_POLICY.md) — HLNA's Apache-2.0 decision and third-party compliance rules.
 19. [Row-Bot v5.4.0 Source Audit](ROW_BOT_V5_4_0_SOURCE_AUDIT.md) — pinned upstream commit, exact release notices, telemetry findings and remaining adoption gates.
+20. [Windows Development Setup](WINDOWS_DEVELOPMENT_SETUP.md) — current Windows-only toolchain, preflight checks and focused proof-of-fit.
 
 ## Current direction
 
@@ -34,7 +35,7 @@
 - Windows is the first implementation and validation platform because CachyOS is temporarily unavailable; CachyOS/Linux remains a required target.
 - Screen awareness is optional and off by default; Screenpipe is not a required dependency.
 
-**Current status:** Row-Bot v5.4.0 is the user-approved foundation direction. HLNA's project licence is Apache-2.0. The exact upstream v5.4.0 commit is pinned as an audit-only Git submodule at `upstream/row-bot`; no Row-Bot code has been copied or modified in HLNA's application tree. The release LICENSE and NOTICE are verified. Remaining gates are the dependency/asset/installer audit, removal of install-count telemetry, replacement of CUA Driver, and focused Windows proof-of-fit before product integration. The Windows build toolchain is not the same as the end-user prerequisites: Row-Bot's installer build script requires Visual Studio C++ Build Tools, Inno Setup, Node 24.15.0 and Python 3.13.2, while its prebuilt installer bundles Python and does not require Node or Python from the end user. See [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md), [LICENSING_POLICY.md](LICENSING_POLICY.md), and [ROW_BOT_V5_4_0_SOURCE_AUDIT.md](ROW_BOT_V5_4_0_SOURCE_AUDIT.md).
+**Current status:** Row-Bot v5.4.0 is the user-approved foundation direction. HLNA's project licence is Apache-2.0. The exact upstream v5.4.0 commit is pinned as an audit-only Git submodule at `upstream/row-bot`; no Row-Bot code has been copied or modified in HLNA's application tree. The release LICENSE and NOTICE are verified. Remaining gates are the dependency/asset/installer audit, removal of install-count telemetry, replacement of CUA Driver, and focused Windows proof-of-fit before product integration. The Windows build toolchain is not the same as the end-user prerequisites: Row-Bot's installer build script requires Visual Studio C++ Build Tools, Inno Setup, Node 24.15.0 and Python 3.13.2, while its prebuilt installer bundles Python and does not require Node or Python from the end user. See [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md), [LICENSING_POLICY.md](LICENSING_POLICY.md), [ROW_BOT_V5_4_0_SOURCE_AUDIT.md](ROW_BOT_V5_4_0_SOURCE_AUDIT.md), and [WINDOWS_DEVELOPMENT_SETUP.md](WINDOWS_DEVELOPMENT_SETUP.md).
 
 See [HLNA_MASTER_PLAN.md](HLNA_MASTER_PLAN.md) for the authoritative product plan.
 
