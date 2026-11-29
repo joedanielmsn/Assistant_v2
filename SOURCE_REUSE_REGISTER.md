@@ -274,3 +274,30 @@ The /v1/tools endpoint and /tools slash command enumerate the registered tools, 
 This narrows the immediate desktop-chat exposure claim but does not remove the backend design flaw: any API client can submit tool schemas for registered names, and executeToolCall gates only five names. The direct-dispatch bot loop also remains in source; runAgentLoop currently calls ChatStream with nil tool definitions, so reachability depends on provider behavior or another caller/context, but any returned tool_call is dispatched without approval. Treat this as a latent bypass path requiring a single shared policy enforcement point, not as evidence that the standard desktop UI is presently exposing every tool.
 
 **Audit wording correction:** distinguish (1) tools registered/catalogued, (2) tools supplied by a particular client in its Tools array, and (3) tools actually dispatched. Do not conflate the three.
+
+
+## 13. Goose Desktop whole-application candidate audit (29 November 2026)
+
+### Product and packaging
+- Goose is not only an embeddable oi-kit runtime: the repository also contains a complete desktop app and CLI. README describes Goose Desktop as a general-purpose agent for coding, research, writing, automation and data analysis, with MCP extensions and local-model support.
+- Latest release observed: v1.61.1 (26 Nov 2026). Windows setup asset is 155.9 MiB; the Windows ZIP is 226.8 MiB. License: Apache-2.0.
+- Desktop shell is Electron + React (Electron 45.4.1 in the current package metadata); the agent backend is a separately bundled Rust Goose CLI binary using ACP. This is a materially different shell architecture from HLNA's preferred Tauri + Rust host.
+- Goose supports Ollama and local inference, plus a broad provider catalogue and MCP extensions. This provides a substantial amount of existing runtime/UI functionality.
+- The built-in Computer Controller extension is disabled by default and its official documentation describes macOS UI automation through Peekaboo. It does not provide equivalent built-in Windows PC control in the inspected release. Windows screen/keyboard/mouse automation would need another extension or a new host adapter.
+
+### Permission model: strong when configured, unsafe default for HLNA
+- Goose uses an ordered tool-inspection pipeline (Security, Egress, optional Adversary, Permission and Repetition inspectors) and integrates oi-kit ToolApprovalOperation in the agent state machine.
+- In Approve mode, unknown tools require approval by default; explicit user rules can allow, ask or deny. In SmartApprove mode, read-only annotations and LLM-based read-only detection may auto-allow read-only calls; unknown/non-read-only tools require approval. The permission inspector falls back to approval when no permission result is found.
+- Critical caveat: GooseMode::default is Auto, and the session database schema defaults new sessions to 'auto'. PermissionInspector explicitly returns Allow for every tool in Auto mode. Thus the mature approval pipeline is bypassed by the stock default unless the user selects Approve or SmartApprove.
+- HLNA must not inherit Auto as its default. A hardened fork should default to SmartApprove or Approve, remove/disable Auto for ordinary sessions, enforce policy in the shared runtime, and add tests that every unknown or newly added tool is denied or asks for approval.
+- The underlying oi-kit ToolApprovalOperation is optional; hosts that compose their own agent pipeline must deliberately include it and supply their own policy implementation.
+
+### Telemetry and secrets
+- Goose's CLI crate default feature set includes telemetry and OpenTelemetry; its portable-default feature set also includes them. The desktop backend has PostHog telemetry code with an explicit opt-in setting; the frontend analytics module currently says frontend event sending is disabled during the ACP migration.
+- HLNA's no-telemetry rule requires a custom build with telemetry/OTel features excluded and the telemetry UI/backend paths removed or made inert, rather than relying only on the user's opt-out choice.
+- The default Goose CLI feature set includes system-keyring support. The config layer stores secrets in the OS keyring when enabled, with file-based fallback when unavailable/disabled; HLNA should inspect ACLs and fallback behavior before adopting it.
+
+### Assessment
+Goose Desktop is now a legitimate additional whole-app candidate, not merely a runtime reference. It is more actively released and has a much more substantial ecosystem than Pan-Agent, with a moderate rather than huge Windows installer. Its main mismatches are Electron instead of Tauri, Auto-mode default approval, no built-in Windows desktop control, and telemetry code/features that must be excluded for HLNA. The oi-kit agent crate remains useful as the lower-level Rust embedding option.
+
+No foundation selected; no code copied or merged.
