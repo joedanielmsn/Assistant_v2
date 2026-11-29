@@ -641,3 +641,19 @@ Hybrid remains a hypothesis: LaRuche or Sentient runtime + Conduit-inspired Rust
 Further source inspection found the node binds to 127.0.0.1 by default; LAN binding requires explicit LARUCHE_BIND_LAN=1. The router reflects only localhost/127.0.0.1 origins for CORS. Mutating /api requests are session-cookie guarded only after a user account with a password has been configured; fresh onboarding intentionally leaves this open. GET/HEAD reads pass. MCP routes are exempt from the browser-cookie guard but pass through their own separate opt-in switch, IP allowlist and token-or-loopback policy, with audit logging. This is a reasonable local-first baseline but not sufficient as HLNA's final security boundary: HLNA should authenticate its local IPC/API from first boot, keep loopback-only default, validate Host/Origin/CSRF, and apply one capability broker across UI, MCP, channels, voice and schedules. Do not treat CORS as protection against local processes.
 
 The node's default memory backend is SQLite + FTS5 + semantic embeddings using Ollama nomic-embed-text at localhost; if Ollama is unavailable, the embedder circuit breaker lets recall degrade to FTS5. This is useful but can introduce an additional model-load/embedding workload. HLNA should make embedding model and indexing cadence resource-aware and defer background embedding during gaming/interactive load.
+
+
+### LaRuche additional source + project-authored security-limit audit (29 November 2026)
+
+The project's own wiki/Security.md explicitly documents several limits that make a secure fork more expensive than the earlier summary suggested:
+- Shell/code execution is not sandboxed by default. Tools run in the node process with the user's rights; Docker confinement is opt-in via ESSAIM_SANDBOX_DOCKER=1 and only applies when Docker is available.
+- Auto permission mode allows everything not explicitly denied.
+- In autonomous contexts (cron, watchers, scouts), an unresolved approval is allowed by default unless strict approval is enabled.
+- The blocked-command list uses substring matching and is not a security boundary.
+- Forged tool creation and MCP registration can defer execution until later, so they must be treated like execution, not harmless file writes.
+- Browser automation inherits the user's logged-in browser sessions; browser eval and DevTools keystrokes can perform actions as the user.
+- The permission engine converts unresolved Ask to Allow for tools classified Safe; unknown tool names can be assigned Safe at the call site. The auxiliary LLM judge can approve actions, which HLNA must not inherit.
+
+The project also has positive foundations: loopback binding by default; LAN exposure is explicit; strict localhost CORS; browser mutation routes get a session-cookie guard after account/password setup; MCP has its own opt-in switch, IP allowlist and token-or-loopback gate; server-side schema validation; timeouts/budgets; and visible computer-control indicators with a stop shortcut. However, fresh onboarding intentionally has no password guard yet, GET/HEAD reads pass, and CORS is not protection against local processes.
+
+Updated assessment: LaRuche remains valuable as a feature-rich Rust assistant/runtime and UX reference, but adopting it as the executable foundation requires replacing the authorization core, adding default-on OS/process isolation for untrusted code, hardening local IPC/API authentication from first boot, treating deferred actions as high risk, and ensuring browser/MCP/channel/scheduler routes all share the same broker. This is a substantial security refactor. The app should not be selected merely because it is complete or fast.
