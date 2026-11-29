@@ -59,6 +59,8 @@ Ratings describe source-level fit and required work, not measured performance.
 
 **Replace or harden:**
 - default code backend must not fall back to an ordinary user process;
+- swarm workers must be read-only by default, with side effects returned to the attended broker;
+- validate task plan approval against the exact runtime tool/argument calls;
 - force a real OS/container sandbox, or disable untrusted code execution until one exists;
 - validate sandbox policy and resource limits on Windows and Linux;
 - validate Linux desktop packaging and startup/shutdown;
@@ -134,7 +136,7 @@ No foundation should be selected until:
 - clean-install packaging and update/recovery paths are verified;
 - the maintenance burden of a fork is compared against the hybrid integration burden.
 
-HLNA_v3 remains untouched until these gates are satisfied and the user approves the foundation.
+Assistant_v2 is the single HLNA repository. These gates must be satisfied and the user must approve the foundation before implementation begins in this same repository.
 
 
 ### Sentient desktop-control scope correction (29 Nov 2026)
@@ -153,3 +155,14 @@ Arapuca is a promising Apache-2.0 Rust sandbox with Linux and Windows implementa
 - LaRuche can integrate it directly from Rust, but its approval core, MCP and autonomous execution paths still need replacement.
 - Sentient can call it through C ABI or a narrow Rust helper; its primary approval architecture still needs the swarm fix, and it still needs native desktop control.
 Arapuca does not authorize actions; it only confines a child process. The deterministic HLNA broker must decide whether code may run and construct the sandbox profile. The profile must be host-defined, never model-controlled. The new project is not yet production-proven, especially on Windows AppContainer; treat it as a validation candidate.
+
+
+### Updated approval-route and sandbox findings — 29 November 2026
+
+The detailed call-path findings are now recorded in [UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md).
+
+- LaRuche's Ask-to-Allow conversion for tools classified Safe and its direct MCP/CLI registry dispatch mean the current permission layer is not a universal broker.
+- Sentient's regular task runs treat plan approval as approval for execution, so HLNA must bind the approved plan to the actual tools, targets and action classes. Swarm is a more serious exception: task-service documentation says swarm skips approval; workers run with `use_approvals=False`, and planner-selected plugins are not risk-filtered. Subagents do have a dedicated policy callback that blocks effective send/exec and tools needing approval; proactive work uses an unprompted origin restricted to lookups/internal changes. These paths still need consolidation under the HLNA broker.
+- Arapuca's Windows source always engages AppContainer and uses Job Objects, explicit inherited handles and process mitigations. However, the inspected Windows tests are primarily quoting/environment unit tests, not end-to-end isolation tests. A parent crash should kill child processes via Job Object close, but DACL and AppContainer profile cleanup relies on parent-side cleanup and may leave stale ACL/profile state. Validate crash recovery and ACL concurrency before adoption; see `SANDBOX_RUNTIME_RESEARCH.md`.
+
+Updated route ranking remains conditional: LaRuche has stronger Rust/Tauri product fit but requires a security-core replacement; Sentient has stronger attended approval design but requires unattended-path fixes, safe sandboxing, AGPL acceptance and Windows/Linux packaging validation. No foundation is selected.
