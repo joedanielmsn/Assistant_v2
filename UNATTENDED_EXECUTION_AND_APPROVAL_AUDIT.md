@@ -71,7 +71,12 @@ Required remediation if this path is reused:
 
 ### Subagents and proactive work
 
-Subagent and proactive loops also use `use_approvals=False`. The code applies origin/unprompted-work restrictions, policy callbacks where supplied, explicit Ask rules, and untrusted-content safeguards. These are valuable controls, but each unattended caller must be inspected individually to confirm its tool subset and policy callback. “Uses the shared loop” does not automatically mean “uses the attended approval broker.”
+Both routes use `use_approvals=False`, but they are not equivalent to the swarm path:
+
+- **Subagents** pass a dedicated policy callback. It blocks subagent recursion, refuses effective risk `send` and `exec`, and refuses tools that the approval broker says require user approval. Their selected tool set also excludes high-risk tools without a risk function. This is a meaningful read/low-risk boundary, although it is still a separate policy implementation that HLNA should consolidate into its broker.
+- **Proactive work** creates its context with origin `proactive`. The shared loop's unprompted-work restriction limits it to lookups and Sentient-internal changes. Its exact tool selection and any integration-triggered follow-on paths still need verification.
+
+The general lesson is that unattended routes must be audited individually. A route using the shared loop does not automatically use the attended approval broker; safety depends on its origin, tool subset and supplied policy callback.
 
 ### Licensing and platform implication
 
