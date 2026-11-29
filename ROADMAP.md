@@ -127,3 +127,8 @@ The deeper lamco-portal audit found that its defaults request persistent permiss
 ## Integration effort and license milestone — 29 November 2026
 
 Created INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md. The current direction is one assistant runtime plus HLNA-owned security broker and native adapters, not a merge of multiple whole applications. Keep LaRuche and Sentient as leading whole-app routes pending deeper coupling analysis. Conduit remains a security-shell reference. Need resolve HLNA distribution license before any AGPL source reuse; no code has been copied. Next: map all LaRuche/Sentient authorization entry points and measure the amount of security code that must be replaced, then make a concise final comparison for the user.
+
+
+## Cross-platform sandbox research milestone — 29 November 2026
+
+Created SANDBOX_RUNTIME_RESEARCH.md. Arapuca is a promising Apache-2.0 Rust sandbox for native process isolation on Windows and Linux, with a C ABI and fail-closed behavior. It could remove the Docker prerequisite for model-written code, but is new (0.2.x), Windows AppContainer needs real end-to-end testing, and CachyOS cgroups/user namespaces must be verified. Deno and Pyodide offer narrower safe script runtimes. Next: independently audit Arapuca's Windows cleanup/failure paths and profile defaults, then compare integration effort for Rust and Python assistant bases. Never silently fall back to host execution.
