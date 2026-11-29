@@ -9,7 +9,8 @@ This pass adds four useful references:
 
 1. **Athen** is a new lightweight native desktop/runtime candidate. It is Rust/Tauri-based, supports Ollama and llama.cpp, publishes a roughly 30 MB binary claim, and already has a broad but incomplete assistant feature set. It is alpha, maintained by one person, and its risk/approval architecture must not be adopted unchanged.
 2. **Row-Bot (formerly Thoth)** is a strong feature and learning reference, but not a lightweight foundation. Its published Windows installer is about 420 MB, its Python dependency graph is broad, and install-count telemetry is enabled by default according to its README. Its modular optional features and learning design are worth studying selectively.
-3. **PicoClaw** is the strongest low-footprint agent/gateway and procedural self-evolution reference found so far. Its disabled-by-default observe/draft/apply learning pipeline captures turns cheaply and runs pattern discovery asynchronously using the shared model provider. It is not a desktop foundation or security boundary.\n4. **Sinapsis** demonstrates a useful low-cost learning pattern: observe repeated work, detect corrections and workflow chains deterministically, promote only after evidence across sessions, load only relevant skills, and allow negative feedback to demote bad lessons. It is archived and Claude Code-specific, so use it as a design reference only.
+3. **PicoClaw** is the strongest low-footprint agent/gateway and procedural self-evolution reference found so far. Its disabled-by-default observe/draft/apply learning pipeline captures turns cheaply and runs pattern discovery asynchronously using the shared model provider. It is not a desktop foundation or security boundary.
+4. **Sinapsis** demonstrates a useful low-cost learning pattern: observe repeated work, detect corrections and workflow chains deterministically, promote only after evidence across sessions, load only relevant skills, and allow negative feedback to demote bad lessons. It is archived and Claude Code-specific, so use it as a design reference only.
 
 **Conclusion:** Preserve the full HLNA feature vision, but separate capability availability from continuous resource consumption. The learning hot path should be deterministic and model-free. LLM reflection, skill proposals, embeddings, voice, browser and screen services should activate only when needed.
 
@@ -194,7 +195,8 @@ This is one of the most useful learning designs found so far:
 | Project | Role | Decision |
 |---|---|---|
 | Athen | Lightweight Rust/Tauri whole-assistant candidate; Windows + CachyOS packaging; sandbox/risk reference | Add to finalist comparison; no selection |
-| PicoClaw | Ultra-light Go agent/gateway and self-evolution design | Low-footprint runtime reference; not desktop foundation or security boundary |\n| Row-Bot | Broad feature, memory, skills, workflow and learning UX reference | Do not adopt wholesale as lightweight foundation |
+| PicoClaw | Ultra-light Go agent/gateway and self-evolution design | Low-footprint runtime reference; not desktop foundation or security boundary |
+| Row-Bot | Broad feature, memory, skills, workflow and learning UX reference | Do not adopt wholesale as lightweight foundation |
 | Sinapsis | Model-free observation/pattern-learning design | Archived; design reference only |
 | DreamCycle | Reviewed training data, evaluation, adapter promotion and rollback | Optional future advanced-learning reference; not core |
 | Hermes Agent | Capability and adaptive-agent reference | Feature reference, not assumed runtime |
@@ -211,7 +213,12 @@ This is one of the most useful learning designs found so far:
 
 ## Sources
 
-- PicoClaw README and Go manifest: https://github.com/sipeed/picoclaw\n- PicoClaw evolution implementation: https://github.com/sipeed/picoclaw/blob/main/pkg/evolution/runtime.go\n- PicoClaw evolution bridge: https://github.com/sipeed/picoclaw/blob/main/pkg/agent/evolution_bridge.go\n- PicoClaw evolution config: https://github.com/sipeed/picoclaw/blob/main/docs/guides/configuration.md\n- PicoClaw tools/security configuration: https://github.com/sipeed/picoclaw/blob/main/docs/reference/tools_configuration.md\n- Athen README: https://github.com/albiol2004/Athen
+- PicoClaw README and Go manifest: https://github.com/sipeed/picoclaw
+- PicoClaw evolution implementation: https://github.com/sipeed/picoclaw/blob/main/pkg/evolution/runtime.go
+- PicoClaw evolution bridge: https://github.com/sipeed/picoclaw/blob/main/pkg/agent/evolution_bridge.go
+- PicoClaw evolution config: https://github.com/sipeed/picoclaw/blob/main/docs/guides/configuration.md
+- PicoClaw tools/security configuration: https://github.com/sipeed/picoclaw/blob/main/docs/reference/tools_configuration.md
+- Athen README: https://github.com/albiol2004/Athen
 - Athen workspace: https://github.com/albiol2004/Athen/blob/main/Cargo.toml
 - Athen risk evaluator: https://github.com/albiol2004/Athen/blob/main/crates/athen-risk/src/lib.rs
 - Athen coordinator: https://github.com/albiol2004/Athen/blob/main/crates/athen-coordinador/src/lib.rs
