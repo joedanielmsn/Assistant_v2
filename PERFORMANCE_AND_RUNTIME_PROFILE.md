@@ -277,3 +277,17 @@ Sources:
 | LaRuche | Compact Tauri/Rust app + node service | Polling intervals and background jobs inspected; no independent RAM benchmark | Broad Rust candidate; broker replacement required |
 | Hermes Agent | Bundled Windows MSIX/runtime | Large Python/Node/Electron architecture; no measured idle benchmark | Capability reference, not assumed foundation |
 
+
+
+## Final Row-Bot v5.4.0 lifecycle and packaging update — 30 November 2026
+
+The final recommendation is in [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md). Source inspection of the current startup sequence confirms the Low Power adaptation must be more than a UI profile:
+
+- Startup warms shared tools/knowledge graph/MCP imports, starts periodic and idle memory extraction, starts Dream Cycle, starts the Learning runner when enabled, starts updater and install-stat workers, starts workflow scheduling, schedules integration/model catalog refresh, discovers enabled MCP servers, imports every channel adapter, prewarms Apps, and schedules connection/cleanup/health/proactive work.
+- Agent graph prewarm, local embedding prewarm, Apps prewarm and some recovery tasks are already separate background tasks. Channels only live-start when configured, but all adapter modules are imported at startup.
+- Learning's capture writer is lazy and exits when idle, but Learning itself is on by default and its quiet-hours runner checks once a minute. 5.4's default model-call budget is 2M tokens/month; HLNA Low Power should set this to zero and preserve cheap capture.
+- Install statistics are daily and enabled by default; remove them. CUA Driver telemetry is not disableable in the upstream integration; replace the integration rather than trying to configure it away.
+
+The Windows release installer is about 434 MB, includes embedded Python and preinstalled packages, and needs no Python/Node/Git/Docker from the end user. Node 24.15.0 is a build-time requirement only. The native launcher uses pywebview; WebView2 Runtime must be detected and provisioned on clean Windows 10 edge cases. Linux package is about 819 MB, user-installed, browser-first, with optional native desktop and system browser dependencies.
+
+These are architectural observations, not idle CPU/RAM measurements. No reliable apples-to-apples RSS/VRAM benchmark was found. The 32K Agent Mode readiness threshold and actual 4 GB GPU fit remain the main local-model performance gate.
