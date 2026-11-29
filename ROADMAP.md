@@ -1,0 +1,49 @@
+# HLNA v3 — Execution Roadmap and Exit Criteria
+
+## Stage 0 — Planning baseline
+**Work:** Maintain master plan, foundation comparison, source register, security architecture, mission/memory design, and platform/resource plan.  
+**Exit:** Decisions and unresolved questions are documented.
+
+## Stage 1 — Source and license audit
+**Work:** Inspect Pan-Agent, Goose/oi-kit, Open Interpreter Workstation, Nod, Personal Jarvis, browser candidates, sherpa-onnx, and Screenpipe as relevant. Pin exact revisions and inspect licenses/dependencies.  
+**Exit:** A chosen foundation and fallback have evidence, exact provenance, integration boundaries, and known limitations.
+
+## Stage 2 — Minimal proof of fit
+**Work:** On the target Linux environment, connect a local Ollama model, chat, call one harmless tool, enforce exact approval, cancel work, persist/reopen a session, and demonstrate a packaging path.  
+**Exit:** Highest-risk assumptions are proven. No full feature build during this stage.
+
+## Stage 3 — HLNA core experience
+**Work:** Branding, onboarding, provider configuration, local data root, conversation persistence, process lifecycle, cancellation, error handling, and activity state.  
+**Exit:** Branded local assistant works.
+
+## Stage 4 — Trust and tools
+**Work:** Policy engine, permission center, action journal, safe tools, MCP/native adapters, revoke/stop controls.  
+**Exit:** Tool execution is bounded and reviewable.
+
+## Stage 5 — Missions, memory, skills
+**Work:** Durable mission model, recovery, user-approved memory, retrieval, bounded specialist delegation, reviewed skills.  
+**Exit:** Multi-step work is visible and recoverable without permission escalation.
+
+## Stage 6 — Browser and computer use
+**Work:** Select one browser engine; implement untrusted-content boundaries, sensitive-action approval, and platform capability detection.  
+**Exit:** Supported workflows operate within clear permissions and platform limits.
+
+## Stage 7 — Optional voice and screen context
+**Work:** Push-to-talk local voice; evaluate screen awareness independently with explicit controls and performance measurement.  
+**Exit:** Optional features are not required for basic chat and can be disabled cleanly.
+
+## Stage 8 — Installers and release
+**Work:** Linux and Windows installers; bundle/provision runtime dependencies; validate fresh install, upgrade, uninstall, data retention, and recovery.  
+**Exit:** Non-developers can install on supported fresh systems.
+
+## Stage 9 — Refinement
+**Work:** Design, accessibility, performance, personality, provider routing, and evidence-based component replacement.  
+**Exit:** Agreed product requirements are met.
+
+## User-effort constraints
+- Assistant should do most research, planning, and implementation.
+- Use VS Code and a guided workflow.
+- Prefer free development tools and services.
+- Minimize progress pings; report at major decisions or completed deliverables.
+- Consolidate any required terminal actions into one understandable batch.
+- Avoid repeated manual testing when upstream automation and focused integration checks can establish confidence.
