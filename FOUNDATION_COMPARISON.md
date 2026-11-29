@@ -339,3 +339,42 @@ Do not run a full feature build or broad test suite merely to compare candidates
 ### Rubric sequencing
 
 For the immediate Windows-first decision, raise Windows support and packaging to the top tier of practical criteria for the first milestone. Keep Linux/Wayland compatibility as a release gate rather than treating its temporary inability to test as a negative score. Unknowns remain unknown until inspected.
+
+
+## 13. Windows-first follow-up — deeper source evidence (29 November 2026)
+
+The latest source pass sharpens the trade-offs:
+
+| Candidate | Strongest verified advantage | Main unresolved cost |
+|---|---|---|
+| Interpreter Workstation | Structured approval grants bound to owner, capability, workspace, window/session and target scope; official Windows release provenance and Authenticode signing | Electron + Node/pnpm/Bun/Rust/submodules + pinned OIX/runtime downloads; Linux native Wayland still unproven |
+| Pan-Agent | Tauri v2 + React + Go; native Windows user32 tools; compact NSIS/MSI packages | Canonical GitLab source could not be fetched; localhost API unauthenticated; credentials in plaintext .env; unsigned installers; approval patterns are not a full policy engine |
+| Goose / oi-kit | Explicit Rust embedding API with host-owned sessions/effects, ordered operations, optional approval operation, cancellation lifecycle and Ollama provider | oi-kit-agent is alpha-versioned; host must build product services and policy; cancellation cannot undo or stop all already-started external/blocking work |
+
+### Important implementation details
+
+**Interpreter Workstation**
+- Official release v0.2.264 is tied to commit `e22af82b1ff32fb61f4c827e091733d28626bf03`.
+- Release documentation requires Authenticode signatures for Windows installers and publishes checksums, SBOM and build provenance.
+- The source's approval architecture explicitly avoids a second approval queue and uses a structured grant key. Per-agent permissions narrow, rather than expand, global ceilings.
+- Windows UI Automation is an explicit CUA target. This is stronger evidence than merely seeing a Windows build artifact.
+- The build still has a substantial dependency/download chain; a ready-made installer is much easier for the user than adapting its full source tree.
+
+**Pan-Agent**
+- Canonical GitLab was inaccessible during this pass. The GitHub mirror's declaration that it is the mirror is not sufficient to close provenance.
+- Current docs confirm unsigned Windows packages and possible SmartScreen/Defender friction.
+- Its approval logic is useful for shell-command triage and interactive confirmation, but the maintainers describe it as a safety net rather than a security boundary.
+- Treat its API and secret-storage model as blockers until redesigned and verified.
+
+**Goose / oi-kit**
+- At inspected revision `c546eaa1cd02696e4cd628e203df51429e158175`, workspace is Apache-2.0, version 1.61.0, Rust 1.95 minimum; `oi-kit-agent` is `0.1.0-alpha.16`.
+- The host defines `ToolApproval` and inserts `ToolApprovalOperation`; without that, tools execute without approval.
+- Cancellation finalizes in-flight tool requests, but dropping a future cannot undo external effects or stop blocking work already started. HLNA must own child-process lifecycle and external-action recovery.
+
+### Provisional direction (not a foundation selection)
+
+Keep **Interpreter Workstation** as the strongest ready-made Windows policy/workstation candidate; keep **Pan-Agent** as the strongest Tauri/React reuse candidate only if canonical provenance and security remediation become credible; keep **oi-kit** as the fallback if HLNA should own the shell and accept more integration work.
+
+Do not combine their agent loops or approval queues. If Workstation is selected, reuse its OIX runtime and workstation policy as one coherent system rather than adding Goose or Pan-Agent orchestration. If Pan-Agent is selected, replace or harden its local API, secrets and permission boundary before exposing broad tools. If oi-kit is selected, HLNA owns the full host policy and persistence design.
+
+No candidate has passed the focused Windows proof-of-fit yet. No application code has been changed or merged.
