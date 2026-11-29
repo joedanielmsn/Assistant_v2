@@ -32,3 +32,8 @@ See [HLNA_MASTER_PLAN.md](HLNA_MASTER_PLAN.md) for the authoritative product pla
 ## Current work — 29 November 2026
 
 Stage 1 source audit has broadened and narrowed the decision in parallel: LaRuche is now a serious Tauri/Rust candidate, but its MCP/CLI paths bypass chat approvals. The See [Initial Source Audit](INITIAL_SOURCE_AUDIT.md) and [Foundation Comparison](FOUNDATION_COMPARISON.md) for the latest findings. The next step is a narrow Windows proof-of-fit, not a full implementation.
+
+
+### Latest source-audit update (29 Nov 2026)
+
+The latest audit has materially changed the security comparison. LaRuche remains the lightest complete Rust assistant but needs its approval core replaced. Sentient has the strongest approval model but its default code execution falls back to an unsandboxed local process. Conduit has the strongest desktop trust boundary and Windows workflow confinement but is not a complete personal assistant. No foundation is selected; see the latest sections of the comparison and candidate audit.
