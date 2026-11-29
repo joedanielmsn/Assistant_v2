@@ -265,3 +265,10 @@ Its tool inspection pipeline is substantially richer than Pan-Agent's fixed five
 oi-kit-agent remains alpha.16 and requires the host to supply persistence, effects, tool handlers, policy and UI. It is a strong Rust integration route, but not a complete HLNA application.
 
 **Updated candidates:** Pan-Agent whole app (lightweight, security work required); Goose Desktop whole app (more mature ecosystem, Electron and default-mode/telemetry changes required); Interpreter Workstation whole app (strong permission design, very large installer); Goose oi-kit embedded in HLNA Tauri (Rust-native, substantially more integration work). No foundation selected.
+
+
+## Addendum — Pan-Agent stock desktop chat gap changes its foundation status
+
+The stock desktop UI does not include tool definitions in its chat request; the gateway only forwards caller-supplied definitions and does not generate them from the registry. The /v1/tools endpoint returns a catalog, not schemas, and the UI toggle route is 501. Consequently, Pan-Agent's registered tools are not currently available to normal desktop chat through the standard tool-call path. It remains valuable as a source for Tauri/React patterns and Windows-native Go automation, but should no longer be treated as the first-choice unmodified whole-app foundation.
+
+A plausible reuse blend is Goose Desktop or oi-kit as the single agent/permission engine, with selected Pan-Agent Windows keyboard/mouse/window/screenshot/OCR handlers exposed through a constrained MCP server. This would preserve Pan's small native automation components while letting Goose enforce approval. Do not run two agent loops or two permission queues.
