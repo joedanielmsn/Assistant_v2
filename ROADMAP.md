@@ -118,3 +118,7 @@ Created DESKTOP_AUTOMATION_ADAPTER_AUDIT.md. The proposed architecture is one ty
 - KDE Wayland XDG RemoteDesktop/ScreenCast portals with PipeWire; lamco-portal is a promising MIT/Apache Rust integration library.
 - Optional X11/XWayland backend.
 The computer-use-rs crate is not sufficient alone for native Wayland (docs state no Wayland screenshots and synthetic input only to X11/XWayland). Next proof: inspect lamco-portal tests/release maturity, validate exact KDE portal/PipeWire compatibility, and audit Windows UIA edge cases. No implementation or foundation selection yet.
+
+
+### Wayland adapter validation caveats (29 Nov 2026)
+The deeper lamco-portal audit found that its defaults request persistent permissions plus keyboard/pointer and monitor/window access. HLNA must override to least privilege: visual-only ScreenCast without input, separate opt-in control/clipboard, application-lifetime permission persistence by default, and session teardown on pause/stop. Portal live integration tests are ignored in CI, so source/CI review is not enough; validate the actual KDE portal and PipeWire behavior on CachyOS. A recent PipeWire threading fix confirms this path needs runtime profiling, not just API integration.
