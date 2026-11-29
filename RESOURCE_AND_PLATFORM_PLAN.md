@@ -1,4 +1,4 @@
-# HLNA v3 — Resource, Platform, and Installer Plan
+# HLNA — Resource, Platform, and Installer Plan
 
 ## 1. Design target
 
@@ -6,6 +6,12 @@ Use a modest laptop as a real design constraint: 16 GB system RAM, 4 GB dedicate
 
 ## 2. Resource principles
 
+- Preserve the complete capability vision. Resource profiles control concurrency, background work and activation, not whether a feature exists.
+- Offer Low Power, Balanced and Full profiles, plus an automatic profile selected from available RAM/VRAM, CPU capacity, battery and current system load.
+- Low Power: one model request at a time, one active agent, no automatic reflection, FTS-first memory, optional features only on explicit use, and no background model warm-up.
+- Balanced: bounded specialist delegation, on-demand embeddings, scheduled reflection only in quiet windows, and one shared browser/voice runtime where practical.
+- Full: allow greater concurrency and optional background services only when the hardware budget supports them.
+- Users can override the profile; changes must be visible and reversible.
 - Keep idle background processes minimal.
 - Load models and optional subsystems only when needed.
 - Limit simultaneous model requests and specialist agents.
