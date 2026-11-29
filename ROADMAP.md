@@ -76,3 +76,6 @@ Before any selection, compare whether it is cheaper and safer to:
 4. adapt a mature broad assistant such as Dodaios while removing default-on screen capture and heavy coding-orchestrator parts.
 
 The proof-of-fit must include a direct call-path test for every entry point, not only the chat UI. Every tool must be denied by default unless its policy explicitly permits it. An approval must be bound to exact arguments and target, and no model judgment may substitute for human approval of consequential actions.
+
+
+LaRuche's current Linux computer-control build is X11-only: enigo's Wayland/libei features are not enabled, and XCap Wayland capture is incomplete. Native KDE Wayland support is a separate engineering gate; do not count Linux PC control as complete based on the existence of a Linux installer.
