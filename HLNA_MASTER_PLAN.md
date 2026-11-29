@@ -1,8 +1,10 @@
-# HLNA v3 — Master Product, Architecture & Execution Plan
+# HLNA — Master Product, Architecture & Execution Plan
 
-**Status:** Revised planning baseline — 29 November 2026  
-**Scope:** Product direction, architectural boundaries, candidate selection, and execution sequence  
-**Implementation status:** Planning only. No candidate code is considered integrated until recorded in the source-reuse register and verified against a pinned upstream revision.
+**Status:** Active planning baseline — 29 November 2026  
+**Scope:** One complete HLNA monorepo: product, research, source reuse, application, builds, installers, tests, releases, and maintenance  
+**Implementation status:** Foundation research and source audits are ongoing; application implementation has not started. No candidate code is considered integrated until recorded in the source-reuse register and verified against a pinned upstream revision.
+
+**Repository rule:** `joedanielmsn/Assistant_v2` is the single complete HLNA repository. Do not create, use, or depend on a separate app repository. Keep planning documents at the root and place the application, upstream source forks/adaptations, build systems, platform adapters, and release tooling in this same repository. Windows is first for implementation; CachyOS/Linux remains required.
 
 ## 1. Executive direction
 
@@ -16,17 +18,11 @@ This is not a commitment to any one framework. A component may be replaced when 
 
 ### Current strategic recommendation
 
-1. Evaluate **Goose Desktop** as the leading whole-application candidate: Electron/React shell with a Rust CLI/ACP agent backend, Ollama and local-inference support, MCP extensions, and an integrated tool-inspection/approval pipeline. Its Windows setup is about 155.9 MiB. HLNA must change the default Auto tool mode to SmartApprove/Approve, remove telemetry/OTel features, and add Windows computer-control capability.
-2. Evaluate **Goose / oi-kit** as the Rust-native route for an HLNA-owned Tauri shell. The agent crate provides an ordered state machine and optional approval operation, but is alpha and requires HLNA to implement storage/effects, policy, host tools, UI, and packaging.
-3. Retain **Pan-Agent components** as a source for Tauri/React shell patterns and Windows-native Go automation (keyboard, mouse, window management, screenshot/OCR). Do not treat the current app as a ready-made desktop agent: stock desktop chat does not send tool schemas, its tool catalog is not an execution integration, and its toggle handler is unimplemented. Selected tools may be wrapped as a constrained MCP server under Goose's policy engine.
-4. Keep **Interpreter Workstation** as a permission/runtime reference and a conditional whole-app candidate only if a genuinely smaller modular package is proven; its Windows installer is about 793 MiB.
-4. Use **Nod** primarily as a security architecture reference. Adopt its trust-boundary and approval lessons; do not import its full stack by default.
-5. Use **Personal Jarvis** as a feature/workflow donor for specialist agents, routines, skills, voice, and personal knowledge—not as another complete shell or competing agent engine.
-6. Keep **sherpa-onnx** as an optional offline voice candidate.
-7. Remove **Screenpipe from the required core**. Screen awareness should be a later, optional, opt-in subsystem, and Screenpipe's current licensing and resource costs make it unsuitable as an assumed dependency.
-8. Keep HLNA's identity, policy/permission model, user-facing settings, data ownership, provider abstraction, and task/activity experience under HLNA control.
+No foundation has been selected. The strongest current whole-assistant candidates are **LaRuche** (Rust/Tauri, broad feature coverage and compact release) and **Sentient** (a more sophisticated approval and task architecture, but AGPL-3.0-only and still alpha). **Conduit** is a strong reference for a Rust-owned desktop trust boundary, MCP consent and Windows workflow confinement, but is not a complete personal assistant. **Pan-Agent** and **JARVIS** remain selective Windows/action-layer references; **Operance** informs typed OS actions; **Touri** informs isolated workspaces; **Arapuca** is a promising but immature cross-platform process-sandbox candidate.
 
-No candidate wins based on its README alone. The next engineering decision is a small, focused source and compatibility audit, not a large integration or a long test campaign.
+The source audit has shown that built-in approval systems cannot be adopted unchanged. LaRuche has direct MCP/CLI registry-dispatch paths and can convert an unresolved Ask decision into Allow for tools classified Safe. Sentient has a strong attended approval loop, but regular tasks use broad plan-level consent and swarm/subagent/proactive routes disable the normal approval flow. HLNA therefore needs its own deterministic, default-deny capability broker across every execution route. See [UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md).
+
+The next step is to complete the focused source, licensing, Windows packaging and local-model fit comparison. Then present one evidence-backed foundation recommendation for the user's decision. Do not begin a large integration before that decision. Once selected, all implementation and release work stays in this repository.
 
 ## 2. Product goals and non-goals
 
@@ -39,7 +35,7 @@ No candidate wins based on its README alone. The next engineering decision is a 
 - A clear permission center and understandable activity history.
 - Optional voice and optional screen context, both visibly controllable.
 - Low idle resource use and sensible behavior on modest hardware.
-- Linux/CachyOS first, Windows supported.
+- Windows first for implementation and validation; CachyOS/Linux remains a required supported platform.
 - No telemetry, product analytics, or silent data collection.
 - Replaceable internals without fragmenting the user experience.
 
@@ -121,28 +117,23 @@ Choose one primary browser automation engine after the source audit. Keep browse
 
 ## 5. Foundation comparison and decision gate
 
-Read [FOUNDATION_COMPARISON.md](FOUNDATION_COMPARISON.md) and [INITIAL_SOURCE_AUDIT.md](INITIAL_SOURCE_AUDIT.md). The latest source pass makes Goose Desktop the leading whole-app candidate, subject to changing its default Auto mode and removing telemetry. Goose/oi-kit is the Tauri-native alternative. Pan-Agent is now a donor for Windows automation and shell patterns rather than an unmodified base; its stock chat does not send tool schemas. Interpreter Workstation remains a strong policy reference but its installer is too large for HLNA's lightweight target unless modularization is proven.
+Read [FOUNDATION_COMPARISON.md](FOUNDATION_COMPARISON.md), [INITIAL_SOURCE_AUDIT.md](INITIAL_SOURCE_AUDIT.md), [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md), and [UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md). The current comparison is between a small number of whole-assistant candidates, with LaRuche and Sentient as the strongest complete-runtime contenders and Conduit as a security-boundary reference. No candidate has been approved.
 
-The comparison must inspect actual source, not just feature lists. Evaluate:
-- License and upstream provenance.
-- Maintainer activity and release quality.
-- Architecture and code boundaries.
-- Agent loop and tool contracts.
-- Approval semantics and whether policy is enforced outside the model.
-- Cancellation, timeouts, recovery, and long-running tasks.
-- Session and memory persistence.
-- Provider support, especially Ollama.
-- Browser/computer-use implementation and platform constraints.
-- Linux Wayland/XWayland behavior and Windows support.
-- Packaging and whether a clean installer can bundle dependencies.
-- Resource use and always-on processes.
-- Ease of pinning, patching, updating, and replacing.
+The decision must account for the cost of replacing or wrapping each candidate's security model, not just the number of features it already has. Evaluate:
+- License and provenance, including whether AGPL source reuse is acceptable.
+- Maintainer activity, release maturity, build reproducibility and Windows installer quality.
+- Local Ollama tool-calling fit on the known modest hardware.
+- Agent loop, tool contracts, task recovery and memory.
+- Approval semantics across chat, MCP, tasks, swarm, subagents, schedulers, voice and channels.
+- Whether every invocation can be forced through the HLNA-owned broker.
+- Process isolation that works on a fresh Windows install without Docker.
+- Windows UIA/WGC and KDE Wayland portal integration.
+- Runtime resource use, idle background work and gaming impact.
+- Total maintenance burden of the fork and all adapted upstream components.
 
 ### Decision rule
 
-Choose the smallest foundation that can deliver the first dependable HLNA release. A technically elegant runtime is not automatically better than a complete application that already works. Conversely, a complete app is not automatically the best base if it brings security, platform, license, or architectural constraints that HLNA cannot accept.
-
-A focused spike should validate only the highest-risk boundaries: run a local model, execute one low-risk tool, request and enforce an approval, cancel an in-progress action, persist/reopen a session, and confirm the intended packaging path. Reuse upstream tests; avoid broad exploratory testing.
+Choose the foundation that minimizes total work and long-term risk while delivering a dependable first release. Prefer one complete assistant runtime, then add narrowly scoped adapters and libraries. Do not merge multiple full assistants or maintain competing agent loops. A focused proof-of-fit should validate only the highest-risk boundaries; reuse upstream tests and avoid broad exploratory testing.
 
 ## 6. Security and permissions
 
