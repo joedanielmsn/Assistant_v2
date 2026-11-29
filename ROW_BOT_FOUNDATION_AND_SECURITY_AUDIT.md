@@ -93,6 +93,11 @@ Person-only classes include actions such as posting/sending in the user's name, 
 
 ## 3. MCP, plugins and untrusted data
 
+- MCP client support is disabled by default (`enabled=false`, empty server map), and the parent MCP tool is also disabled by default.
+- For stdio servers, Row-Bot can install private portable Node.js LTS and uv/uvx runtimes into its own data directory. Docker remains an unmanaged external prerequisite. Playwright browser dependencies can also be installed on demand.
+- Managed runtime downloads use explicit HTTPS plans, pinned size and SHA-256, strict archive entry/size/time limits, path traversal checks and staged extraction. This is a strong fresh-install and supply-chain pattern.
+- MCP server processes are still launched as ordinary host subprocesses through the MCP SDK. Environment inheritance is opt-in by named variable, which limits accidental secret exposure, but there is no OS sandbox around the MCP server process itself. Approval of individual MCP tool calls does not contain code running inside the server process at startup or between calls. HLNA should launch stdio MCP servers in the same fail-closed OS sandbox used for other untrusted extensions.
+
 - MCP tools are discovered into a local catalog and classified by annotations, declared effects and configuration overrides.
 - Unknown MCP effects are locked and require approval. A tool can be explicitly configured to run without asking, but this should be visible and scoped.
 - External MCP tools are included in the shared destructive-name set when approval is required, then wrapped by the same action gate as built-in tools.
