@@ -382,3 +382,10 @@ https://github.com/SenClaw/senclaw (MIT). Rust daemon, Flutter UI, SQLite, permi
 ### LaRuche Wayland support correction
 
 The current LaRuche dependency configuration does not enable enigo's optional Wayland/libei features; its lockfile has the X11 backend. XCap 0.9.8 marks Wayland capture as incomplete. Treat the current Linux computer-control implementation as X11-only. Do not promise native CachyOS KDE Wayland support without a new portal/libei backend and actual validation.
+
+
+## 14. Third-wave reusable sources (29 November 2026)
+
+- **JARVIS (Spidey007-Arch, MIT):** https://github.com/Spidey007-Arch/jarvis — Windows personal assistant with Tauri/Rust shell, Python backend, 99 tools, Ollama, local/online voice, memory, agents, browser/computer control and workflows. Reuse UX, voice, memory, local API supervision and Windows adapters selectively. Do not copy its permissions unchanged: type_text, press_keys, clipboard_set and web_click bypass capability mapping; web_type is only escalated after private data is read. No installer and no Linux support.
+- **Operance (MIT):** https://github.com/raunakkathuria/operance — typed-action policy/executor and Linux KDE Wayland adapter. Potentially reuse deterministic host-action contracts, registry/validator, policy, audit/undo and platform-adapter boundary. Fedora-only verified release; CachyOS untested, Windows adapter is scaffold. MCP confirm_pending currently executes pending work without independent human-origin proof; fix before reuse. Narrow action set, ~273.8 MiB RPM.
+- **Touri (Apache-2.0):** https://github.com/touri-ai/touri — persistent coding-bot workspaces, approvals, rootless container machines, per-thread MCP tokens, opt-in computer control, human browser takeover, single-use file grants. Reuse isolation/workspace patterns, file grant handling and token scoping; not the core personal assistant.
