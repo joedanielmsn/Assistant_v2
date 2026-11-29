@@ -474,3 +474,16 @@ Goose should be evaluated as two separate reuse paths: (A) reuse the complete Go
 - The oi-kit agent API is still 0.1.0-alpha.16; embedding it directly means HLNA must supply storage, effect handling, permissions, host tools, UI and packaging.
 
 **Comparison consequence:** Goose Desktop deserves to join Pan-Agent and Interpreter Workstation as a whole-app candidate. Goose/oi-kit is also the most credible Rust-native runtime path if HLNA keeps its own Tauri shell. Do not treat the whole app and the embedded crate as interchangeable. No selection yet.
+
+
+## 20. Updated Pan-Agent whole-app assessment and candidate blend
+
+A source trace now shows that Pan-Agent's stock desktop Chat.tsx does not send tool schemas, and the gateway does not populate them. Its /v1/tools catalog returns names/descriptions only; the UI's toggle endpoint is 501. The 24 registered tools are available to callers that explicitly submit function definitions, but the normal desktop chat does not currently wire those definitions into the LLM request. This means Pan-Agent is not a ready-made full PC assistant in its stock desktop experience.
+
+**Revised ranking**
+1. **Goose Desktop** — strongest current whole-app candidate to evaluate next: active release, Rust agent backend, broad providers/local Ollama, MCP extensions and integrated inspection/approval pipeline. Required changes: default Auto mode to SmartApprove/Approve, remove Auto for ordinary HLNA sessions, compile telemetry/OTel out, and add Windows computer-control tools.
+2. **Goose oi-kit in an HLNA Tauri shell** — best architecture match if retaining Tauri/Rust is more important than avoiding integration work. API is alpha and HLNA must own host/persistence/policy/tools/UI.
+3. **Pan-Agent components** — useful source for a small Tauri/React shell and Windows-native Go PC-control handlers, but not an unmodified whole-app foundation. Wrap selected handlers as MCP tools and let Goose's permission engine gate them.
+4. **Interpreter Workstation** — strongest permission/runtime reference but its ~793 MiB Windows installer is a poor fit unless a genuinely smaller modular build is proven.
+
+This is a provisional source-reuse blend, not a foundation selection. It keeps one agent engine (Goose/oi-kit), one permission queue, and one Windows CUA tool server; do not run Pan-Agent and Goose agent loops together. No code copied or merged.
