@@ -127,3 +127,21 @@ Approvals must bind to the exact tool, normalized arguments, target/resource, us
 **Reason:** Source audits of LaRuche, Pan-Agent and other candidates show that a strong chat approval UI can coexist with alternate MCP/CLI/background paths that bypass it. HLNA must enforce policy at the capability boundary, not only in the chat loop.
 
 **Consequences:** Any candidate foundation must be adapted to this contract before it can be considered safe. This requirement is independent of the selected shell, language or agent runtime.
+
+
+## 9. Preferred foundation recommendation — 30 November 2026
+
+**Status:** Recommendation prepared; awaiting user approval. No source has been imported.
+
+- Preferred candidate: Row-Bot v5.4.0, Apache-2.0, pinned upstream commit 29f38e47f76e41ba86e866b5d91454f4fd4899c1.
+- Fallback: LaRuche v1.7.0, MPL-2.0.
+- Reuse one coherent assistant application; do not merge multiple whole assistants.
+- Mandatory HLNA-owned changes: no telemetry, no upstream CUA Driver, universal deterministic permission broker, fail-closed OS sandbox, lazy service lifecycle, Windows UIA/WGC and KDE Wayland portal adapters, and WebView2 provisioning.
+- Low Power retains cheap adaptive-learning capture but disables scheduled Learning model calls by default; Balanced/Full may enable bounded quiet-hours analysis.
+- The 32K Agent Mode requirement and 4 GB GPU fit remain an actual-machine validation gate.
+
+The authoritative details are in [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md).
+
+**User decisions before source import:**
+1. Approve Row-Bot v5.4.0 as the foundation, or request the LaRuche fallback review.
+2. Choose HLNA's distribution license. Apache-2.0 is recommended for straightforward alignment with the foundation, but remains the user's choice.
