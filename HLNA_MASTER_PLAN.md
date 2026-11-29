@@ -337,3 +337,22 @@ The latest source review supersedes the earlier shortlist:
 - **Interpreter Workstation** remains a reference for structured permissions and durable goals, but its approximately 793 MiB Windows installer conflicts with HLNA's lightweight requirement unless a genuinely smaller modular build is proven.
 
 The next gate is one focused Windows comparison: Goose Desktop with Auto disabled, telemetry removed and a constrained Pan-derived MCP automation server versus oi-kit hosted in Tauri. Validate local Ollama, exact-action approvals, unknown-tool denial, changed-argument reapproval, cancellation, persistence, and installer size. No implementation or foundation selection is authorized by this audit update.
+
+
+## 2026-11-29 research reset — candidate and technology choices reopened
+
+The master plan remains the product-vision reference, but the implementation direction is deliberately reopened. The user has explicitly authorized changing any current idea, architecture choice, framework or source candidate whenever that produces a better HLNA product. No previous Tauri/Electron, language or foundation preference is a hard requirement.
+
+The expanded research now includes:
+- **Sentient** — strong unified personal-assistant architecture: one agent loop for chat/tasks/helpers/proactivity/voice, local model roles, memory, approval policy and stop controls. Alpha, Electron/Python, AGPL-3.0, unsigned/unreleased Windows packaging; target hardware performance remains unproven.
+- **Conduit** — strong Tauri/Rust desktop/workflow candidate with local-only model enforcement, Ollama, MCP consent, agents, workflows, scheduling and approval inbox. Release candidate, AGPL-3.0-only, unsigned installers; current computer-use scope is folder-confined command/file work.
+- **Personal Jarvis / Dodaios** — broad assistant product candidate with agents, missions, routines, memory, voice, MCP, browser and desktop control. Linux desktop control is X11 rather than native Wayland; exact source/build/policy audit remains open.
+- **Goose Desktop / oi-kit** — still a strong Rust agent/runtime option, but its default Auto mode and telemetry build features require changes, and Windows desktop control is a gap.
+- **Monaw** — useful Windows permissions, approval-ticket, workspace diff and sandbox reference.
+- **Pan-Agent, NOVA and Interpreter Workstation** — selective automation, packaging and policy/runtime references respectively, not presumed foundations.
+
+The full evidence, licensing notes, caveats, ranking and next source-audit checklist are maintained in [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md).
+
+Product-level constraints remain: local-first defaults, no telemetry/product analytics, explicit user-facing permissions, deterministic enforcement outside the model, one active agent loop, one policy boundary, one canonical memory system, Windows and Linux/CachyOS support, and optional screen awareness off by default. Native Wayland support must be stated honestly.
+
+**No foundation is selected. No candidate code has been copied or merged. HLNA_v3 remains untouched.** The next step is source-level comparison and a focused Windows proof-of-fit across the best candidates, followed by a credible Linux/CachyOS plan.
