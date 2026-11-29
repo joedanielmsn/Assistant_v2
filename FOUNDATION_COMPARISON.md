@@ -23,7 +23,7 @@ A quiet repository is not automatically unusable, but it increases the maintenan
 
 ## 1. Decision summary
 
-**No foundation selected.** The whole-assistant shortlist now includes **Row-Bot, LaRuche, Sentient and Athen**. Row-Bot is the most feature-complete actively maintained candidate found in this pass, with a mature approval UX, MCP controls, adaptive learning, local voice options and broad integrations. Its Windows installer is about 434 MB, but package size is not runtime cost; idle/active performance on modest hardware is still unmeasured. Athen remains an interesting lightweight Rust/Tauri candidate, but its latest release and main-branch activity were last observed on 24 July 2026, and its MCP/shell sandbox paths have blockers. **PicoClaw** is a possible lightweight Go agent backend with a promising mandatory-approval hook seam, but it lacks a native desktop shell and has been quiet since August. LaRuche and Sentient remain whole-app candidates with previously documented security/licensing caveats. Conduit remains a strong desktop trust-boundary/workspace reference. Pan-Agent and JARVIS remain selective component/Windows references. Operance, Touri and Arapuca are focused action/isolation references.
+**Recommendation: Row-Bot v5.4.0 is the preferred foundation candidate, pending explicit user approval; no foundation has yet been selected and no application code has been copied.** LaRuche v1.7.0 is the fallback. The whole-assistant shortlist also includes Sentient and Athen as researched alternatives. Row-Bot is the most feature-complete actively maintained candidate found in this pass, with a mature approval UX, MCP controls, adaptive learning, local voice options and broad integrations. Its Windows installer is about 434 MB, but package size is not runtime cost; idle/active performance on modest hardware is still unmeasured. Athen remains an interesting lightweight Rust/Tauri candidate, but its latest release and main-branch activity were last observed on 24 July 2026, and its MCP/shell sandbox paths have blockers. **PicoClaw** is a possible lightweight Go agent backend with a promising mandatory-approval hook seam, but it lacks a native desktop shell and has been quiet since August. LaRuche and Sentient remain whole-app candidates with previously documented security/licensing caveats. Conduit remains a strong desktop trust-boundary/workspace reference. Pan-Agent and JARVIS remain selective component/Windows references. Operance, Touri and Arapuca are focused action/isolation references.
 
 | Candidate | Best potential role | Current recommendation |
 |---|---|---|
@@ -722,3 +722,14 @@ Row-Bot is now the strongest adaptive-learning reference in the research: it cap
 It is not yet a selected foundation. Its README reports roughly 430 MB Windows and 820 MB Linux downloads, and its Python dependency set is extensive (LangChain/LangGraph, FAISS, sentence-transformers, PyTorch-related packages, browser, voice, document/media libraries). Idle RAM and 4 GB VRAM fit remain unmeasured; Linux is browser-first and native Computer Use is listed for Windows/macOS, not Linux. Treat it as a top-tier learning/design reference and conditional whole-app candidate, pending a real resource and CachyOS fit audit.
 
 See [ADAPTIVE_LEARNING_AND_RESOURCE_ARCHITECTURE_AUDIT.md](ADAPTIVE_LEARNING_AND_RESOURCE_ARCHITECTURE_AUDIT.md) for exact source revision and implementation details.
+
+
+## Final recommendation — 30 November 2026
+
+The source, license, security, adaptive-learning and Windows packaging review is consolidated in [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md).
+
+- Preferred candidate: Row-Bot v5.4.0, Apache-2.0, pinned commit 29f38e47f76e41ba86e866b5d91454f4fd4899c1.
+- Fallback: LaRuche v1.7.0, MPL-2.0; older release and materially more approval/security replacement work.
+- No whole-app merge or custom shell is recommended unless a measured limitation requires it.
+- Mandatory Row-Bot changes: remove install stats, do not ship CUA Driver, replace desktop automation, build the universal broker and fail-closed OS sandbox, lazy-load background capabilities, and add WebView2 provisioning to Windows packaging.
+- Remaining user decisions: foundation approval and HLNA distribution license. Source import is blocked until both are explicit.
