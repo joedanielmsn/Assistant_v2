@@ -86,11 +86,12 @@ This is a preferred boundary, not a reason to discard a better mature shell if t
 
 Do not decide prematurely between a complete existing assistant and a reusable runtime library.
 
-- **Goose Desktop path:** reuse the integrated Rust agent backend, ACP protocol, React UI, provider support, MCP extension system, and permission pipeline. Harden defaults (no Auto mode), remove telemetry features, and add Windows CUA.
-- **Goose oi-kit path:** embed the Rust agent/provider crates behind an HLNA-owned Tauri host if retaining Tauri is more important than minimizing integration work. HLNA owns effects, persistence, permissions, tools and UI.
-- **Pan-Agent component path:** expose selected Windows-native Go automation handlers through a constrained MCP server; do not run Pan-Agent's agent loop alongside Goose.
-- **Open Interpreter path:** reuse only well-bounded workspace/goal/permission components if they fit the chosen runtime and license.
-- **Fallback:** a smaller existing runtime or a minimal HLNA adapter may be preferable to forcing an unsuitable foundation.
+- **Whole-assistant route:** fork or integrate one mature personal-assistant runtime only after source, licensing, approval-path, local-model and Windows packaging audits.
+- **HLNA security route:** implement one deterministic, default-deny capability broker in the host boundary. Do not rely on a candidate's UI approval layer as the sole enforcement point.
+- **OS-action route:** use typed capability contracts with separate Windows UIA/WGC and KDE Wayland portal adapters.
+- **Sandbox route:** evaluate Arapuca for isolated code/build/test workloads; sandboxing is separate from authorization and must fail closed.
+- **Specialist donors:** reuse isolated features from Pan-Agent, JARVIS, Operance, Touri and other candidates only when they fit the selected runtime and license.
+- **Fallback:** a smaller proven runtime or minimal HLNA adapter may be preferable to forcing an unsuitable foundation.
 
 One active agent execution engine only. Other projects may contribute isolated libraries, design patterns, or skills, but not parallel orchestrators.
 
@@ -163,7 +164,7 @@ Read [RESOURCE_AND_PLATFORM_PLAN.md](RESOURCE_AND_PLATFORM_PLAN.md).
 
 Design for a modest laptop with 16 GB RAM and 4 GB VRAM as a practical reference point. Use lazy loading, concurrency limits, idle unloading, and minimal background services. Do not run screen capture, voice recognition, or extra agents continuously by default. Foreground responsiveness takes priority; optional heavy features should be pausable and should back off during gaming or other high-load use.
 
-Linux/CachyOS is the first target, but Linux desktop support must be stated honestly. Distinguish native Wayland, XWayland, and X11 behavior. Windows is also a release target. Fresh-install packaging must bundle or provision required runtimes; end users should not need a development environment.
+Windows is the first implementation and validation target because the CachyOS machine is temporarily unavailable. CachyOS/Linux remains a required release target. State native Wayland, XWayland, X11 and Windows capabilities honestly. Fresh-install packaging must bundle or provision required runtimes; end users should not need a development environment.
 
 ## 9. Voice and screen awareness
 
@@ -198,84 +199,19 @@ Do not assume a GitHub mirror is authoritative if upstream development occurs el
 
 ## 12. Execution roadmap
 
-### Stage 0 — Planning baseline
-- Keep this repository focused on plans and decisions.
-- Maintain the comparison, source register, security design, mission/memory model, and platform/resource plan.
-- Record decisions and unresolved questions.
+The authoritative staged plan is [ROADMAP.md](ROADMAP.md). In brief:
+1. Finish foundation and license selection.
+2. Prove the selected route on Windows with Ollama, broker-mediated tool execution, exact approval/denial, cancellation and persistence.
+3. Build the branded application, source integrations, dependencies and release tooling inside this repository.
+4. Implement the HLNA capability broker and route every invocation path through it.
+5. Add core assistant features, memory, tasks, bounded delegation and skills.
+6. Add browser and Windows desktop actions.
+7. Add optional voice and screen context.
+8. Port and package for CachyOS/Linux, including KDE Wayland portals.
+9. Produce and harden Windows and CachyOS installers.
+10. Refine runtime performance, accessibility and upstream maintenance.
 
-**Exit:** implementation team can understand the product and what must be validated before selecting a foundation.
-
-### Stage 1 — Source and compatibility audit
-- Verify Goose Desktop's release/build path, default permission mode, telemetry-free build configuration, and Windows ACP behavior.
-- Run a minimal Goose Desktop proof with local Ollama, SmartApprove, persistence, cancellation, and an MCP test extension.
-- In parallel, confirm the oi-kit Tauri-host route and estimate its additional implementation work.
-- Wrap only selected Pan-Agent Windows automation tools as a constrained MCP server; verify tool annotations and exact-action approval.
-- Keep Workstation's scoped permission and durable-goal design as a reference; do not pursue a full package unless a smaller build is measured.
-- Review Personal Jarvis and Nod for separable modules and design patterns.
-- Evaluate browser automation options and Wayland constraints.
-- Audit licenses, dependencies, models, and packaging.
-
-**Exit:** selected foundation and fallback are supported by source evidence, with explicit integration boundaries.
-
-### Stage 2 — Minimal foundation proof
-- Launch the selected desktop shell.
-- Connect one local provider.
-- Complete one simple chat round-trip.
-- Execute one harmless tool through policy enforcement.
-- Demonstrate exact-action approval, cancellation, and persisted session recovery.
-- Confirm a credible Linux packaging route.
-
-**Exit:** highest-risk integration assumptions are proven without building the full product.
-
-### Stage 3 — HLNA identity and core experience
-- Apply HLNA brand and UX.
-- Establish onboarding, provider settings, data root, and process supervision.
-- Remove/disable telemetry and unwanted background services.
-- Add conversation history, cancellation, error handling, and basic activity state.
-
-**Exit:** a branded, usable local assistant.
-
-### Stage 4 — Trust and useful tools
-- Implement permission center and action history.
-- Add a small set of high-value tools.
-- Add MCP/native adapters with scoped permissions.
-- Implement safe interruption and recovery.
-
-**Exit:** tool use is understandable, bounded, and controllable.
-
-### Stage 5 — Missions, memory, and skills
-- Add durable mission states and restart recovery.
-- Add canonical memory schema and user controls.
-- Add bounded specialist delegation.
-- Add reviewed skill installation and configuration.
-
-**Exit:** HLNA can manage useful multi-step work without losing task state or authority boundaries.
-
-### Stage 6 — Browser/computer use
-- Select one browser engine.
-- Add untrusted-content boundaries and sensitive-action approvals.
-- Validate platform capabilities independently.
-
-**Exit:** documented, permissioned browser workflows on supported platforms.
-
-### Stage 7 — Optional voice and screen context
-- Add local push-to-talk voice if efficient.
-- Evaluate screen awareness as an independent optional module.
-- Benchmark and verify pause, disable, retention, and deletion controls.
-
-**Exit:** optional context features do not compromise privacy or basic responsiveness.
-
-### Stage 8 — Packaging and release
-- Build CachyOS/Linux and Windows installers.
-- Bundle/provision required runtime dependencies.
-- Verify fresh-install, upgrade, uninstall, and data-retention behavior.
-- Provide clear troubleshooting and recovery instructions.
-
-**Exit:** non-developers can install and use HLNA on supported systems without developer prerequisites.
-
-### Stage 9 — Refinement
-- Improve design, accessibility, personality, performance, model routing, and reliability.
-- Replace weak components when evidence supports it.
+All stages occur inside `joedanielmsn/Assistant_v2`; there is no separate application repository.
 
 ## 13. Testing philosophy
 
@@ -285,14 +221,14 @@ Release-critical checks must include clean install/startup, local chat, persiste
 
 ## 14. Immediate next actions
 
-1. Complete the focused Windows proof comparison between Goose Desktop and Goose oi-kit hosted in Tauri.
-2. Verify Goose Desktop's release/build path, default Auto mode, telemetry/OTel feature removal, local Ollama, persistence and cancellation.
-3. Test a constrained MCP extension that exposes only selected Pan-Agent Windows automation tools, with explicit read-only/write annotations and exact-action approvals.
-4. Verify Pan-Agent's canonical GitLab source against the inspected GitHub mirror and pin an exact revision before reusing code.
-5. Keep Interpreter Workstation as a permission/durable-goal reference; only revisit its whole-app route if a genuinely smaller modular package is measured.
-6. Confirm which Personal Jarvis modules are separable and which are coupled to its app.
-7. Turn Nod's trust-boundary lessons into HLNA policy requirements, not an automatic code dependency; keep Screenpipe optional.
-8. Record a selected foundation, fallback, and reasons in the decision log before implementation.
+1. Finish source-level approval-path audits for the leading candidates and verify all unattended invocation routes.
+2. Complete the Arapuca Windows AppContainer and Linux prerequisites audit; identify what must be tested on Windows before adoption.
+3. Compare total integration and maintenance effort for LaRuche, Sentient and a Conduit-inspired HLNA trust boundary.
+4. Resolve source-license implications before copying any candidate code, especially AGPL-3.0-only projects.
+5. Verify clean Windows build/installer paths and small-model Ollama tool-calling compatibility.
+6. Present one evidence-backed foundation recommendation to the user before implementation.
+7. After the decision, create the application structure and all build/release tooling inside this repository.
+
 
 ## 15. Definition of success
 
@@ -346,7 +282,7 @@ The full evidence, licensing notes, caveats, ranking and next source-audit check
 
 Product-level constraints remain: local-first defaults, no telemetry/product analytics, explicit user-facing permissions, deterministic enforcement outside the model, one active agent loop, one policy boundary, one canonical memory system, Windows and Linux/CachyOS support, and optional screen awareness off by default. Native Wayland support must be stated honestly.
 
-**No foundation is selected. No candidate code has been copied or merged. HLNA_v3 remains untouched.** The next step is source-level comparison and a focused Windows proof-of-fit across the best candidates, followed by a credible Linux/CachyOS plan.
+**No foundation is selected. No candidate code has been copied or merged. Assistant_v2 remains the sole HLNA repository and is where implementation will begin after selection.** The next step is source-level comparison and a focused Windows proof-of-fit across the best candidates, followed by a credible Linux/CachyOS plan.
 
 
 ## 2026-11-29 LaRuche source-audit update
@@ -355,7 +291,7 @@ LaRuche is now a leading technical-fit candidate: Tauri/Rust, native Windows com
 
 The product plan now requires one HLNA-owned universal capability broker through which every tool entry point must pass, including chat, MCP, CLI, scripts, schedules, helpers and messaging channels. Approvals bind to exact action arguments and target; model judgments never authorize consequential actions; unattended contexts fail closed; code execution requires a real sandbox; local tool endpoints authenticate by default.
 
-Additional candidates from the second sweep (xopc, Thoth, SenClaw, Nekko Agent and zanto) are documented as exploratory references. The full comparison and exact source findings are in CANDIDATE_EXPANSION_AUDIT.md. No foundation has been selected, and HLNA_v3 remains untouched.
+Additional candidates from the second sweep (xopc, Thoth, SenClaw, Nekko Agent and zanto) are documented as exploratory references. The full comparison and exact source findings are in CANDIDATE_EXPANSION_AUDIT.md. No foundation has been selected; all future implementation will remain in Assistant_v2.
 
 
 ## 2026-11-29 expanded candidate direction (research hypothesis only)
