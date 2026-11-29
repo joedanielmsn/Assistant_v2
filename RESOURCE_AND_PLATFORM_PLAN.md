@@ -75,11 +75,20 @@ Do not claim that a feature has no gaming impact without measurement on represen
 
 ## 4. Model management
 
-Ollama is the default local provider. HLNA should detect a reachable Ollama service, explain when it is unavailable, and guide first-run model selection/download. Model downloads are visible, cancellable, and separate from the desktop installer.
+Ollama remains the preferred local provider. HLNA should detect a reachable Ollama service, explain when it is unavailable, and guide first-run model selection/download. Model downloads are visible, cancellable, and separate from the desktop installer.
 
-llama.cpp is an optional alternative, not a second mandatory service. Avoid bundling duplicate inference runtimes unless there is a clear compatibility reason.
+Provide an HLNA-managed llama.cpp runtime as a self-contained fallback for fresh installs where Ollama is not already installed. Row-Bot's implementation is a strong reference: pinned runtime/model downloads with SHA-256 verification, CUDA/Vulkan/CPU builds, hardware-aware model fitting, one model at a time, authenticated loopback-only offline serving, owned process-tree cleanup, and idle shutdown that releases VRAM. Do not run Ollama and llama.cpp simultaneously unless the user explicitly needs separate models.
 
 Expose practical model metadata: context window, quantization/size where known, supported capabilities, and approximate resource requirements. Do not silently download large models.
+
+### Small-model execution
+
+- Start from the previously tested Qwen3.5 2B Q4 / 16K context baseline; do not assume a larger model is required for every feature.
+- Keep one model loaded and one inference request active in Low Power. Chat, tool decisions and learning reflection share the same queue.
+- Use model/context-aware memory estimates including weights, KV cache, compute buffers and a GPU safety margin. A model must not consume all VRAM needed by the desktop.
+- Use progressive tool discovery: expose only the relevant few tool schemas for the current request, not the entire capability catalog.
+- Use deterministic code for routing, permission decisions, retries, known workflows and memory filtering. The model interprets intent and fills structured arguments; it does not set security policy.
+- Optional cloud fallback is off by default and requires user consent before private context leaves the device.
 
 ## 5. Linux support
 
