@@ -416,3 +416,10 @@ A deeper dispatch-path trace found an important distinction that must not be mis
 This corrects the earlier shorthand that the registry is the mandatory execution-enforcement point: it is the mandatory disabled-tool/argument-validation point, not a universal approval point.
 
 **Adoption blocker:** HLNA must move authorization into a capability broker that every entry point uses (chat, MCP, CLI, schedules, scripts, helpers and external channels). The broker must bind approvals to the exact action/arguments/target/session, and no alternate dispatcher may invoke tools directly. Any endpoint without an interactive approval surface must fail closed for actions requiring approval. Enable authentication for local tool endpoints by default.
+
+
+### Release-tag parity check — LaRuche v1.7.0
+
+The critical approval findings are not limited to unreleased main-branch changes. I fetched the exact v1.7.0 tag for the MCP handler, permission policy, configuration, registry and approval files. The tagged release also has the direct MCP-to-registry execution path and the same opt-in MCP token, smart-approval and strict-unattended configuration. Therefore the published 13.2 MiB Windows installer should be treated as carrying the same architectural risks unless a binary-level check proves otherwise.
+
+This makes the security remediation a required fork change, not merely a reason to wait for an upstream fix. The current main branch is also not a drop-in safe alternative: the same dispatch architecture is present in the inspected source.
