@@ -21,7 +21,7 @@ This pass adds four useful references:
 - Inspected: README, workspace manifest, risk evaluator, coordinator, risk types, sandbox facade, Windows sandbox, memory and voice crate manifests, release workflow.
 - Architecture: Rust workspace, Tauri 2 desktop app, embedded React web UI, local/headless modes, SQLite persistence, focused crates.
 - Published footprint: README claims a single native binary around 30 MB and idle tray use of a few dozen MB RAM. These are upstream claims, not independently benchmarked HLNA measurements.
-- Models: Ollama and llama.cpp supported; profiles route Fast/Code/Powerful/Cheap work. Local-first operation is possible, but defaults and profile routing need further validation.
+- Models: Ollama and other OpenAI-compatible backends are supported. Row-Bot also manages an on-demand llama.cpp runtime with pinned binaries/model checksums, hardware-aware fitting, one model at a time and 30-minute idle shutdown. The user's existing 2B model can be used through Ollama; the managed catalog currently starts at Qwen3.5 4B.
 - Windows delivery: CI creates MSI and NSIS installers. Releases are currently unsigned, so SmartScreen warnings are expected.
 - Linux: AppImage and distro packages; AUR package explicitly lists Arch/CachyOS. The project reports a WebKitGTK/Mesa AppImage compatibility issue on some systems, so distro packaging is preferable on affected hosts.
 - Existing capabilities: agent loop, streaming/cancellation, tools, shell/files, semantic memory and knowledge graph, web search/fetch, calendar/contacts, MCP, event senses, scheduling/wakeups, subagents, encrypted credential vault, headless server and HTTP UI.
