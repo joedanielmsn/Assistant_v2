@@ -377,3 +377,8 @@ https://github.com/SenClaw/senclaw (MIT). Rust daemon, Flutter UI, SQLite, permi
 ### Nekko Agent and zanto — focused component references
 - https://github.com/nekko-labs/nekko-agent (MIT): local model server, Ollama/LM Studio/vLLM, context inspector, privacy shield, file recovery, scheduled tasks, subagents and MCP; coding/cowork focus, Windows release unsigned, build requires Node and Rust.
 - https://github.com/satyamyadav/zanto-rust (MIT): Tauri/Rust local workspace, Ollama, keychain, no telemetry, consented file/shell/web tools and artifact rendering; early release and no broad PC-control/voice/proactivity.
+
+
+### LaRuche Wayland support correction
+
+The current LaRuche dependency configuration does not enable enigo's optional Wayland/libei features; its lockfile has the X11 backend. XCap 0.9.8 marks Wayland capture as incomplete. Treat the current Linux computer-control implementation as X11-only. Do not promise native CachyOS KDE Wayland support without a new portal/libei backend and actual validation.
