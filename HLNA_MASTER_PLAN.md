@@ -372,3 +372,13 @@ Additional candidates from the second sweep (xopc, Thoth, SenClaw, Nekko Agent a
 Recent research suggests testing a modular hybrid against a whole-app fork: an HLNA-owned desktop shell and universal capability broker, a replaceable personal-assistant runtime, platform-specific OS adapters, an optional channel gateway, and isolated specialist workspaces. This may better satisfy Windows + native KDE Wayland, local-first operation and strict permissions than forcing one upstream repository to solve every layer. It is not yet an architecture decision; compare integration cost, packaging, reliability and ongoing maintenance against LaRuche, Sentient, Conduit and JARVIS before choosing.
 
 Additional references: OpenClaw for gateway/channels/nodes; Operance for typed Wayland actions; Touri for isolated coding-agent workspaces; JARVIS for Windows personal-assistant UX; Leon for product tone; Proactive Agent for local voice/proactivity; cedricziel/assistant for Rust skills orchestration. Full evidence and limitations are in CANDIDATE_EXPANSION_AUDIT.md.
+
+
+## 2026-11-29 security-core reassessment (research, not a foundation decision)
+
+The latest source audit shows why we should not select by feature breadth or installer size alone:
+- LaRuche is lightweight and complete, but its current approval path can use an LLM judge as an authorizer, defaults unknown tools to Safe, and allows unresolved unattended approvals unless strict mode is enabled. A secure HLNA fork would replace the approval core.
+- Sentient has the strongest inspected approval model (effective-risk rules, unprompted-origin restrictions, untrusted-content outbound reapproval, scoped grants), but its default code backend silently falls back to a normal local process if Docker is unavailable. That is not a real sandbox. It is alpha, unsigned on Windows, and lacks Linux installers.
+- Conduit has a strong Rust-owned trust boundary, fail-closed MCP consent and Windows workflow confinement, but it is a workspace rather than a complete personal assistant; its confinement is not perfect and it has no native Wayland automation.
+
+Therefore the modular approach deserves a costed comparison: a mature assistant runtime plus an HLNA-owned universal authorization broker, a separately verified OS-action layer, and an isolated coding workspace. This remains a hypothesis. No source selection or implementation is authorized by this note.
