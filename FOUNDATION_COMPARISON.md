@@ -42,7 +42,7 @@ A quiet repository is not automatically unusable, but it increases the maintenan
 | sherpa-onnx | Offline voice primitives | Optional subsystem candidate |
 | Screenpipe | Screen context capture | Not core; optional only after licensing/performance review |
 
-See [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md), [SANDBOX_RUNTIME_RESEARCH.md](SANDBOX_RUNTIME_RESEARCH.md), and [UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) for source-level evidence. See [ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md](ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md) for Row-Bot's approval, MCP, shell, sandbox, computer-use and resource analysis. See [LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) for Athen, PicoClaw, Row-Bot, Sinapsis and DreamCycle.
+See [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md), [SANDBOX_RUNTIME_RESEARCH.md](SANDBOX_RUNTIME_RESEARCH.md), and [UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) for source-level evidence. See [ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md](ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md) for Row-Bot's approval, MCP, shell, sandbox, computer-use and resource analysis. See [ROW_BOT_ADOPTION_PLAN.md](ROW_BOT_ADOPTION_PLAN.md) for the conditional adoption plan and proof-of-fit gates. See [LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) for Athen, PicoClaw, Row-Bot, Sinapsis and DreamCycle.
 
 ## 2. Pan-Agent
 
