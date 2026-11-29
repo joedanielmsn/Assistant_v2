@@ -2,15 +2,15 @@
 
 **Planning snapshot:** 30 November 2026  
 **Repository:** https://github.com/joedanielmsn/Assistant_v2  
-**Status:** Final planning recommendation, pending the user's foundation and licensing approval. No upstream application code has been copied into this repository.
+**Status:** Row-Bot v5.4.0 and Apache-2.0 have been approved as the project direction by the user on 30 November 2026. Staged adoption remains conditional on exact-source/licence verification and focused proof-of-fit. No upstream application code has been copied into this repository.
 
 ## 1. Executive recommendation
 
-**Make Row-Bot v5.4.0 the preferred foundation candidate for HLNA, subject to a small proof-of-fit and explicit approval before importing code.** Keep LaRuche as the fallback candidate, not a second foundation to merge into the product.
+**Proceed with Row-Bot v5.4.0 as HLNA's approved foundation direction**, subject to exact release-source verification and a focused proof-of-fit before importing code. Keep LaRuche as the fallback candidate, not a second foundation to merge into the product.
 
 This is the best current match for the user's overriding requirement: retain the broad feature vision while keeping idle and background resource use controlled. Row-Bot already combines a mature desktop assistant, agent runtime, model providers, memory, adaptive learning, workflows, browser automation, voice, MCP, channels, integrations, approvals, and Windows/Linux packaging. Its latest release, v5.4.0, was published 29 November 2026 and adds a substantially more complete learning workflow and conversational voice.
 
-The recommendation is **not** to ship upstream unchanged. HLNA needs a carefully maintained product fork with a small number of high-value owned changes:
+The adoption decision is **not** to ship upstream unchanged. HLNA needs a carefully maintained product fork with a small number of high-value owned changes:
 1. HLNA identity, visual language, defaults and setup experience.
 2. A strict no-telemetry build and privacy policy.
 3. A deterministic, fail-closed permission broker and real OS-level sandboxing for untrusted execution.
@@ -72,7 +72,7 @@ Reuse the coherent, mature Row-Bot application wherever it already satisfies req
 | Computer-use driver | Do not ship unchanged | Replace CUA Driver with HLNA's platform-specific automation adapter |
 | Shell, code execution and generic MCP process boundary | Do not trust unchanged | Implement OS sandbox and deterministic broker; fail closed |
 
-The source reuse register must identify the exact upstream version, path, license and owned patch for every adopted subsystem. Keep upstream attribution, Apache-2.0 license and NOTICE obligations intact.
+The source reuse register must identify the exact upstream version, path, license and owned patch for every adopted subsystem. HLNA's project-level licence is Apache-2.0; third-party components retain their own licences and notices. See [LICENSING_POLICY.md](LICENSING_POLICY.md). Keep upstream attribution, Apache-2.0 license and NOTICE obligations intact.
 
 ## 4. Mandatory HLNA-owned security boundary
 
