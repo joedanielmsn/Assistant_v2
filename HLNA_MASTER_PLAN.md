@@ -16,9 +16,9 @@ This is not a commitment to any one framework. A component may be replaced when 
 
 ### Current strategic recommendation
 
-1. Keep **Pan-Agent** as a leading whole-application foundation candidate because it may provide the fastest route to a functioning desktop assistant with an existing backend and tools.
-2. Evaluate **Goose / oi-kit** as a serious runtime alternative, especially because its Rust agent-runtime crates may fit a Rust/Tauri host without importing a second desktop application.
-3. Evaluate **Open Interpreter Workstation** for durable goals, workspace boundaries, reconnectable work, and permission profiles.
+1. Keep **Pan-Agent** as a whole-application candidate: its Tauri/React shell and Go backend offer a direct route to a functioning desktop assistant, but its security and X11-only Linux computer-control paths need material review.
+2. Evaluate **Interpreter Workstation** as a second whole-application candidate: it has a mature workstation shell, OIX runtime boundary, durable goals, workspace controls, and structured approval architecture, but uses Electron and brings a larger build surface.
+3. Evaluate **Goose / oi-kit** as the leading embeddable runtime candidate: its Rust operation/state-machine architecture fits an HLNA-owned host, but approval policy, storage, UI, and product workflows remain HLNA responsibilities.
 4. Use **Nod** primarily as a security architecture reference. Adopt its trust-boundary and approval lessons; do not import its full stack by default.
 5. Use **Personal Jarvis** as a feature/workflow donor for specialist agents, routines, skills, voice, and personal knowledge—not as another complete shell or competing agent engine.
 6. Keep **sherpa-onnx** as an optional offline voice candidate.
@@ -119,7 +119,7 @@ Choose one primary browser automation engine after the source audit. Keep browse
 
 ## 5. Foundation comparison and decision gate
 
-Read [FOUNDATION_COMPARISON.md](FOUNDATION_COMPARISON.md).
+Read [FOUNDATION_COMPARISON.md](FOUNDATION_COMPARISON.md) and [INITIAL_SOURCE_AUDIT.md](INITIAL_SOURCE_AUDIT.md). The first source pass found important trade-offs: Pan-Agent's documented security model and Linux desktop-control limitations need work; Goose oi-kit requires the host to supply approval policy and storage; Interpreter Workstation has strong scoped permission and durable-goal architecture but a heavier Electron-based build.
 
 The comparison must inspect actual source, not just feature lists. Evaluate:
 - License and upstream provenance.
@@ -306,3 +306,8 @@ HLNA succeeds when a non-developer can install it on supported fresh Linux/Windo
 ---
 
 **Guiding principle:** Build the best HLNA product by standing on the strongest existing work, not by rebuilding everything ourselves. Keep the user in control, keep the system efficient, and spend custom development effort only where it creates real HLNA value.
+
+
+## 16. Initial source-audit update — 29 November 2026
+
+The first source-level pass has started. Interpreter Workstation is now a whole-application finalist, not merely a donor of durable-goal ideas. Pan-Agent remains attractive, but its own security documentation explicitly accepts an unauthenticated localhost API and plaintext .env credentials, and its Linux computer-control implementation is X11/XWayland-dependent rather than native Wayland. Goose oi-kit provides a clean runtime extension point, but tool execution does not require approval by default; HLNA must implement and insert its own approval operation. See [INITIAL_SOURCE_AUDIT.md](INITIAL_SOURCE_AUDIT.md) for evidence and next validation questions.
