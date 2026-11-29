@@ -203,7 +203,7 @@ Performance interpretation:
 - Row-Bot is the strongest full-feature candidate, but its runtime footprint is unknown. Do not reject it based on its 434 MB Windows installer.
 - Its idle-aware background work and optional subsystem architecture may support a low-power profile, but actual RSS/CPU/VRAM must be measured with a small local model.
 - Set new conversations to Ask, not the upstream Auto default; avoid reviewer-model calls in the default profile.
-- Disable personal-model training, continuous background reflection, CUA telemetry and host shell execution in the initial HLNA profile.
+- Disable personal-model training, continuous background reflection, CUA telemetry and host shell execution in the initial HLNA profile. Row-Bot's former 2B training tier is retired; local fine-tuning now requires at least 16 GB VRAM, so the known 4 GB VRAM system should use learned preferences/skills rather than weight updates.
 
 ## 4. PicoClaw — small Go agent backend
 
