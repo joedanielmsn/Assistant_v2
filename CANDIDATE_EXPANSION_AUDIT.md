@@ -676,3 +676,13 @@ A further source audit found a significant exception to the otherwise strong sha
 Required HLNA remediation if using Sentient: make swarm workers read-only by default; require an explicit user-approved plan and a tool/risk allowlist; ensure all writes/sends/exec actions are returned to the main attended loop for exact-action approval; never let the planner choose privileged tools without a deterministic policy check.
 
 Regular task runs are different: the task's plan is approved before execution, and the loop still holds Ask-rule/open-home actions and untrusted-content sends. However, use_approvals=false means the plan-level consent is broader than a per-call broker grant. Inspect how closely runtime tool calls are bound to the approved plan before reusing this path.
+
+
+## Moltis and IronClaw — additional candidate audit (29 November 2026)
+
+See [MOLTIS_AND_IRONCLAW_FOUNDATION_AUDIT.md](MOLTIS_AND_IRONCLAW_FOUNDATION_AUDIT.md).
+
+- Moltis (MIT) is a broad Rust assistant runtime with Ollama, voice, memory, browser, MCP, channels, scheduling and a separate GPUI desktop app. The inspected release has Windows server binaries but no Windows desktop client. Its default sandbox auto-selection can degrade to restricted-host or no sandbox; HLNA must fail closed. Strong runtime candidate, not a complete Windows desktop base.
+- IronClaw (MIT OR Apache-2.0) has a sophisticated Reborn architecture with default-deny grants, exact-invocation approvals, capability leases and durable recovery, plus Ollama and Windows MSI. It is a CLI/WebUI rather than native desktop. Its current Reborn sandbox crate states that the production process-sandbox constructor is not wired. Strong security-architecture reference, possible runtime candidate after validation.
+
+Neither replaces the need for HLNA-owned policy enforcement and desktop automation adapters. No source reuse decision made.
