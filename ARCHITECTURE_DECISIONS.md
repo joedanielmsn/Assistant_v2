@@ -113,3 +113,17 @@ Pan-Agent remains a candidate source for its Tauri/React shell patterns and Wind
 **Constraints that remain:** local-first defaults; no telemetry/product analytics; user-visible permission controls; deterministic policy outside the model; one primary agent loop, one policy boundary, one canonical memory store and one browser/computer-use strategy; Windows and Linux/CachyOS remain required; screen awareness remains optional/off by default.
 
 **Decision gate:** Compare actual source code, test evidence, licensing obligations, installer size, resource behavior on the target hardware, Windows packaging, Linux packaging and Wayland support. Prefer the best proven product path, not the most familiar stack.
+
+
+## ADR-014 — Universal capability broker is a hard architectural requirement
+
+**Status:** Accepted.  
+**Date:** 29 November 2026
+
+**Decision:** Every action-capable entry point must use one HLNA-owned authorization broker. This includes interactive chat, browser/computer tools, MCP, CLI, scripts, helpers/subagents, scheduled/background jobs, messaging channels and local APIs. Tool visibility or disabled-tool filtering is not authorization. Direct tool dispatch outside the broker is prohibited.
+
+Approvals must bind to the exact tool, normalized arguments, target/resource, user/session and relevant state. Changed arguments or targets require a new decision. Unknown tools and missing policy metadata default to deny. Consequential actions cannot be authorized solely by an LLM judge. Unattended contexts fail closed when a required decision cannot be obtained. Code execution requires a real isolation boundary; process timeouts and working-directory selection are not sandboxes. Local privileged APIs authenticate by default.
+
+**Reason:** Source audits of LaRuche, Pan-Agent and other candidates show that a strong chat approval UI can coexist with alternate MCP/CLI/background paths that bypass it. HLNA must enforce policy at the capability boundary, not only in the chat loop.
+
+**Consequences:** Any candidate foundation must be adapted to this contract before it can be considered safe. This requirement is independent of the selected shell, language or agent runtime.
