@@ -145,3 +145,14 @@ The inspected Goose workspace manifest reports workspace version 1.61.0, Rust mi
 3. Defer Linux packaging and desktop-control validation until CachyOS access returns; then distinguish X11/XWayland from native Wayland explicitly.
 
 No foundation is selected by this addendum. No application code has been merged into HLNA.
+
+
+### Pan-Agent: Windows-first and approval details
+
+The current GitHub mirror README describes native Windows PC control through user32 and documents NSIS/MSI installers around 25–30 MB. It also warns that releases are unsigned and may trigger SmartScreen or Defender warnings. This is a meaningful first-install friction point for HLNA's non-developer target, even though the packaging itself is compact.
+
+The approval-system manual clarifies that the 103 regex patterns classify **shell commands** into Safe, Dangerous, and Catastrophic. Dangerous calls pause for a user modal; Catastrophic commands are blocked by default. The approval store is session/tool/argument-associated and waits on a cancellable context. The manual explicitly calls this a safety net rather than a security boundary. It should therefore be treated as a useful existing guardrail, not as HLNA's complete capability-based permission system.
+
+The security model explicitly states that the local API has no authentication, any local process can call it, credentials are stored in plaintext .env files with restrictive OS permissions, and arbitrary local code execution is outside the threat model. It also notes that bot conversations bypass interactive approval. These are not necessarily disqualifiers for evaluating its existing app, but HLNA must not inherit these assumptions without a separately designed and verified trust boundary.
+
+**Current Pan-Agent assessment:** still a strong Windows-first whole-app candidate because of its Tauri/React shell, Go backend, native Windows PC-control implementation, Ollama-compatible provider path, and compact installer. The biggest blockers remain the unauthenticated local API, limited approval semantics, unsigned Windows distribution, and canonical-source verification. GitLab remains declared upstream; the inspected GitHub repository is the mirror used for CI/releases. The canonical GitLab source has not yet been independently compared file-for-file.
