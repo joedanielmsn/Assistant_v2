@@ -19,6 +19,7 @@
 13. [Row-Bot Adoption Plan](ROW_BOT_ADOPTION_PLAN.md) — conditional reuse plan and proof-of-fit gates; not yet selected.
 14. [Adaptive Learning and Resource Architecture Audit](ADAPTIVE_LEARNING_AND_RESOURCE_ARCHITECTURE_AUDIT.md) — resource-aware learning and capability lifecycle design.
 15. [BotPsy Small Agent Model Audit](BOTPSY_SMALL_AGENT_MODEL_AUDIT.md) — a 0.8B local tool-use specialist candidate; sensitive workflows excluded.
+16. [Local Agent Model Comparison](LOCAL_AGENT_MODEL_COMPARISON.md) — Qwen3.5-2B, Toolcall-2B and BotPsy-0.8B trade-offs.
 
 ## Current direction
 
