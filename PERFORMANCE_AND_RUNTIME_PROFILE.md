@@ -235,11 +235,11 @@ Performance interpretation:
 
 ## 6. Small-model agent strategy
 
-The known local baseline is a Qwen3.5 2B Q4 model with a 16K context window. The agent architecture must be designed around that constraint rather than assuming a large model.
+The known local baseline is a Qwen3.5 2B Q4 model, currently configured at 16K. Row-Bot's Agent Mode requires at least 32K; at 16K it only permits Chat Only. The official Qwen3.5-2B card supports 262K native context, so a fixed 32K setting is technically valid, but it increases KV-cache memory and must be tested on the 4 GB GPU.
 
-- Row-Bot's small-context profile activates for context windows at or below 32K. It exposes core tools/bridges and progressively discovers the rest through tool_search/tool_invoke, rather than injecting the entire tool catalog.
+- Row-Bot's small-context profile activates for context windows at or below 32K. At 32K it exposes core tools/bridges and progressively discovers the rest through tool_search/tool_invoke, rather than injecting the entire tool catalog. Its default local Auto target is 65K, so HLNA should use a fixed 32K context on this hardware.
 - Qwen3.5 is included in Row-Bot's tool-compatible model families, but the exact 2B variant still needs a focused reliability check on the user's Ollama setup.
-- A third-party benchmark measured Qwen3.5 2B at 70/100 on its tool-use category (20 items; hardware and harness differ from HLNA). Treat this as evidence that small-model tool use is plausible, not proof that it can safely execute complex workflows.
+- The official Qwen3.5-2B card reports BFCL-V4 43.6 and TAU2-Bench 48.8 in its agent benchmarks. These are useful but not evidence of reliable complex multi-step execution. A separate third-party benchmark reported 70/100 on a small tool-use category; its harness and sample are not directly comparable.
 - A 2026 benchmark paper reports that tool-call accuracy for a 2B model dropped materially as the catalog grew from 1 to 119 tools; a high-recall retrieval method improved the 2B model by 16 percentage points, while a poor retriever did not help. This supports progressive tool discovery, but retrieval recall must be measured.
 - Keep only the relevant few tools and concise schemas in each prompt. The model should discover additional tools by category and then call only the selected ones.
 - Use deterministic code for routing, policy, approval, memory filtering, retries, idempotency and known workflows. The model should interpret intent and fill structured arguments, not decide what is safe.
