@@ -14,12 +14,14 @@
 8. [Execution Roadmap](ROADMAP.md) — stages and exit criteria.
 9. [Expanded Candidate Research Audit](CANDIDATE_EXPANSION_AUDIT.md) — whole-app candidates and source-level findings.
 10. [Unattended Execution and Approval Audit](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) — exact approval-path findings for LaRuche and Sentient.
+11. [Row-Bot Foundation and Security Audit](ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md) — active whole-assistant finalist, approval model, sandbox limits and resource unknowns.
+12. [Lightweight Runtime and Adaptive Learning Audit](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) — Athen, PicoClaw, Row-Bot, Sinapsis and DreamCycle.
 
 ## Current direction
 
 - Reuse-first, but evidence-led: reuse mature whole applications or components when they genuinely reduce work without inheriting unacceptable security, licensing, maintenance or platform problems.
 - All previous technology preferences are revisable. Tauri/Electron, Rust/Go/Python, and every foundation candidate remain open to evidence.
-- The expanded research set now includes LaRuche, Sentient, Conduit, JARVIS, Dodaios and Goose as whole-app candidates; Operance as a Wayland action-layer reference; Touri as a coding-agent isolation reference; and OpenClaw as a gateway/channel reference. Leon, Proactive Agent, Ambient, xopc, Thoth, SenClaw, Nekko Agent and zanto remain selective/exploratory references. No foundation has been selected.
+- The expanded research set now includes Row-Bot, LaRuche, Sentient and Athen as whole-assistant candidates; PicoClaw as a possible lightweight Go agent backend; Conduit and Plumbq as approval/trust-boundary references; Operance as a typed action-layer reference; Touri as a coding-agent isolation reference; and OpenClaw as a gateway/channel reference. Hermes remains a feature and adaptive-agent reference, not an assumed runtime. No foundation has been selected.
 - HLNA owns its identity, privacy posture, permissions, data ownership and final user experience.
 - Local-first, local models by default, cloud opt-in, no telemetry.
 - Windows is the first implementation and validation platform because CachyOS is temporarily unavailable; CachyOS/Linux remains a required target.
@@ -30,19 +32,19 @@
 See [HLNA_MASTER_PLAN.md](HLNA_MASTER_PLAN.md) for the authoritative product plan.
 
 
-## Current work — 29 November 2026
+## Current work — 30 November 2026
 
-Stage 1 source audit has broadened and narrowed the decision in parallel: LaRuche is now a serious Tauri/Rust candidate, but its MCP/CLI paths bypass chat approvals. The See [Initial Source Audit](INITIAL_SOURCE_AUDIT.md) and [Foundation Comparison](FOUNDATION_COMPARISON.md) for the latest findings. The next step is to finish the focused source/security and packaging comparison before selecting one foundation. Once selected, implementation and all build/release work happen in this same repository.
-
-
-### Latest source-audit update (29 Nov 2026)
-
-The latest audit has materially changed the security comparison. LaRuche remains the lightest complete Rust assistant but needs its approval core replaced. Sentient has the strongest approval model but its default code execution falls back to an unsandboxed local process. Conduit has the strongest desktop trust boundary and Windows workflow confinement but is not a complete personal assistant. No foundation is selected; see the latest sections of the comparison and candidate audit.
+Stage 1 source audit now includes Row-Bot as the strongest broad whole-assistant candidate, subject to a real resource benchmark and replacement of its host-shell, Docker-only sandbox and CUA/telemetry paths. PicoClaw is a promising low-footprint Go agent backend because its ToolApprover hook can be connected to an HLNA-owned Rust broker. Athen remains a lightweight Rust/Tauri alternative, but its upstream release activity is stale and its MCP/shell paths need hardening. No foundation is selected. See [Foundation Comparison](FOUNDATION_COMPARISON.md), [Row-Bot Audit](ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md) and [Lightweight Runtime/Learning Audit](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md).
 
 
-### Product optimization clarification (29 Nov 2026)
+### Latest source-audit update (30 Nov 2026)
 
-HLNA does not need to be small in installer or disk size. Runtime performance is the priority: responsiveness, idle resource use, inference speed, startup, background workload overhead and gaming impact. Treat installer size as a secondary convenience metric, not a reason to reject a stronger foundation.
+Row-Bot has the most complete feature set and strongest integrated approval UX in the current whole-app shortlist. Unknown MCP effects are locked for approval; unattended actions without an approver are refused. Its ordinary shell still executes on the host after approval, while its safer Developer sandbox requires Docker/Podman and lacks explicit resource caps. PicoClaw has a useful per-tool approval hook but no desktop shell and a weaker execution sandbox. Athen has useful native packaging and specialized gates, but direct MCP dispatch and sandbox fallback need hardening. No foundation is selected.
+
+
+### Product optimization clarification (30 Nov 2026)
+
+HLNA does not need to be small in installer or disk size. Runtime performance is the priority: responsiveness, idle resource use, inference speed, startup, background workload overhead and gaming impact. Treat installer size as a secondary convenience metric, not a reason to reject a stronger foundation. Row-Bot's 434 MB Windows package is therefore not disqualifying; its actual idle/active resource profile remains unmeasured.
 
 
 ### Runtime performance profile
