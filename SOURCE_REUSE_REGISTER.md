@@ -21,7 +21,7 @@ A repository-level license does not automatically cover every asset, model, subm
 
 | Project | Candidate role | Current status | Key checks |
 |---|---|---|---|
-| Row-Bot v5.4.0 | Complete personal assistant with adaptive learning, approvals, MCP, managed llama.cpp/Ollama, local voice, browser, computer use and channels | User-approved foundation direction (30 Nov 2026); upstream project states Apache-2.0; candidate commit recorded in planning but exact release snapshot still requires verification; no source copied | Verify exact tag/commit and release assets; inspect licence/NOTICE and all bundled/model/optional dependency terms at that snapshot; 32K Agent Mode and 4GB VRAM fit; Windows WebView2 provisioning; remove install-count telemetry; replace CUA Driver; universal broker and OS sandbox; lazy background services; CachyOS KDE Wayland packaging |
+| Row-Bot v5.4.0 | Complete personal assistant with adaptive learning, approvals, MCP, managed llama.cpp/Ollama, local voice, browser, computer use and channels | User-approved foundation direction (30 Nov 2026); exact v5.4.0 tag and commit verified; pinned LICENSE/NOTICE confirm Apache-2.0 plus third-party notices; no source copied | Audit uv/npm locks, bundled/model/optional assets and installer payload; remove install-count reporting; replace CUA Driver (MIT, PostHog endpoint); 32K Agent Mode and 4GB VRAM fit; Windows WebView2 provisioning; universal broker and OS sandbox; lazy background services; CachyOS KDE Wayland packaging |
 | BotPsy-0.8B | Small local function-calling model | Conditional model-only candidate; Apache-2.0; not selected | Q4/Q8 GGUF integration, thinking mode, llama.cpp endpoint probe, real 4GB GPU fit, English quality, no personal/sensitive data, low-risk-only scope |
 | PicoClaw | Ultra-light Go agent backend, channels, MCP, cron and procedural self-evolution | Backend contender; not selected | Mandatory Rust ToolApprover hook, sanitized process-hook environment, exec child-process gap, cron/MCP routes, latest activity Aug 2026, actual RAM and v1.0 maturity |
 | Athen | Lightweight Rust/Tauri whole-assistant runtime | Whole-app finalist; not selected; latest release/main activity observed 24 July 2026 | Maintenance cadence, exact-action approval routes, Windows AppContainer, Ollama fit, idle/active footprint, feature gaps |
@@ -74,6 +74,7 @@ A repository-level license does not automatically cover every asset, model, subm
 ## 5. Known licensing cautions
 
 - HLNA project licence selected: Apache-2.0. See [LICENSING_POLICY.md](LICENSING_POLICY.md). This does not relicense third-party components.
+- Row-Bot v5.4.0's exact LICENSE and NOTICE have been verified at commit `29f38e47f76e41ba86e866b5d91454f4fd4899c1`. Its NOTICE and CUA Driver manifest declare separate terms; see [ROW_BOT_V5_4_0_SOURCE_AUDIT.md](ROW_BOT_V5_4_0_SOURCE_AUDIT.md).
 
 - Pan-Agent: confirm canonical upstream and the exact license at the selected revision; do not rely solely on a mirror.
 - Personal Jarvis: disambiguate similarly named repositories and inspect license history.
@@ -440,3 +441,13 @@ The crate's defaults are broader than HLNA should use: PersistMode::ExplicitlyRe
 Row-Bot v5.4.0 is the preferred foundation recommendation, pending explicit user approval and HLNA license choice. Upstream commit: 29f38e47f76e41ba86e866b5d91454f4fd4899c1. Repository license: Apache-2.0. Keep the exact release commit, all upstream notices and a patch/provenance log if approved. The annotated tag object is unsigned, although its target commit is GitHub-verified as signed.
 
 The final reuse boundaries, exact replacements, no-telemetry requirements, Low Power/Balanced/Full profiles and packaging gates are in [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md). No Row-Bot code has been copied or integrated.
+
+
+## 8. Row-Bot v5.4.0 — pinned release audit (30 November 2026)
+
+- Canonical upstream: https://github.com/siddsachar/row-bot
+- Release: https://github.com/siddsachar/row-bot/releases/tag/v5.4.0
+- Pinned commit: `29f38e47f76e41ba86e866b5d91454f4fd4899c1` (commit signature verified by GitHub; tag itself is not marked immutable).
+- Exact release LICENSE and NOTICE retrieved from the tag. Row-Bot application: Apache-2.0.
+- No application code copied. Remaining checks: complete dependency/asset/model/installer audit; remove install-count reporting; replace CUA Driver due its PostHog telemetry path; perform focused proof-of-fit.
+- Full findings: [ROW_BOT_V5_4_0_SOURCE_AUDIT.md](ROW_BOT_V5_4_0_SOURCE_AUDIT.md).
