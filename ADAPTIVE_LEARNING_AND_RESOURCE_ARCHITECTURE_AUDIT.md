@@ -1,0 +1,230 @@
+# Adaptive Learning and Resource-Aware Architecture Audit
+
+**Date:** 30 November 2026  
+**Status:** Research findings and proposed HLNA design constraints; no source code selected or copied.  
+**Scope:** Preserve HLNA's full planned capability set while keeping local operation practical on modest hardware, including the known reference laptop (16 GB system RAM, RTX 3050 Laptop 4 GB VRAM, Ryzen 7 8-core/16-thread).
+
+## 1. Executive finding
+
+HLNA should not reduce its feature ambition to achieve lower resource use. It should separate **capability availability** from **continuous resource consumption**.
+
+The target is a feature-complete assistant whose optional subsystems activate only when needed, share common infrastructure, and release resources afterward. One shared agent/model execution service should serve chat, tasks, voice, browser, skills, and bounded specialist work. Optional services may remain installed and configured without keeping expensive models, browsers, capture loops, or multiple agent runtimes active.
+
+Hermes remains an important feature and UX reference, especially for adaptive skills and memory, but should not be presumed to be the foundation.
+
+## 2. New and refreshed candidate findings
+
+### Sentient v3 — strong architecture and adaptive-learning reference; not currently a default foundation choice
+
+**Source:** https://github.com/existence-master/sentient  
+**Inspected revision:** `d1029bce1a5a3df029e39b27b4b7fe520bc3a42c`  
+**License:** AGPL-3.0-only  
+**Status:** v3 alpha; its own README states that signed prebuilt public downloads are still forthcoming.
+
+What is particularly useful:
+
+- One reusable `Agent.run_loop` powers chat, task runs, swarm workers, subagents, proactive reasoning, and voice. This is a strong way to avoid multiple competing agent implementations.
+- A single composition root owns services, one SQLite database, one provider interface, and one model-job scheduler. The model scheduler allows one local model job at a time and prioritizes chat.
+- Model roles are configurable (primary, fast, planner, executor, embedding, vision, voice), with explicit fallback behavior and per-role context settings.
+- The user model represents preferences and traits as evidence-backed insights with confidence and statuses. Contradictions reduce confidence and can create a question for the user. User-confirmed or user-authored insights are protected from automatic rewriting.
+- Memory learned solely from external material can be held for review instead of silently becoming trusted user context.
+- Nightly dreaming performs bounded memory cleanup: duplicate handling, contradiction review, short-term promotion/expiry, user-model refresh, and a journal.
+- Skill evolution proposes reusable skills and repairs for review; changes do not silently overwrite approved skills.
+- Watchers can run as small scripts and wake the model only when an event occurs.
+- Its architecture explicitly recognizes that smaller local models need help: relevant tool selection, parallel read-only lookups, context/result trimming, deterministic watchers, and fewer unnecessary model calls.
+- Stop/pause controls can cancel active work and pause scheduled/proactive/learning services.
+
+Resource and delivery caveats:
+
+- Its own real-machine verification used Windows 11, 15 GB RAM and an RTX 4060 with 8 GB VRAM, using Qwen3 8B for every role. It reports local tool-enabled chat taking roughly 15–45 seconds on that machine; running several engines at once on 8 GB VRAM can push Ollama onto CPU. This is not proof that the same full feature set will be comfortable on HLNA's 4 GB VRAM reference laptop.
+- The architecture is broad and includes many integrations, browser, voice, node/device, sandbox, channel, and proactive services. One process does not mean zero idle overhead; service startup and background schedules still need review.
+- The dependency set includes LiteLLM, FastAPI, Playwright, MCP, cryptography, document extraction, and optional voice/WhatsApp packages. Packaged engine size and resident memory need measurement.
+- Its Windows installer is reported as a per-user install that bundles the Python engine and needs no Python installation, but it is not code-signed in the verification document. macOS/Linux installer claims are not yet verified by the same document.
+- AGPL-3.0-only is a major distribution decision. No Sentient code should be copied until HLNA's licence strategy is explicitly settled.
+
+**HLNA use:** study its shared-loop architecture, model-role scheduler, user-model evidence model, review inbox, skill-proposal flow, event-driven watcher design, and cancellation semantics. Do not inherit its whole runtime or its AGPL code by default.
+
+### Thoth — broad feature reference, but likely too dependency-heavy for the lightweight core
+
+**Repository inspected:** https://github.com/tokwalabs/Thoth  
+**Inspected revision:** README `73517e88d55e1a774d6c4d1e9254a60573a40383`; architecture `147a8fc529341cad227e1f3bd89ca8bef488e81a`; requirements `98df40cc4f3f1573e06bcacf0b50643c766ee58a`.  
+**License file inspected:** Apache-2.0.  
+**Provenance note:** the README points release badges and release downloads to `siddsachar/Thoth`; the authoritative upstream/repository relationship must be verified before any reuse.
+
+Useful ideas:
+
+- Broad local-first assistant scope: workflows, messaging, voice, browser, MCP, plugins, knowledge graph, document understanding, and user-facing knowledge controls.
+- Its Dream Cycle and knowledge graph offer ideas for memory consolidation, provenance, duplicate control, and relationship-aware recall.
+- Context trimming and dynamic tool budgets are useful approaches for keeping smaller context windows practical.
+- It has Windows/macOS installers and a Linux user-install path according to its README.
+
+Why it is not currently a lightweight foundation:
+
+- Its requirements include LangChain/LangGraph, FAISS, sentence-transformers, Hugging Face Transformers, PyTorch (CPU wheel), NetworkX, Playwright, multiple provider SDKs, voice, messaging, document, and media packages.
+- The knowledge graph uses Qwen3-Embedding-0.6B and FAISS; this may be valuable for a full-feature mode but should not be mandatory for basic chat or memory.
+- A large Python dependency graph and CPU ML stack are likely to increase installer size, startup work, and memory footprint. No reliable idle-RAM or full-install benchmark was established in this pass.
+- It should be treated as a feature/design reference until the canonical source and actual packaged resource profile are confirmed.
+
+**HLNA use:** borrow concepts selectively; do not adopt its dependency stack as the default runtime.
+
+### Nova — unusually clear correction-learning example; unsuitable hardware profile
+
+**Source:** https://github.com/HeliosNova/nova  
+**Inspected revision:** `62ccf63b153c36f318cd54f63e792d6be1aceaa2`  
+**License:** AGPL-3.0.
+
+Nova demonstrates a measurable retrieval-based learning loop: a correction is detected, stored as a lesson, connected to a temporal knowledge-graph fact, and retrieved in later relevant conversations. Its README explicitly reports that experimental small-data fine-tuning did not beat the base model, so the active learning approach is memory/retrieval rather than weight changes.
+
+However, its documented setup requires Docker, NVIDIA Container Toolkit, and a 20 GB+ VRAM GPU, with 9B/27B-class models. It is not a runtime candidate for HLNA's reference laptop. It is useful as a design reference for correction-to-lesson learning and for the principle that durable memory can outperform fine-tuning for personal facts.
+
+### Gecko — not a fit for the reference laptop
+
+**Source:** https://github.com/openclawster/gecko  
+**Inspected revision:** `8d92e5481d5efd37816de5e0466397ef9b3b883c`  
+**License:** MIT (README).
+
+Gecko describes itself as lightweight, but its documented bundled 4.2 GB quantized model requires 8 GB+ VRAM. It also expects Python 3.10+ and a dependency installation. The hardware requirement excludes the known 4 GB VRAM reference laptop. No code-reuse recommendation at this stage.
+
+## 3. HLNA adaptive-learning design
+
+Adaptive learning should be implemented as several low-cost mechanisms, not as a continuously running self-improvement agent.
+
+### 3.1 Evidence-backed user model
+
+Store preferences, communication style, goals, routines, and stable context as structured records with:
+
+- Statement, category, source/provenance, evidence references, confidence, timestamp, and status.
+- Distinction between user-authored/confirmed information and model-inferred suggestions.
+- Contradiction handling that lowers confidence or asks the user rather than silently overwriting confirmed information.
+- Inspect, correct, confirm, retire, export, and delete controls.
+- A compact context projection injected only when relevant to the current task.
+
+A model may propose a new insight, but deterministic code validates the schema, provenance, scope, and status transition.
+
+### 3.2 Correction-to-lesson pipeline
+
+When the user corrects an answer or workflow:
+
+1. Detect likely correction using deterministic patterns first.
+2. Ask a small local model to structure the lesson only when necessary.
+3. Save a candidate lesson with source, context, and confidence.
+4. Prefer direct user confirmation for ambiguous or consequential preferences.
+5. Retrieve the lesson only for semantically or textually relevant future requests.
+6. Let the user inspect, amend, or remove it.
+
+No fine-tuning is required for ordinary personal learning. Avoid storing every conversational statement as a permanent fact.
+
+### 3.3 Workflow and skill learning
+
+After a task succeeds repeatedly, HLNA can propose a reusable procedure containing steps, inputs, preconditions, expected outputs, tool requirements, and permission requirements.
+
+- Prefer deterministic replay for stable, bounded steps.
+- Use the model to interpret intent, adapt parameters, and recover from exceptions.
+- Record success/failure evidence.
+- Propose repairs as diffs; never silently rewrite an approved skill.
+- A skill never grants itself additional permissions.
+
+### 3.4 Memory storage and retrieval
+
+Start with one SQLite database and FTS5. Keep facts, user insights, episodic summaries, task history, and skills logically separate but accessible through one memory API.
+
+Add a local embedding model only if an evaluation demonstrates meaningful improvement over FTS5 for actual HLNA queries. Embeddings must be optional and lazily initialized; they must not be a prerequisite for chat, explicit memory, or basic search.
+
+### 3.5 Consolidation
+
+Do not copy a heavyweight nightly dream process wholesale.
+
+Preferred order:
+- Deterministic duplicate detection and expiry during normal database maintenance.
+- Event-triggered consolidation after meaningful activity or when the app is idle.
+- Small bounded model calls only for ambiguous merges/contradictions.
+- Optional scheduled deep maintenance, disabled or conservative by default.
+- No background model work while the user is actively chatting, gaming, on battery constraints, or has paused background activity.
+
+## 4. Resource-aware runtime architecture
+
+### 4.1 Shared runtime
+
+One agent loop and one provider/model scheduler should serve all assistant surfaces. Specialist agents are bounded jobs on the same engine, not separately resident runtimes.
+
+- One local inference process/model by default.
+- Do not load a separate model per feature.
+- Serialize local inference by default on low-VRAM systems; allow limited parallelism only after measurement.
+- Use explicit model roles only where there is a demonstrated benefit. Start with primary + optional lightweight fast role; planner/executor/vision/embedding roles can reuse the same model or remain unconfigured.
+- Do not silently load a second model because a feature is opened.
+
+### 4.2 Capability lifecycle
+
+Every optional capability has lifecycle states: unavailable, installed, stopped, starting, active, stopping, and error.
+
+- Browser: reuse one controlled browser session; close it when idle according to user settings.
+- Voice: load speech models only when voice is enabled/used; push-to-talk first; wake word optional and separately budgeted.
+- Screen awareness: off by default; capture only user-selected targets and only when active. Use OCR/selective snapshots before expensive vision-model calls.
+- Computer control: activate only for an approved task and close the OS session at completion.
+- MCP/plugins: start a server only when an enabled tool is needed; enforce timeouts and process limits.
+- Messaging: event-driven connections; no unnecessary local model work until a message needs handling.
+- Schedulers/watchers: deterministic scripts or OS timers should detect events; wake the model only when a meaningful event occurs.
+- Subagents: use the same model scheduler, strict concurrency caps, and bounded context/time budgets.
+
+### 4.3 Resource policy
+
+Implement a central resource coordinator that can inspect available RAM/VRAM, model state, foreground activity, battery/power state where supported, and user-configured limits.
+
+It should be able to:
+- Defer or pause background jobs while foreground chat or a high-load application is active.
+- Limit local inference concurrency and optional process count.
+- Avoid loading vision/embedding/STT/TTS models unless requested.
+- Unload idle models when practical, with configurable retention to avoid repeated load churn.
+- Expose current resource use and active components in a transparent status panel.
+- Provide a low-resource mode that disables optional background work without removing features.
+
+Do not promise automatic game detection or perfect VRAM estimates until platform-specific implementations are proven. Provide a manual gaming/high-performance pause switch as a reliable fallback.
+
+## 5. Hardware-fit evaluation
+
+The known reference machine is 16 GB system RAM and 4 GB laptop VRAM. Candidate projects tested on 8 GB VRAM are not evidence of equivalent performance on this machine.
+
+Before choosing a foundation, request or obtain reproducible measurements for:
+- Clean idle RAM and CPU with no model loaded.
+- Idle RAM with the app open and local inference backend stopped.
+- Model load peak RAM/VRAM and steady-state VRAM.
+- First-token latency and tool-call reliability on the user's small quantized model.
+- Browser, voice, screen, and memory retrieval when each is activated separately.
+- Concurrent load during a representative foreground task.
+- Resource release after each optional feature stops.
+- Installer size and installed disk footprint, separately from model downloads.
+
+The first useful release must remain usable with one small local model and no embedding, vision, STT, or TTS model loaded.
+
+## 6. Revised candidate roles
+
+| Candidate | Role in HLNA research | Decision |
+|---|---|---|
+| Hermes Agent | Feature and adaptive-skill reference | Do not adopt whole runtime without a proven resource case |
+| Sentient v3 | Shared-loop, model scheduler, user model, skill evolution and watcher reference | Strong design reference; alpha, AGPL-3.0-only, 8 GB VRAM verification baseline |
+| Thoth | Broad feature and knowledge-graph reference | Selective concepts only until resource profile and canonical source are verified |
+| Nova | Correction-to-lesson learning reference | Not hardware-fit; AGPL-3.0 |
+| Gecko | Minimal local assistant concept | Not hardware-fit at documented 8 GB VRAM requirement |
+| LaRuche / Pan-Agent / other whole-app candidates | Still under foundation comparison | Must be scored against the same feature and resource criteria |
+
+## 7. Updated decision criteria
+
+Resource efficiency is a hard architectural gate, not a tie-breaker. Evaluate both **feature completeness** and **resource cost when idle and active**.
+
+A candidate should not score well merely because it offers many features. It must also show:
+- A shared execution/model path rather than duplicate agent engines.
+- Optional and lazy capability activation.
+- No unnecessary always-on local inference.
+- Bounded background work and clear pause/stop semantics.
+- A small-model tool-use strategy.
+- A credible Windows fresh-install package.
+- A realistic route to CachyOS/KDE Wayland.
+- An acceptable licence and manageable upstream maintenance burden.
+
+## 8. Current recommendation
+
+Keep the complete HLNA feature vision. Do not cut voice, screen awareness, computer control, browser automation, memory, adaptive learning, MCP, agents, tasks, messaging, integrations, or scheduling solely to reduce idle resource use.
+
+The preferred design direction is a **single shared assistant runtime with an HLNA-owned resource coordinator, memory/learning layer, and permission broker**, plus optional capability workers that start only when needed. Select the foundation only after the same small-model and resource-fit criteria have been applied consistently to the shortlist.
+
+**No foundation is selected. No candidate code has been copied or integrated.**
