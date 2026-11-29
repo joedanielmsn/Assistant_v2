@@ -666,3 +666,18 @@ Limitations:
 **Decision condition:** Advance Hermes to the top Windows desktop/runtime proof-of-fit alongside LaRuche. Select it only if the packaged UX/runtime materially reduces delivery effort and HLNA can replace/disable host execution, enforce a single HLNA-owned broker, and establish a real sandbox. Treat its approval engine as a UX/workflow reference, not the security kernel.
 
 See [HERMES_AGENT_DESKTOP_FOUNDATION_AUDIT.md](HERMES_AGENT_DESKTOP_FOUNDATION_AUDIT.md) for source-level findings. No code copied; no foundation selected.
+
+## 10. Adaptive learning and resource-fit update (30 November 2026)
+
+A new audit compares the learning and resource architecture of Sentient v3, Thoth, Nova and Gecko. See [ADAPTIVE_LEARNING_AND_RESOURCE_ARCHITECTURE_AUDIT.md](ADAPTIVE_LEARNING_AND_RESOURCE_ARCHITECTURE_AUDIT.md).
+
+| Candidate | New evidence | Updated role |
+|---|---|---|
+| Sentient v3 | Shared agent loop, one local model-job scheduler, evidence-backed user model, reviewable skill evolution, event-driven watchers; alpha, AGPL-3.0-only; verified on 8 GB VRAM / 15 GB RAM, where local tool-enabled chat is reported at 15–45 seconds and multiple engines can push inference to CPU | Strong architecture reference; do not assume full hardware fit on 4 GB VRAM |
+| Thoth | Broad capability set, graph memory and Dream Cycle; Apache-2.0 license file inspected, but README release links point to a different GitHub owner so canonical provenance needs confirmation; dependency set includes LangChain/LangGraph, FAISS, sentence-transformers, Transformers and PyTorch | Feature/design reference, not a lightweight foundation until resource measurements and source provenance are verified |
+| Nova | Correction-to-lesson memory loop with temporal knowledge graph; documented 20 GB+ VRAM requirement and Docker/NVIDIA stack; AGPL-3.0 | Learning design reference only; not suitable for the reference laptop |
+| Gecko | Bundled 4.2 GB model and documented 8 GB+ VRAM requirement | Not suitable for the reference laptop |
+
+Resource efficiency is now a hard decision gate rather than a secondary score. Compare idle footprint and active capability cost separately. Preserve the full feature vision through lazy activation, shared model execution, bounded concurrency, deterministic watchers, and event-triggered learning. Do not load extra models for embeddings, vision, voice, or background jobs unless the user invokes the relevant capability and the resource budget permits it.
+
+No foundation selected; no code copied.
