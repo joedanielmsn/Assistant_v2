@@ -635,3 +635,9 @@ Assessment: strongest reference for renderer/Rust trust boundary, key handling, 
 5. Pan-Agent — compact app with recoverability; approval bypasses in bot and unclassified tools need replacement.
 
 Hybrid remains a hypothesis: LaRuche or Sentient runtime + Conduit-inspired Rust security boundary + Operance-style typed OS adapters (after MCP human-consent fix) + Touri-style isolated coding workspace. Before selecting, calculate replacement and maintenance cost versus a single fork. No source has been copied and no foundation has been selected.
+
+
+### LaRuche additional API-boundary note (29 November 2026)
+Further source inspection found the node binds to 127.0.0.1 by default; LAN binding requires explicit LARUCHE_BIND_LAN=1. The router reflects only localhost/127.0.0.1 origins for CORS. Mutating /api requests are session-cookie guarded only after a user account with a password has been configured; fresh onboarding intentionally leaves this open. GET/HEAD reads pass. MCP routes are exempt from the browser-cookie guard but pass through their own separate opt-in switch, IP allowlist and token-or-loopback policy, with audit logging. This is a reasonable local-first baseline but not sufficient as HLNA's final security boundary: HLNA should authenticate its local IPC/API from first boot, keep loopback-only default, validate Host/Origin/CSRF, and apply one capability broker across UI, MCP, channels, voice and schedules. Do not treat CORS as protection against local processes.
+
+The node's default memory backend is SQLite + FTS5 + semantic embeddings using Ollama nomic-embed-text at localhost; if Ollama is unavailable, the embedder circuit breaker lets recall degrade to FTS5. This is useful but can introduce an additional model-load/embedding workload. HLNA should make embedding model and indexing cadence resource-aware and defer background embedding during gaming/interactive load.
