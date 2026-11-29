@@ -99,3 +99,17 @@ The Goose candidate includes two distinct options: reuse the complete Goose Desk
 ### ADR-011 update — Pan-Agent whole-app status revised
 
 Pan-Agent remains a candidate source for its Tauri/React shell patterns and Windows-native Go automation, but not as the presumed ready-made full desktop agent. The stock desktop chat request does not send tool schemas; the API only executes tool calls when a caller supplies them. The registry catalog is not a working tool-in-chat integration and the UI toggle handler is unimplemented. Keep Pan-Agent components in the reuse register; prioritize a focused Goose Desktop / oi-kit proof for the main agent runtime. This does not select a foundation.
+
+
+## ADR-013 — Reopen foundation and technology choices
+
+**Status:** Accepted as a research policy; no foundation selected.  
+**Date:** 29 November 2026
+
+**Decision:** All earlier shell, language, framework, foundation and component preferences are revisable when evidence shows a better final HLNA product. Compare complete products and selective component reuse without presuming Tauri, Electron, Rust, Go, Python, Goose or Pan-Agent must win.
+
+**Reason:** The product objective is more important than preserving an earlier technical preference. New research surfaced Sentient as a stronger personal-assistant architecture candidate and Conduit as a serious Tauri/Rust candidate, alongside Personal Jarvis/Dodaios and Monaw.
+
+**Constraints that remain:** local-first defaults; no telemetry/product analytics; user-visible permission controls; deterministic policy outside the model; one primary agent loop, one policy boundary, one canonical memory store and one browser/computer-use strategy; Windows and Linux/CachyOS remain required; screen awareness remains optional/off by default.
+
+**Decision gate:** Compare actual source code, test evidence, licensing obligations, installer size, resource behavior on the target hardware, Windows packaging, Linux packaging and Wayland support. Prefer the best proven product path, not the most familiar stack.
