@@ -124,6 +124,10 @@ Performance interpretation:
 - Python backend can be performant for orchestration, but bundled voice/document packages and background listeners need profiling.
 - Voice and screen awareness must not be continuously active unless explicitly enabled.
 
+### Toolcall-2B: same-size function-calling alternative
+
+Toolcall-2B is an Apache-2.0 fine-tune of Qwen3.5-2B for tool routing. Its Q4_K_M GGUF is about 1.22 GB, close to the base Qwen3.5-2B weight footprint, so it is not a major memory reduction. Its author reports a BFCL v4 improvement over the base in a single reproducible harness, including stronger multi-turn categories. However, its refusal/irrelevance score is lower than the base (72.5 vs 77.9), and the quantized GGUFs have not been separately benchmarked. Treat it as a tool-call quality alternative, not a smaller model or a permission authority. See [LOCAL_AGENT_MODEL_COMPARISON.md](LOCAL_AGENT_MODEL_COMPARISON.md).
+
 ### BotPsy-0.8B: specialist-model candidate
 
 BotPsy is a 0.8B Qwen3.5-derived function-calling model with published GGUF weights at about 0.53 GB (Q4_K_M) and 0.81 GB (Q8_0). Its publisher reports strong results for its size, and the Q4 GGUF remains close to BF16 on the reported tool benchmarks. The evaluation used llama.cpp on H100 hardware, so it is not evidence of performance on the reference RTX 3050.
