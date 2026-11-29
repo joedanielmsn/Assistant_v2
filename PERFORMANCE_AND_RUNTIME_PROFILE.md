@@ -191,7 +191,7 @@ Architecture and resource signals:
 - Windows desktop packages a Python application runtime and Node/frontend assets; the user does not need to install Python/Node manually. The main model runtime (Ollama/llama.cpp) is not bundled.
 - The product is a Python agent/service with a React UI served through a desktop host (pywebview) or browser. The package is large, but the application has many optional extras and lazy imports.
 - Learning hooks enqueue compact events. A background writer starts when work arrives, exits when idle, and does not keep a database connection open between batches.
-- Memory extraction/refinement is idle-aware and stops when the user returns. The default cadence still needs to be reduced or made configurable for low-power profiles.
+- Memory extraction starts after five minutes idle and repeats every two hours, using the default chat model to process only changed conversation messages. It stops when the user returns and tracks the active local model so learning/training work can avoid GPU contention. The default cadence should be disabled or made manual for low-power profiles.
 - Local voice, browser, media, embedding and training dependencies are optional. They should not be loaded at startup unless explicitly selected.
 - Agent child concurrency and iteration counts are bounded. HLNA should lower these further on modest hardware.
 - The app includes probes for RSS/VMS, thread count, event-loop lag, token-counter refresh, model-setting load and UI rendering. These are valuable instrumentation hooks, not published proof of low resource use.
