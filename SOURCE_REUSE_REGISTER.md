@@ -75,6 +75,9 @@ A repository-level license does not automatically cover every asset, model, subm
 
 - HLNA project licence selected: Apache-2.0. See [LICENSING_POLICY.md](LICENSING_POLICY.md). This does not relicense third-party components.
 - Row-Bot v5.4.0's exact LICENSE and NOTICE have been verified at commit `29f38e47f76e41ba86e866b5d91454f4fd4899c1`. Its NOTICE and CUA Driver manifest declare separate terms; see [ROW_BOT_V5_4_0_SOURCE_AUDIT.md](ROW_BOT_V5_4_0_SOURCE_AUDIT.md).
+- The frontend npm lockfile includes MPL-2.0, OFL-1.1 and CC-BY-4.0 dependencies in addition to permissive licences; preserve their texts and attribution.
+- The optional WhatsApp bridge's nested lockfile includes `libsignal` under GPL-3.0 and Sharp/libvips packages under LGPL-3.0-or-later. Do not bundle it into the main distribution without a separate component-level licensing decision and compliance plan.
+- The install-count service is to be removed; its own lockfile contains LGPL-3.0-or-later and MPL-2.0 dependencies. The separate Railway relay is not assumed to be part of the desktop distribution.
 
 - Pan-Agent: confirm canonical upstream and the exact license at the selected revision; do not rely solely on a mirror.
 - Personal Jarvis: disambiguate similarly named repositories and inspect license history.
@@ -451,3 +454,13 @@ The final reuse boundaries, exact replacements, no-telemetry requirements, Low P
 - Exact release LICENSE and NOTICE retrieved from the tag. Row-Bot application: Apache-2.0.
 - No application code copied. Remaining checks: complete dependency/asset/model/installer audit; remove install-count reporting; replace CUA Driver due its PostHog telemetry path; perform focused proof-of-fit.
 - Full findings: [ROW_BOT_V5_4_0_SOURCE_AUDIT.md](ROW_BOT_V5_4_0_SOURCE_AUDIT.md).
+
+
+## 9. Windows-only execution environment (30 November 2026)
+
+- User currently has a new Windows-only development environment; former CachyOS machine is inaccessible.
+- Immediate source/build/proof-of-fit work is Windows-only. Linux remains a required later target, not currently validated.
+- Repository preflight: [scripts/windows-preflight.ps1](scripts/windows-preflight.ps1).
+- Developer setup: [WINDOWS_DEVELOPMENT_SETUP.md](WINDOWS_DEVELOPMENT_SETUP.md).
+- Exact Row-Bot frontend versions: Node v24.15.0 and npm 11.x. Full source installer build additionally needs Python 3.13.2, Visual Studio C++ Build Tools and Inno Setup 6.
+- No application source imported yet; current upstream submodule is audit-only.
