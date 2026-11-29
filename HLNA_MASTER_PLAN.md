@@ -348,3 +348,20 @@ See [SANDBOX_RUNTIME_RESEARCH.md](SANDBOX_RUNTIME_RESEARCH.md). Arapuca (Apache-
 ### Foundation route update — sandbox dependency
 
 Arapuca could reduce the platform-specific sandbox implementation work for either LaRuche or Sentient, but does not remove the need to fix their approval paths. The security broker must construct a fixed, least-privilege profile and reject execution if any required sandbox layer is unavailable. See INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md and SANDBOX_RUNTIME_RESEARCH.md.
+
+
+## Research update — broker and trust-boundary findings (29 November 2026)
+
+The latest source audits are recorded in:
+- [Approval broker reference audit](APPROVAL_BROKER_REFERENCE_AUDIT.md)
+- [Plumbq runtime and Windows packaging audit](PLUMBQ_RUNTIME_AND_WINDOWS_PACKAGING_AUDIT.md)
+- [Sentient policy and MCP trust audit](SENTIENT_POLICY_AND_MCP_TRUST_AUDIT.md)
+- [Windows-first packaging comparison](WINDOWS_FIRST_FOUNDATION_PACKAGING_COMPARISON.md)
+
+Sentient's policy architecture is now a major reference: lasting per-tool/app rules, read-only ceilings, task/time-scoped grants, exact held-call approvals, untrusted-content provenance, outbound/exfiltration gates and narrow MCP credentials. Its unattended task system has a secondary pause/approval path; swarm workers/subagents without a trusted approver refuse. AGPL-3.0-only remains a major source-reuse decision, and policy is distributed across multiple execution surfaces.
+
+Plumbq remains the strongest newly reviewed Rust broker reference: shared in-process MCP execution, deterministic typed policy, approval lifecycle, cancellation and activity logging. Its permission model is domain-specific and its stdio file bridge is not a strong same-user process identity boundary.
+
+LaRuche remains a promising whole-assistant candidate but cannot supply HLNA's security boundary unchanged: MCP registry dispatch bypasses its normal interactive permission path, and Ask mode can auto-allow tools declared Safe.
+
+**No foundation is selected and no application source has been copied.** All implementation, build and release work remains planned for this single Assistant_v2 repository. Windows remains the first target, with CachyOS KDE Wayland support required later.
