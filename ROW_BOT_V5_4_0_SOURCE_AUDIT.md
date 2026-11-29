@@ -1,7 +1,7 @@
 # Row-Bot v5.4.0 — Pinned Source and Licensing Audit
 
 **Review date:** 30 November 2026  
-**Status:** Exact release identity and top-level licence/NOTICE verified; full dependency and distribution audit remains in progress.  
+**Status:** Exact release identity and top-level licence/NOTICE verified; full dependency and distribution audit remains in progress. Current build/proof-of-fit platform: Windows only; Linux validation is deferred until the user has access to a Linux machine.  
 **No upstream application source has been imported into HLNA.**
 
 ## 1. Exact source identity
@@ -75,6 +75,8 @@ The pinned source includes `src/row_bot/onnxruntime_telemetry.py`, which calls O
 ## 4. Dependency and packaging observations
 
 - `pyproject.toml` requires Python `>=3.12,<3.14`.
+- `frontend/package.json` requires Node `>=24.15.0 <25` and npm `>=11 <12`.
+- `installer/build_installer.ps1` checks for Node `v24.15.0` exactly. Its source-build path also requires Visual Studio Build Tools with the C++ x64 workload, Inno Setup, and Python 3.13.2 by default. These are developer/build-machine requirements; the published end-user installer bundles its Python runtime and does not require Node.
 - Optional groups include voice, designer, browser, channels, MCP, local embeddings, media and a combined all-features group.
 - `requirements.txt` is generated from `uv.lock` using `uv export --locked --all-extras`; it therefore represents the all-extras locked environment, not a minimal runtime profile.
 - The release workflow pins Python 3.13.2 for Windows and 3.12.13 for Unix builds.
@@ -95,6 +97,6 @@ Before copying or vendoring source:
 4. Remove install-count reporting and the CUA Driver telemetry path.
 5. Preserve the pinned Row-Bot `LICENSE` and `NOTICE` and all applicable third-party notices.
 6. Record the precise paths reused and every local modification in `SOURCE_REUSE_REGISTER.md`.
-7. Continue the focused Windows proof-of-fit and retain CachyOS/KDE Wayland as a required platform validation.
+7. Continue the focused Windows proof-of-fit as the only currently executable platform validation. Retain CachyOS/KDE Wayland as a required future platform validation when the user has Linux access.
 
 No source import or release packaging is approved until these gates are addressed. This is an engineering audit, not legal advice.
