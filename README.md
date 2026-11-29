@@ -4,27 +4,30 @@
 
 ## Start here
 
-1. [HLNA Master Plan](HLNA_MASTER_PLAN.md) — product vision, architecture, principles, and execution sequence.
-2. [Foundation Comparison](FOUNDATION_COMPARISON.md) — current whole-app and runtime candidates, trade-offs, and evidence.
-3. [Security and Permissions](SECURITY_AND_PERMISSIONS.md) — trust boundaries, capabilities, approvals, and audit requirements.
-4. [Missions, Memory, and Skills](MISSIONS_MEMORY_AND_SKILLS.md) — long-running work, specialist agents, knowledge, and routines.
-5. [Resource and Platform Plan](RESOURCE_AND_PLATFORM_PLAN.md) — Linux/Wayland, Windows, modest hardware, voice, screen awareness, and installers.
-6. [Source Reuse Register](SOURCE_REUSE_REGISTER.md) — provenance, licenses, exact paths, and integration method.
-7. [Architecture Decision Log](ARCHITECTURE_DECISIONS.md) — accepted decisions and open choices.
-8. [Execution Roadmap](ROADMAP.md) — stages and exit criteria.
-9. [Expanded Candidate Research Audit](CANDIDATE_EXPANSION_AUDIT.md) — whole-app candidates and source-level findings.
-10. [Unattended Execution and Approval Audit](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) — exact approval-path findings for LaRuche and Sentient.
-11. [Row-Bot Foundation and Security Audit](ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md) — active whole-assistant finalist, approval model, sandbox limits and resource unknowns.
-12. [Lightweight Runtime and Adaptive Learning Audit](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) — Athen, PicoClaw, Row-Bot, Sinapsis and DreamCycle.
-13. [Row-Bot Adoption Plan](ROW_BOT_ADOPTION_PLAN.md) — approved staged adoption plan and Windows-first proof-of-fit gates.
-14. [Adaptive Learning and Resource Architecture Audit](ADAPTIVE_LEARNING_AND_RESOURCE_ARCHITECTURE_AUDIT.md) — resource-aware learning and capability lifecycle design.
-15. [BotPsy Small Agent Model Audit](BOTPSY_SMALL_AGENT_MODEL_AUDIT.md) — a 0.8B local tool-use specialist candidate; sensitive workflows excluded.
-16. [Local Agent Model Comparison](LOCAL_AGENT_MODEL_COMPARISON.md) — Qwen3.5-2B, Toolcall-2B and BotPsy-0.8B trade-offs.
-17. [Final Foundation and Implementation Blueprint](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md) — Row-Bot adoption direction, reuse boundaries, required replacements, privacy/security policy, resource profiles, packaging and roadmap.
-18. [Licensing Policy](LICENSING_POLICY.md) — HLNA's Apache-2.0 decision and third-party compliance rules.
-19. [Row-Bot v5.4.0 Source Audit](ROW_BOT_V5_4_0_SOURCE_AUDIT.md) — pinned upstream commit, exact release notices, telemetry findings and remaining adoption gates.
-20. [Windows Development Setup](WINDOWS_DEVELOPMENT_SETUP.md) — current Windows-only toolchain, preflight checks and focused proof-of-fit.
-21. [Row-Bot Startup and Resource Audit](ROW_BOT_STARTUP_AND_RESOURCE_AUDIT.md) — pinned startup inventory, Low Power lifecycle plan and Windows measurement protocol.
+- [Repository structure](docs/README.md) — where all project work belongs.
+- [Next work session plan](docs/planning/NEXT_SESSION_PLAN.md) — ordered tasks for the next session.
+
+1. [HLNA Master Plan](docs/planning/HLNA_MASTER_PLAN.md) — product vision, architecture, principles, and execution sequence.
+2. [Foundation Comparison](docs/research/foundations/FOUNDATION_COMPARISON.md) — current whole-app and runtime candidates, trade-offs, and evidence.
+3. [Security and Permissions](docs/architecture/SECURITY_AND_PERMISSIONS.md) — trust boundaries, capabilities, approvals, and audit requirements.
+4. [Missions, Memory, and Skills](docs/architecture/MISSIONS_MEMORY_AND_SKILLS.md) — long-running work, specialist agents, knowledge, and routines.
+5. [Resource and Platform Plan](docs/architecture/RESOURCE_AND_PLATFORM_PLAN.md) — Linux/Wayland, Windows, modest hardware, voice, screen awareness, and installers.
+6. [Source Reuse Register](docs/governance/SOURCE_REUSE_REGISTER.md) — provenance, licenses, exact paths, and integration method.
+7. [Architecture Decision Log](docs/architecture/ARCHITECTURE_DECISIONS.md) — accepted decisions and open choices.
+8. [Execution Roadmap](docs/planning/ROADMAP.md) — stages and exit criteria.
+9. [Expanded Candidate Research Audit](docs/research/candidates/CANDIDATE_EXPANSION_AUDIT.md) — whole-app candidates and source-level findings.
+10. [Unattended Execution and Approval Audit](docs/research/candidates/UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) — exact approval-path findings for LaRuche and Sentient.
+11. [Row-Bot Foundation and Security Audit](docs/research/foundations/ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md) — active whole-assistant finalist, approval model, sandbox limits and resource unknowns.
+12. [Lightweight Runtime and Adaptive Learning Audit](docs/research/candidates/LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) — Athen, PicoClaw, Row-Bot, Sinapsis and DreamCycle.
+13. [Row-Bot Adoption Plan](docs/research/foundations/ROW_BOT_ADOPTION_PLAN.md) — approved staged adoption plan and Windows-first proof-of-fit gates.
+14. [Adaptive Learning and Resource Architecture Audit](docs/architecture/ADAPTIVE_LEARNING_AND_RESOURCE_ARCHITECTURE_AUDIT.md) — resource-aware learning and capability lifecycle design.
+15. [BotPsy Small Agent Model Audit](docs/research/candidates/BOTPSY_SMALL_AGENT_MODEL_AUDIT.md) — a 0.8B local tool-use specialist candidate; sensitive workflows excluded.
+16. [Local Agent Model Comparison](docs/research/candidates/LOCAL_AGENT_MODEL_COMPARISON.md) — Qwen3.5-2B, Toolcall-2B and BotPsy-0.8B trade-offs.
+17. [Final Foundation and Implementation Blueprint](docs/planning/FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md) — Row-Bot adoption direction, reuse boundaries, required replacements, privacy/security policy, resource profiles, packaging and roadmap.
+18. [Licensing Policy](docs/governance/LICENSING_POLICY.md) — HLNA's Apache-2.0 decision and third-party compliance rules.
+19. [Row-Bot v5.4.0 Source Audit](docs/research/foundations/ROW_BOT_V5_4_0_SOURCE_AUDIT.md) — pinned upstream commit, exact release notices, telemetry findings and remaining adoption gates.
+20. [Windows Development Setup](docs/development/WINDOWS_DEVELOPMENT_SETUP.md) — current Windows-only toolchain, preflight checks and focused proof-of-fit.
+21. [Row-Bot Startup and Resource Audit](docs/research/foundations/ROW_BOT_STARTUP_AND_RESOURCE_AUDIT.md) — pinned startup inventory, Low Power lifecycle plan and Windows measurement protocol.
 22. [Dependency Licence Inventory Tool](scripts/audit_dependency_licenses.py) — standard-library scanner for uv/npm lockfiles and installed Python licence metadata.
 
 ## Current direction
@@ -37,14 +40,14 @@
 - Windows is the first implementation and validation platform because CachyOS is temporarily unavailable; CachyOS/Linux remains a required target.
 - Screen awareness is optional and off by default; Screenpipe is not a required dependency.
 
-**Current status:** Row-Bot v5.4.0 is the user-approved foundation direction. HLNA's project licence is Apache-2.0. The exact upstream v5.4.0 commit is pinned as an audit-only Git submodule at `upstream/row-bot`; no Row-Bot code has been copied or modified in HLNA's application tree. The release LICENSE and NOTICE are verified. Remaining gates are the Python dependency/asset/installer audit, removal of install-count telemetry, replacement of CUA Driver, startup/resource adaptation, and focused Windows proof-of-fit before product integration. The Windows build toolchain is not the same as the end-user prerequisites: Row-Bot's installer build script requires Visual Studio C++ Build Tools, Inno Setup, Node 24.15.0 and Python 3.13.2, while its prebuilt installer bundles Python and does not require Node or Python from the end user. See [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md), [LICENSING_POLICY.md](LICENSING_POLICY.md), [ROW_BOT_V5_4_0_SOURCE_AUDIT.md](ROW_BOT_V5_4_0_SOURCE_AUDIT.md), and [WINDOWS_DEVELOPMENT_SETUP.md](WINDOWS_DEVELOPMENT_SETUP.md).
+**Current status:** Row-Bot v5.4.0 is the user-approved foundation direction. HLNA's project licence is Apache-2.0. The exact upstream v5.4.0 commit is pinned as an audit-only Git submodule at `upstream/row-bot`; no Row-Bot code has been copied or modified in HLNA's application tree. The release LICENSE and NOTICE are verified. Remaining gates are the Python dependency/asset/installer audit, removal of install-count telemetry, replacement of CUA Driver, startup/resource adaptation, and focused Windows proof-of-fit before product integration. The Windows build toolchain is not the same as the end-user prerequisites: Row-Bot's installer build script requires Visual Studio C++ Build Tools, Inno Setup, Node 24.15.0 and Python 3.13.2, while its prebuilt installer bundles Python and does not require Node or Python from the end user. See [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](docs/planning/FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md), [LICENSING_POLICY.md](docs/governance/LICENSING_POLICY.md), [ROW_BOT_V5_4_0_SOURCE_AUDIT.md](docs/research/foundations/ROW_BOT_V5_4_0_SOURCE_AUDIT.md), and [WINDOWS_DEVELOPMENT_SETUP.md](docs/development/WINDOWS_DEVELOPMENT_SETUP.md).
 
-See [HLNA_MASTER_PLAN.md](HLNA_MASTER_PLAN.md) for the authoritative product plan.
+See [HLNA_MASTER_PLAN.md](docs/planning/HLNA_MASTER_PLAN.md) for the authoritative product plan.
 
 
 ## Current work — 30 November 2026
 
-Row-Bot v5.4.0 is the approved foundation direction, subject to proof-of-fit. Its Learning system matches the adaptive-learning goal, but HLNA must remove install-stat telemetry, replace CUA Driver, reduce background services, harden host execution and replace desktop automation. The Windows installer is about 434 MB and bundles Python; a WebView2 preflight is required for clean Windows installs. Agent Mode's 32K context requirement must be measured against the hardware actually available when model testing resumes. See the [Final Foundation Blueprint](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md).
+Row-Bot v5.4.0 is the approved foundation direction, subject to proof-of-fit. Its Learning system matches the adaptive-learning goal, but HLNA must remove install-stat telemetry, replace CUA Driver, reduce background services, harden host execution and replace desktop automation. The Windows installer is about 434 MB and bundles Python; a WebView2 preflight is required for clean Windows installs. Agent Mode's 32K context requirement must be measured against the hardware actually available when model testing resumes. See the [Final Foundation Blueprint](docs/planning/FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md).
 
 
 ### Latest source-audit update (30 Nov 2026)
@@ -59,22 +62,22 @@ HLNA does not need to be small in installer or disk size. Runtime performance is
 
 ### Runtime performance profile
 
-Added [PERFORMANCE_AND_RUNTIME_PROFILE.md](PERFORMANCE_AND_RUNTIME_PROFILE.md), which compares the inspected process architectures and background activity in LaRuche, Sentient, Conduit, Pan-Agent and JARVIS. It also defines a repeatable benchmark protocol. No candidate has yet been measured on the target hardware, so architecture observations are not misrepresented as performance benchmarks.
+Added [PERFORMANCE_AND_RUNTIME_PROFILE.md](docs/architecture/PERFORMANCE_AND_RUNTIME_PROFILE.md), which compares the inspected process architectures and background activity in LaRuche, Sentient, Conduit, Pan-Agent and JARVIS. It also defines a repeatable benchmark protocol. No candidate has yet been measured on the target hardware, so architecture observations are not misrepresented as performance benchmarks.
 
 
 ### Desktop automation adapter research
 
-Added [DESKTOP_AUTOMATION_ADAPTER_AUDIT.md](DESKTOP_AUTOMATION_ADAPTER_AUDIT.md). A shared typed action contract with OS-native adapters now looks viable: Windows UI Automation + consented Windows Graphics Capture, and KDE Wayland XDG RemoteDesktop/ScreenCast portals through PipeWire. The MIT/Apache-licensed Rust crate lamco-portal is a promising Linux adapter candidate. This is not yet tested on CachyOS and does not change the foundation decision.
+Added [DESKTOP_AUTOMATION_ADAPTER_AUDIT.md](docs/research/integrations/DESKTOP_AUTOMATION_ADAPTER_AUDIT.md). A shared typed action contract with OS-native adapters now looks viable: Windows UI Automation + consented Windows Graphics Capture, and KDE Wayland XDG RemoteDesktop/ScreenCast portals through PipeWire. The MIT/Apache-licensed Rust crate lamco-portal is a promising Linux adapter candidate. This is not yet tested on CachyOS and does not change the foundation decision.
 
 
 ### Integration effort and licensing matrix
 
-Added [INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md](INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md). It compares the work needed to adapt LaRuche, Sentient, Conduit, Pan-Agent and JARVIS, and records their license implications. The selected direction is Row-Bot v5.4.0 as one whole-app runtime, then narrowly scoped adapters—not merging complete assistants. Adoption remains subject to exact-source verification and proof-of-fit.
+Added [INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md](docs/research/integrations/INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md). It compares the work needed to adapt LaRuche, Sentient, Conduit, Pan-Agent and JARVIS, and records their license implications. The selected direction is Row-Bot v5.4.0 as one whole-app runtime, then narrowly scoped adapters—not merging complete assistants. Adoption remains subject to exact-source verification and proof-of-fit.
 
 
 ### Cross-platform code-sandbox research
 
-Added [SANDBOX_RUNTIME_RESEARCH.md](SANDBOX_RUNTIME_RESEARCH.md). Arapuca is a new Apache-2.0 Rust process-sandbox candidate with Linux Landlock/seccomp/cgroups/network namespaces and Windows AppContainer/Job Objects. It may solve the Docker-prerequisite problem for untrusted code, but its 0.2.x maturity and Windows end-to-end test coverage need validation. Deno and Pyodide are also recorded as narrower safe scripting options.
+Added [SANDBOX_RUNTIME_RESEARCH.md](docs/research/integrations/SANDBOX_RUNTIME_RESEARCH.md). Arapuca is a new Apache-2.0 Rust process-sandbox candidate with Linux Landlock/seccomp/cgroups/network namespaces and Windows AppContainer/Job Objects. It may solve the Docker-prerequisite problem for untrusted code, but its 0.2.x maturity and Windows end-to-end test coverage need validation. Deno and Pyodide are also recorded as narrower safe scripting options.
 
 
 ### Sandbox route update
