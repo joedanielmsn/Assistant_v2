@@ -5,11 +5,11 @@
 
 ## Executive findings
 
-This pass adds three useful references:
+This pass adds four useful references:
 
 1. **Athen** is a new lightweight native desktop/runtime candidate. It is Rust/Tauri-based, supports Ollama and llama.cpp, publishes a roughly 30 MB binary claim, and already has a broad but incomplete assistant feature set. It is alpha, maintained by one person, and its risk/approval architecture must not be adopted unchanged.
 2. **Row-Bot (formerly Thoth)** is a strong feature and learning reference, but not a lightweight foundation. Its published Windows installer is about 420 MB, its Python dependency graph is broad, and install-count telemetry is enabled by default according to its README. Its modular optional features and learning design are worth studying selectively.
-3. **Sinapsis** demonstrates a useful low-cost learning pattern: observe repeated work, detect corrections and workflow chains deterministically, promote only after evidence across sessions, load only relevant skills, and allow negative feedback to demote bad lessons. It is archived and Claude Code-specific, so use it as a design reference only.
+3. **PicoClaw** is the strongest low-footprint agent/gateway and procedural self-evolution reference found so far. Its disabled-by-default observe/draft/apply learning pipeline captures turns cheaply and runs pattern discovery asynchronously using the shared model provider. It is not a desktop foundation or security boundary.\n4. **Sinapsis** demonstrates a useful low-cost learning pattern: observe repeated work, detect corrections and workflow chains deterministically, promote only after evidence across sessions, load only relevant skills, and allow negative feedback to demote bad lessons. It is archived and Claude Code-specific, so use it as a design reference only.
 
 **Conclusion:** Preserve the full HLNA feature vision, but separate capability availability from continuous resource consumption. The learning hot path should be deterministic and model-free. LLM reflection, skill proposals, embeddings, voice, browser and screen services should activate only when needed.
 
@@ -80,7 +80,41 @@ The risk engine uses fast rules first, then an LLM fallback for ambiguous extern
 
 **Assessment:** Keep Row-Bot as a high-value feature and UX reference, not the default lightweight runtime. Its packaging and dependency breadth conflict with HLNA's target unless selective extraction proves worthwhile.
 
-## 3. Sinapsis — deterministic learning design reference
+## 3. PicoClaw — ultra-lightweight agent runtime and self-evolution reference
+
+- Upstream: https://github.com/sipeed/picoclaw
+- License: MIT, verified in LICENSE.
+- Inspected: README, Go module manifest, configuration guide, tools configuration, cron guide, agent evolution bridge, evolution runtime, pattern clusterer, success judge, learning store and evolution record types.
+- Runtime: Go 1.25.13. README claims a sub-10 MB core footprint and sub-second boot, but also warns that recent builds may use 10–20 MB and that security issues may remain before v1.0. Treat these as upstream claims, not independently measured results.
+- Product capabilities include 30+ model providers, Ollama/vLLM, MCP, 18+ chat channels, skills, cron, subagents, steering, hooks, vision/media, a system-tray launcher and browser-based Web UI.
+- The launcher is a local web interface, not a full native desktop assistant shell. It is a strong lightweight agent/gateway reference, not a complete HLNA desktop foundation.
+- The Go manifest contains a large set of provider, channel, media and protocol dependencies. The tiny runtime claim should not be confused with the full dependency/build surface or total packaged footprint.
+
+### Self-evolution implementation
+
+This is one of the most useful learning designs found so far:
+
+- Evolution is disabled by default. The user explicitly enables it.
+- Modes separate data capture from changes: observe records completed turns; draft generates reviewable skill drafts; apply can apply drafts that pass the project's internal review.
+- The hot path records a compact task case after a turn: workspace, session, task summary, final output, success state and skill-use evidence. It writes JSONL records and skill usage without calling the LLM in the turn-finalization method.
+- The agent bridge handles turn-end events asynchronously and ignores heartbeat turns. The cold-path runner deduplicates overlapping work per workspace and supports cancellation.
+- The cold path groups task records into patterns, filters evidence by minimum task count and success ratio, and can use a heuristic clusterer or an LLM clusterer with heuristic fallback.
+- A success judge can use the same configured provider/model as the agent, with a deterministic heuristic fallback. A skill-draft generator uses the same provider route rather than requiring a second resident model.
+- Drafts are normalized, reviewed/scanned, stored as candidate or quarantined, and tied to source record IDs. Skill versions and rollback history are retained. Apply failures trigger rollback/quarantine handling.
+- Defaults in the documentation: minimum two related task records, minimum success ratio 0.7, and cold-path trigger after_turn. Scheduled and manual modes are configurable; the docs note there is not yet a user-facing manual trigger.
+- Important HLNA adaptation: do not copy PicoClaw's apply mode as-is. Its apply path automatically applies candidates accepted by its internal review; HLNA should require explicit user approval before changing a skill or workflow. Prefer draft mode, with user-configured quiet hours or manual reflection, and strict CPU/token budgets.
+
+### Security and product limitations
+
+- The built-in workspace restriction is path validation, not OS process isolation. The project's own docs state that its exec guard inspects only the top-level command and cannot recursively inspect child processes spawned by make, go run, cargo run, npm scripts or other build tools.
+- MCP support is broad, but MCP integrations do not replace HLNA's own permission broker.
+- Cron command jobs are a separate high-impact capability; the documentation describes command confirmation and remote-channel allowlists, with permissive defaults that HLNA should not inherit.
+- The README explicitly warns against production use before v1.0 due to rapid development and unresolved security issues.
+- PicoClaw's evolution system is primarily procedural/skill learning from completed task records. It does not by itself provide the full personal preference, correction, episodic memory and user-model system HLNA wants.
+
+**Assessment:** Add PicoClaw as the strongest low-footprint agent/gateway and procedural self-evolution reference in this pass. Its key architecture is worth reproducing: model-free hot-path capture, compact local records, asynchronous cold-path pattern discovery, shared-model reflection, evidence thresholds, reviewable skill drafts and reversible changes. Do not use it as HLNA's security boundary or assume its RAM claims represent the complete product.
+
+## 4. Sinapsis — deterministic learning design reference
 
 - Upstream: https://github.com/Luispitik/sinapsis
 - License: MIT.
@@ -93,7 +127,7 @@ The risk engine uses fast rules first, then an LLM fallback for ambiguous extern
 
 **Assessment:** Strongest lightweight adaptive-learning design reference found in this pass. Much of learning can be model-free: count evidence, detect repeated structures, store candidate rules, track confidence, retrieve narrowly, and let the user correct or demote them.
 
-## 4. DreamCycle — guarded model-improvement reference
+## 5. DreamCycle — guarded model-improvement reference
 
 - Upstream: https://github.com/kenjix217/dreamcycle
 - License: Apache-2.0; alpha (0.3.2 at inspection).
@@ -102,7 +136,7 @@ The risk engine uses fast rules first, then an LLM fallback for ambiguous extern
 - Its architecture distinguishes prompt/memory improvement from actual model-weight updates. Training completion alone is not proof of improvement.
 - Too heavyweight and operationally complex for HLNA's always-on core, especially on 4 GB VRAM. Useful as a reference for review gates, held-out evaluation, atomic promotion and rollback if HLNA later offers optional model adaptation.
 
-## 5. Proposed HLNA adaptive-learning design
+## 6. Proposed HLNA adaptive-learning design
 
 ### Layer A — deterministic observation
 
@@ -143,7 +177,7 @@ The risk engine uses fast rules first, then an LLM fallback for ambiguous extern
 - On the known 4 GB VRAM hardware, assume local fine-tuning is impractical until a concrete benchmark proves otherwise.
 - HLNA should become more useful through retrieval and reusable procedures even if it never trains model weights.
 
-## 6. Resource-aware architecture consequences
+## 7. Resource-aware architecture consequences
 
 - One shared model service and request queue for chat, tool use, reflection and specialist agents.
 - One active primary agent loop; specialist work bounded and sequential by default.
@@ -155,17 +189,17 @@ The risk engine uses fast rules first, then an LLM fallback for ambiguous extern
 - Apply CPU/RAM/VRAM-aware concurrency and pause policies.
 - Measure idle and active footprint separately; package size is not a proxy for runtime efficiency.
 
-## 7. Updated candidate positioning
+## 8. Updated candidate positioning
 
 | Project | Role | Decision |
 |---|---|---|
 | Athen | Lightweight Rust/Tauri whole-assistant candidate; Windows + CachyOS packaging; sandbox/risk reference | Add to finalist comparison; no selection |
-| Row-Bot | Broad feature, memory, skills, workflow and learning UX reference | Do not adopt wholesale as lightweight foundation |
+| PicoClaw | Ultra-light Go agent/gateway and self-evolution design | Low-footprint runtime reference; not desktop foundation or security boundary |\n| Row-Bot | Broad feature, memory, skills, workflow and learning UX reference | Do not adopt wholesale as lightweight foundation |
 | Sinapsis | Model-free observation/pattern-learning design | Archived; design reference only |
 | DreamCycle | Reviewed training data, evaluation, adapter promotion and rollback | Optional future advanced-learning reference; not core |
 | Hermes Agent | Capability and adaptive-agent reference | Feature reference, not assumed runtime |
 
-## 8. Next audit tasks
+## 9. Next audit tasks
 
 1. Trace Athen's exact per-tool approval path across user chat, MCP, senses, wake-ups, subagents and shell/filesystem tools.
 2. Complete Windows AppContainer review: ACL failure semantics, environment/handle inheritance, resource caps, child process containment, abnormal cleanup and adversarial tests.
@@ -177,7 +211,7 @@ The risk engine uses fast rules first, then an LLM fallback for ambiguous extern
 
 ## Sources
 
-- Athen README: https://github.com/albiol2004/Athen
+- PicoClaw README and Go manifest: https://github.com/sipeed/picoclaw\n- PicoClaw evolution implementation: https://github.com/sipeed/picoclaw/blob/main/pkg/evolution/runtime.go\n- PicoClaw evolution bridge: https://github.com/sipeed/picoclaw/blob/main/pkg/agent/evolution_bridge.go\n- PicoClaw evolution config: https://github.com/sipeed/picoclaw/blob/main/docs/guides/configuration.md\n- PicoClaw tools/security configuration: https://github.com/sipeed/picoclaw/blob/main/docs/reference/tools_configuration.md\n- Athen README: https://github.com/albiol2004/Athen
 - Athen workspace: https://github.com/albiol2004/Athen/blob/main/Cargo.toml
 - Athen risk evaluator: https://github.com/albiol2004/Athen/blob/main/crates/athen-risk/src/lib.rs
 - Athen coordinator: https://github.com/albiol2004/Athen/blob/main/crates/athen-coordinador/src/lib.rs
