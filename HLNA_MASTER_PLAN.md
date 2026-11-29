@@ -382,3 +382,17 @@ The latest source audit shows why we should not select by feature breadth or ins
 - Conduit has a strong Rust-owned trust boundary, fail-closed MCP consent and Windows workflow confinement, but it is a workspace rather than a complete personal assistant; its confinement is not perfect and it has no native Wayland automation.
 
 Therefore the modular approach deserves a costed comparison: a mature assistant runtime plus an HLNA-owned universal authorization broker, a separately verified OS-action layer, and an isolated coding workspace. This remains a hypothesis. No source selection or implementation is authorized by this note.
+
+
+## 2026-11-29 clarification — performance matters more than package size
+
+The user clarified that HLNA does **not** need to be small in installer size, disk footprint, or bundled dependency count, provided runtime performance does not suffer. Do not treat a large installer (including hundreds of MB) as a major negative by itself. Re-rank candidates on actual runtime behavior and capability:
+- interactive latency and UI responsiveness;
+- idle/background CPU and RAM use;
+- model VRAM/RAM use and inference throughput;
+- startup time and time-to-ready;
+- screen capture/awareness and automation overhead, especially while gaming;
+- indexing, memory, voice and scheduler resource use;
+- concurrency and degradation under realistic workloads.
+
+Package size, disk use and download time remain secondary convenience considerations, not architecture vetoes. Bundling runtimes or dependencies may be preferable if it improves fresh-install reliability and does not impose a meaningful runtime penalty. This clarification supersedes any earlier preference that treated lightweight installer size as a primary product requirement.
