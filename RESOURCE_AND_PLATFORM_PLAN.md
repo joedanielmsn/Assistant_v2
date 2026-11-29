@@ -23,6 +23,42 @@ Use a modest laptop as a real design constraint: 16 GB system RAM, 4 GB dedicate
 - Make expensive features independently disableable.
 - Show meaningful resource use in settings/activity rather than promising zero impact.
 
+## 3. Capability activation matrix
+
+The full feature set remains available. The resource policy decides when a component starts, how much work it may do, and when it yields or stops.
+
+| Capability | Default activation | Low-resource behavior |
+|---|---|---|
+| Chat and primary agent | Available while HLNA is open | One model request at a time; one active agent |
+| Model provider | One shared local runtime | Reuse Ollama/llama.cpp; no duplicate servers; queue requests |
+| Memory | SQLite + FTS5 available | No always-running vector database; semantic embeddings load only when needed |
+| Adaptive learning capture | Cheap structured event capture, user-controlled | No LLM call per event; separate local store; redact and scope records |
+| Learning reflection and skill proposals | Manual or configured quiet window | Stop when user returns; small shared model; bounded issue count and compute budget |
+| Skill evaluation | Only for proposed changes | Run in a throwaway workspace/process; no permissions or security policy changes |
+| Personal-model fine-tuning | Off by default | Advanced opt-in only; do not assume local training fits 4 GB VRAM |
+| Browser automation | Start on first browser task | Reuse one browser; close or suspend after inactivity |
+| Computer control | Explicit user-started session | Selected window/app; visible active state; immediate Stop |
+| Screen awareness | Off by default | User-selected target, low-rate capture, OCR before vision model, never LLM-analyse every frame |
+| Voice | Push-to-talk/on-demand | Load STT/TTS only for session; unload after; no wake-word listener by default |
+| MCP servers | Only user-enabled servers | Start lazily; default-untrusted; per-tool broker approval |
+| Messaging channels | Only user-connected channels | Prefer webhooks/push over polling; no duplicate channel gateway |
+| Specialist agents | Only when task benefits | Sequential by default; one child in Low Power; bounded parallelism in higher profiles |
+| Schedules and routines | Only user-created schedules | Event-driven wakeups; no tight polling; unattended actions still pass broker |
+| Shell/code execution | Explicit Developer capability | No host shell by default; sandbox required; fail closed if isolation unavailable |
+
+## 4. Shared resource arbitration
+
+All capabilities should request resources from one HLNA resource manager rather than independently deciding to start expensive work.
+
+- Foreground chat and explicit user actions have priority over background work.
+- GPU-intensive work is serialized by default: local inference, speech models, embeddings and learning reflection share one queue/lease.
+- Background work yields immediately when a foreground interaction starts.
+- A running local model is reused; a second model is not loaded merely because a feature has a separate role.
+- Browser, screen capture, audio and specialist-agent processes have explicit start/stop lifecycles and release resources after inactivity.
+- Resource pressure can reduce concurrency, pause background reflection, defer indexing and lower capture frequency without removing the feature from the product.
+- A fullscreen game or high-load foreground application can trigger a visible low-impact mode; it must not silently change privacy permissions.
+- Record per-component process/RSS/CPU/VRAM and wakeup data so the user can see which capability is consuming resources.
+
 ## 3. Gaming and foreground workloads
 
 Screen capture, continuous transcription, embeddings, and multiple agents can compete for CPU, memory, GPU, and disk. They must not be permanently active by default.
