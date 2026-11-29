@@ -100,3 +100,36 @@ Before copying or vendoring source:
 7. Continue the focused Windows proof-of-fit as the only currently executable platform validation. Retain CachyOS/KDE Wayland as a required future platform validation when the user has Linux access.
 
 No source import or release packaging is approved until these gates are addressed. This is an engineering audit, not legal advice.
+
+
+## 6. Lockfile-level licence scan (30 November 2026)
+
+The release's lockfiles were inspected directly. Lockfile declarations are useful evidence but do not replace checking the actual licence text and distribution contents.
+
+### Frontend
+
+- `frontend/package-lock.json` is lockfile version 3 and contains 415 package records including the root project (414 dependency records).
+- Every dependency record declares a licence in the lockfile. The root project itself has no package licence field, as expected for a private build package.
+- Declared licence counts across dependency records: MIT 356; Apache-2.0 20; ISC 14; BSD-2-Clause 8; BSD-3-Clause 3; BlueOak-1.0.0 4; MIT-0 2; MPL-2.0 2; OFL-1.1 2; CC-BY-4.0 1; CC0-1.0 1; 0BSD 1.
+- The two MPL-2.0 packages are `@axe-core/playwright` and `axe-core` (test/accessibility tooling). The CC-BY-4.0 package is `caniuse-lite`. The two OFL-1.1 packages are the Geist font packages. Keep all applicable licence and attribution texts in the frontend third-party notices.
+
+### Separate nested Node projects
+
+The repository also has nested package locks which are not automatically part of the main frontend bundle:
+
+- `services/install-count/package-lock.json`: 159 dependency records, including LGPL-3.0-or-later and MPL-2.0 packages. This service is tied to install-count reporting, which HLNA intends to remove entirely.
+- `services/railway-relay/package-lock.json`: the same 159 dependency records and licence mix. Treat this as a separately deployed service, not as part of the local-first desktop payload unless the payload manifest proves otherwise.
+- `src/row_bot/channels/whatsapp_bridge/package-lock.json`: 117 dependency records, including `libsignal` 6.0.0 under GPL-3.0 and Sharp/libvips components under LGPL-3.0-or-later. Do not silently bundle this optional WhatsApp bridge into an Apache-only distribution. If retained, isolate and distribute it as a separately identified optional component with its own licence and full compliance review, or replace/remove it.
+
+### Python lockfile
+
+- `uv.lock` contains 306 pinned Python package records, including versions and artifact hashes.
+- The uv lock format does not include each package's licence expression or full licence text. Therefore, the Python dependency licence audit is **not complete** merely because the lockfile is present.
+- Before the first redistributable HLNA build, generate a licence inventory from the exact installed Windows environment, reconcile every package against its pinned PyPI release metadata and source licence, inspect any vendored/native libraries, and preserve the relevant licence texts and notices. Flag missing, ambiguous, custom, GPL-family, LGPL-family, MPL-family, and model-specific terms for manual review.
+- The lockfile covers all extras. The release export command uses `uv export --locked --all-extras`; this is broader than a minimal runtime install. Keep optional modules lazy at runtime, and decide explicitly which optional components are bundled versus fetched as separately licensed feature packs. No component may silently download a model or third-party runtime.
+
+## 7. Windows build implications
+
+- The main frontend lockfile is pinned and declares Node/npm version constraints; see [WINDOWS_DEVELOPMENT_SETUP.md](WINDOWS_DEVELOPMENT_SETUP.md).
+- The source installer builder compiles native launcher binaries with MSVC and packages them with Inno Setup. The published installer is self-contained for end users, but reproducing it from source requires the separate developer toolchain.
+- The current development environment is Windows-only. Linux packaging remains planned but cannot be validated until Linux access returns.
