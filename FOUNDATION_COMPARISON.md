@@ -537,3 +537,17 @@ Other candidates from the second sweep:
 - **zanto (MIT):** early Tauri/Rust local workspace with Ollama, keychain, consented file/shell/web tools, SQLite and artifacts; no broad desktop control/voice/proactivity, 3 stars.
 
 Full source-level findings and the correction that MCP bypasses LaRuche's approval broker are in [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md).
+
+
+## 23. Third-wave candidates — JARVIS, Operance and Touri (29 November 2026)
+
+### JARVIS (Spidey007-Arch)
+MIT, Tauri 2 + React + Rust shell + Python/FastAPI backend, Windows-only, 99 tool specs, voice, local Ollama, computer/browser control, memory, proactive agents, workflows, reminders/calendar, MCP/A2A. It has the strongest new Windows personal-assistant feature fit and a real manual report: 50 requests, 39 passed, 6 partial, 5 failed (two unconfigured connectors). It has no installer/prebuilt release; setup requires several developer prerequisites. Source audit found unguarded auto-risk primitives: type_text, press_keys, clipboard_set and web_click are not mapped to permission capabilities. web_type only escalates after private data has been read. Command classification relies on PowerShell regex. Thus JARVIS is a strong UX/product reference, not a safe foundation unchanged.
+
+### Operance
+MIT, Python 3.12+, typed deterministic desktop-action core and KDE Wayland adapter. Fedora KDE Wayland is the only release-verified target; Windows/macOS are scaffolds. It offers closed action registry, schema validation, explicit risk tiers, policy, audit and undo, and MCP calls pass through the same policy. However MCP exposes operance.confirm_pending, which directly executes the pending plan; an MCP caller can therefore confirm its own pending operation unless a human-origin confirmation proof is added. Its scope is deliberately narrow (launch/focus/windows/files/audio/network basics), not a complete personal assistant. RPM measured ~273.8 MiB. Best potential native Wayland action-layer reference, not a whole-app base; CachyOS compatibility remains unverified.
+
+### Touri
+Apache-2.0, Tauri v2/Rust/Bun/React. Persistent coding bots, existing Codex/Claude Code/OpenCode runtimes, routines, workspace approvals, optional rootless Podman/Docker bot machines, per-thread MCP tokens, human browser takeover and opt-in computer use with indicator/kill switch. Its Rust shell has useful short-lived single-use file grants that reject symlinks/oversized files and pin file identity. It is a coding-agent workspace manager, not a general Ollama-first personal assistant; no published release assets observed and platform parity needs proof. Reuse ideas for isolated coding-agent workspaces, MCP tokens and file grants.
+
+**Updated roles:** LaRuche remains the leading lightweight Rust/Tauri whole-app candidate; Sentient and Conduit remain close alternatives. JARVIS is now a strong Windows UX reference, Operance a focused Wayland adapter reference, Touri a coding-agent isolation reference. No foundation selected.
