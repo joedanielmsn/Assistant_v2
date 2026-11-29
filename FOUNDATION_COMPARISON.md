@@ -4,6 +4,23 @@
 **Last reviewed:** 30 November 2026  
 **Purpose:** Compare candidate projects by the role they could play in HLNA. This is a decision document, not an endorsement or a claim that code has been integrated.
 
+## Upstream maintenance snapshot
+
+Latest tagged release and latest main-branch commit observed on 30 November 2026:
+
+| Project | Latest release | Latest observed commit | Maintenance signal |
+|---|---|---|---|
+| Row-Bot | 5.4.0 — 29 Nov 2026 | 29 Nov 2026 | Very active |
+| Hermes Agent | 0.23.5 — 28 Nov 2026 | 29 Nov 2026 | Very active |
+| Sentient | No tagged release found | 8 Nov 2026 | Active; AGPL-3.0-only |
+| Plumbq | 0.1.1 — 18 Oct 2026 | 18 Oct 2026 | Active specialist reference |
+| LaRuche | 1.7.0 — 14 Sep 2026 | 14 Sep 2026 | Moderate; recheck before fork |
+| PicoClaw | 0.3.1 — 3 Jul 2026 | 19 Aug 2026 | Quiet for several months |
+| Athen | 0.6.2 — 24 Jul 2026 | 24 Jul 2026 | Quiet for several months |
+| Pan-Agent | No tagged release found | 30 Apr 2026 | Stale |
+
+A quiet repository is not automatically unusable, but it increases the maintenance burden of a fork. For a project where the user wants to minimize custom debugging, upstream activity is a meaningful selection criterion. Row-Bot is the strongest current maintenance signal among the broad whole-assistant candidates; Hermes is also active but remains outside the preferred resource profile.
+
 ## 1. Decision summary
 
 **No foundation selected.** The whole-assistant shortlist now includes **Row-Bot, LaRuche, Sentient and Athen**. Row-Bot is the most feature-complete actively maintained candidate found in this pass, with a mature approval UX, MCP controls, adaptive learning, local voice options and broad integrations. Its Windows installer is about 434 MB, but package size is not runtime cost; idle/active performance on modest hardware is still unmeasured. Athen remains an interesting lightweight Rust/Tauri candidate, but its latest release and main-branch activity were last observed on 24 July 2026, and its MCP/shell sandbox paths have blockers. **PicoClaw** is a possible lightweight Go agent backend with a promising mandatory-approval hook seam, but it lacks a native desktop shell and has been quiet since August. LaRuche and Sentient remain whole-app candidates with previously documented security/licensing caveats. Conduit remains a strong desktop trust-boundary/workspace reference. Pan-Agent and JARVIS remain selective component/Windows references. Operance, Touri and Arapuca are focused action/isolation references.
