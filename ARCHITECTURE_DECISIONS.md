@@ -75,3 +75,17 @@ This log records decisions and their status. Proposed decisions are not implemen
 **Trade-offs:** Pan-Agent offers Tauri/React + Go and substantial existing features, but its documented unauthenticated localhost API, plaintext .env credentials, threat-model exclusions, and X11/XWayland-only Linux PC control conflict with HLNA's desired security/platform posture unless addressed. Interpreter Workstation offers an OIX/workstation split, durable goals, and structured per-agent/workspace grants, but its Electron host and larger runtime/build stack may conflict with resource and simplicity goals. Goose/oi-kit offers the cleanest Rust embedding boundary, but HLNA must implement approval policy, persistence, tools, UI, and product integration.
 
 **Next gate:** Run the same minimal proof on all three: local Ollama chat, harmless tool call, exact approval, changed-argument reapproval, cancellation, persisted session reopen, and a realistic Linux packaging route. Include a Wayland capability check.
+
+
+## ADR-012 — Windows-first initial validation
+
+**Status:** Accepted for execution sequencing  
+**Date:** 29 November 2026
+
+**Decision:** Begin the first foundation proof-of-fit and initial usable milestone on Windows because the user currently cannot access the CachyOS machine. Keep Linux/CachyOS as a required supported platform and defer its hands-on validation until access returns.
+
+**Reason:** Use the environment currently available to make progress without blocking the project. The first proof should prioritize local Ollama chat, tool execution, exact-action approval, changed-argument reapproval, cancellation, persistence, and a credible Windows installer path.
+
+**Platform caveat:** Windows-first does not mean Windows-only. Linux desktop automation must be evaluated separately for X11, XWayland, and native Wayland. A candidate's X11 support must not be represented as native Wayland support.
+
+**Revisit when:** The user regains access to CachyOS and the Linux-specific packaging and desktop-control proof can be performed.
