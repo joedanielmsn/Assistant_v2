@@ -1,6 +1,6 @@
 # Row-Bot Adoption Plan and Proof-of-Fit Gates
 
-**Status:** User approved proceeding with Row-Bot v5.4.0 as the foundation direction on 30 November 2026. The user currently has a new Windows-only environment and cannot access the former CachyOS setup. All immediate development and proof-of-fit work must run on Windows. Adoption remains conditional on exact-source/licence verification and focused proof-of-fit. LaRuche v1.7.0 is the fallback. No Row-Bot application code has been copied into Assistant_v2.
+**Status:** User approved proceeding with Row-Bot v5.4.0 as the foundation direction on 30 November 2026. The user currently has a new Windows-only environment and cannot access the former CachyOS setup. All immediate development and proof-of-fit work must run on Windows. Adoption remains conditional on exact-source/licence verification and focused proof-of-fit. LaRuche v1.7.0 is the fallback. The upstream source remains an audit-only submodule at `upstream/row-bot`; before product implementation it will be converted into a traceable Git subtree inside Assistant_v2 so the complete source lives in the one HLNA repository.
 
 ## Why Row-Bot leads the current shortlist
 
@@ -141,3 +141,14 @@ The exact final reuse boundary, security policy, resource profile and implementa
 ## Current Windows-only development environment
 
 The user's current machine is a fresh Windows environment. Treat Windows as the only available build/test platform until told otherwise. The immediate plan is to clone/init the pinned submodule on Windows, install the exact build-time toolchain in an isolated and reproducible way, run the smallest supported frontend/backend build, and then perform the focused proof-of-fit. Do not require Node 26/npm 12 from the prior machine: the pinned frontend explicitly declares Node >=24.15.0 <25 and npm >=11 <12, and the installer script checks for Node v24.15.0 exactly. Linux/CachyOS packaging and validation are deferred, not dropped.
+
+
+## Current Windows work artifacts
+
+- [Windows development guide](WINDOWS_DEVELOPMENT_SETUP.md)
+- [Windows preflight script](scripts/windows-preflight.ps1)
+- [Dependency licence inventory tool](scripts/audit_dependency_licenses.py)
+- [Pinned source/licence audit](ROW_BOT_V5_4_0_SOURCE_AUDIT.md)
+- [Startup and resource audit](ROW_BOT_STARTUP_AND_RESOURCE_AUDIT.md)
+
+The user currently has access only to Windows. Stage 2 therefore proceeds on Windows; Linux validation is deferred until Linux access returns.
