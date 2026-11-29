@@ -250,7 +250,7 @@ Required benchmark before selection:
 - Disable install-count telemetry and all CUA telemetry. Replace CUA Driver with native OS adapters.
 - Disable host shell by default. Route model-generated code through a fail-closed sandbox; do not silently fall back to host.
 - Retain the Developer shadow-workspace/diff-import UX but replace or harden its Docker sandbox with Windows AppContainer and Linux-native isolation, with explicit CPU/RAM/PID caps.
-- Make learning opt-in, keep deterministic capture cheap, and run LLM reflection only on demand or in configured quiet windows.
+- Keep adaptive learning's cheap structured capture and deterministic correction detection enabled by default, with clear privacy controls. Run diagnosis, proposal drafting and evaluation only on demand or in configured quiet windows.
 - Disable Qwen3.5 9B personal-model training by default. Do not make model fine-tuning necessary for adaptive learning.
 - Use one shared Ollama/llama.cpp provider service. Avoid duplicate local model servers and parallel agent swarms on low-power devices.
 - Package the local inference runtime and download a suitable small model only after user selection; do not require a separately installed Ollama runtime on a fresh machine.
