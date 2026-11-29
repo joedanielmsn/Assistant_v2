@@ -233,7 +233,28 @@ Performance interpretation:
 - The native Rust/Tauri shell is attractive, but its last observed release activity is stale and its security gaps block unchanged adoption.
 - Athen remains a conditional candidate only if upstream maintenance resumes or HLNA is prepared to own a substantial security/feature fork.
 
-## 6. Current resource evidence summary
+## 6. Small-model agent strategy
+
+The known local baseline is a Qwen3.5 2B Q4 model with a 16K context window. The agent architecture must be designed around that constraint rather than assuming a large model.
+
+- Row-Bot's small-context profile activates for context windows at or below 32K. It exposes core tools/bridges and progressively discovers the rest through tool_search/tool_invoke, rather than injecting the entire tool catalog.
+- Qwen3.5 is included in Row-Bot's tool-compatible model families, but the exact 2B variant still needs a focused reliability check on the user's Ollama setup.
+- A third-party benchmark measured Qwen3.5 2B at 70/100 on its tool-use category (20 items; hardware and harness differ from HLNA). Treat this as evidence that small-model tool use is plausible, not proof that it can safely execute complex workflows.
+- A 2026 benchmark paper reports that tool-call accuracy for a 2B model dropped materially as the catalog grew from 1 to 119 tools; a high-recall retrieval method improved the 2B model by 16 percentage points, while a poor retriever did not help. This supports progressive tool discovery, but retrieval recall must be measured.
+- Keep only the relevant few tools and concise schemas in each prompt. The model should discover additional tools by category and then call only the selected ones.
+- Use deterministic code for routing, policy, approval, memory filtering, retries, idempotency and known workflows. The model should interpret intent and fill structured arguments, not decide what is safe.
+- Use one active agent and one inference request at a time on Low Power. Do not load a separate planning model, tool model and reflection model concurrently.
+- Keep memory retrieval bounded (a few relevant memories) and use FTS before embeddings. Keep the context window at the model's proven limit; reserve tokens for tool results and the final response.
+- Break complex work into small, checkpointed steps. If a task exceeds the 2B model's ability, offer an optional stronger local/cloud route rather than silently launching agent swarms.
+- A specialized 2B tool-calling model may be evaluated as a replacement, but not loaded alongside the main model unless a real benchmark proves the gain justifies the memory cost.
+
+Sources:
+- Qwen3.5 2B third-party benchmark: https://openweightsbench.com/models/qwen3-5-2b
+- Tool-catalog scaling and retrieval study: https://d2j16w31g89z0j.cloudfront.net/site/ictc2026/abs/H2-17.pdf
+- Row-Bot small-context and progressive tool discovery: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/agent.py
+- Row-Bot supported model families: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/models.py
+
+## 7. Current resource evidence summary
 
 | Candidate | Published package/footprint evidence | Runtime evidence | Current view |
 |---|---|---|---|
