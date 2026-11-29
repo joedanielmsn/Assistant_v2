@@ -1,290 +1,307 @@
-# HLNA v3 — Product Vision, Architecture & Execution Plan
+# HLNA v3 — Master Product, Architecture & Execution Plan
 
-**Status:** Proposed master plan; source reuse and integration are not yet complete.  
-**Purpose:** Define the product, architecture, reuse strategy, and execution roadmap for HLNA v3.
+**Status:** Revised planning baseline — 29 November 2026  
+**Scope:** Product direction, architectural boundaries, candidate selection, and execution sequence  
+**Implementation status:** Planning only. No candidate code is considered integrated until recorded in the source-reuse register and verified against a pinned upstream revision.
 
-## 1. Executive summary
+## 1. Executive direction
 
-HLNA is intended to be a polished, local-first personal AI assistant for Linux (CachyOS first) and Windows. Its personality should be warm, calm, natural, capable, and approachable— inspired by Helena from ARK, not a robotic or pushy command console.
+HLNA is a polished, local-first personal AI assistant for Linux (CachyOS first) and Windows. Its character should be warm, calm, natural, capable, and approachable, with inspiration from Helena in ARK. It should feel like one coherent desktop companion—not a robotic command console, a collection of unrelated AI apps, or an autonomous system that silently acts without the user's understanding.
 
-The guiding development principle is **reuse first, integrate second, build only where necessary**. Start from mature working software, reuse complete applications or substantial components when practical, and keep custom HLNA code focused on identity, integration, permissions, OS support, resource management, and gaps. Components must remain replaceable when a materially better option is found.
+The central development principle remains:
 
-**Proposed blend**
-- **Pan-Agent:** primary foundation candidate for the desktop assistant and agent backend.
-- **Personal Jarvis:** feature/workflow donor for specialist agents, missions, skills, memory concepts, voice, and delegation.
-- **Nod:** security and computer-use design reference—trust boundaries, approvals, credential handling, and isolation.
-- **sherpa-onnx:** candidate offline speech recognition and synthesis engine.
-- **Screenpipe:** optional screen-awareness candidate, subject to licensing, privacy, performance, and Wayland review.
-- **HLNA-owned layer:** branding, settings, permissions, provider abstraction, process supervision, OS integration, and resource controls.
+> **Reuse mature software wherever it creates a better product; integrate it behind clear HLNA-owned boundaries; write custom code only for the gaps and the experience that makes HLNA distinct.**
 
-This is a plan, not a claim that these projects have already been integrated. Every adopted component must pass a source, compatibility, and license audit before code is copied.
+This is not a commitment to any one framework. A component may be replaced when source inspection and a focused comparison show a materially better fit. Avoid rewriting a working subsystem merely to make every part use the same programming language.
 
-## 2. Product vision and priorities
+### Current strategic recommendation
 
-HLNA should provide useful everyday assistance and increasingly complex task execution while remaining understandable, controllable, private, and efficient.
+1. Keep **Pan-Agent** as a leading whole-application foundation candidate because it may provide the fastest route to a functioning desktop assistant with an existing backend and tools.
+2. Evaluate **Goose / oi-kit** as a serious runtime alternative, especially because its Rust agent-runtime crates may fit a Rust/Tauri host without importing a second desktop application.
+3. Evaluate **Open Interpreter Workstation** for durable goals, workspace boundaries, reconnectable work, and permission profiles.
+4. Use **Nod** primarily as a security architecture reference. Adopt its trust-boundary and approval lessons; do not import its full stack by default.
+5. Use **Personal Jarvis** as a feature/workflow donor for specialist agents, routines, skills, voice, and personal knowledge—not as another complete shell or competing agent engine.
+6. Keep **sherpa-onnx** as an optional offline voice candidate.
+7. Remove **Screenpipe from the required core**. Screen awareness should be a later, optional, opt-in subsystem, and Screenpipe's current licensing and resource costs make it unsuitable as an assumed dependency.
+8. Keep HLNA's identity, policy/permission model, user-facing settings, data ownership, provider abstraction, and task/activity experience under HLNA control.
 
-### Experience
-- Warm, calm, conversational, and approachable.
-- Helpful without excessive enthusiasm, flattery, or pressure.
-- Clear about what it is doing; asks for approval when required.
-- A polished desktop product rather than a developer tool with a chat box.
+No candidate wins based on its README alone. The next engineering decision is a small, focused source and compatibility audit, not a large integration or a long test campaign.
 
-### Priorities
-1. Dependable final product installable by a non-developer.
-2. Local-first operation and local storage by default; cloud is opt-in.
-3. Privacy and user control: no telemetry or product analytics.
-4. Resource efficiency and minimal always-on services.
-5. Useful chat, tools, memory, agents, skills, automation, browser/computer use, and optional voice/screen context.
-6. Linux/CachyOS first, Windows also supported.
-7. Modular, replaceable subsystems.
+## 2. Product goals and non-goals
 
-HLNA should not become a bundle of overlapping AI apps, a cloud-dependent assistant, a silently acting agent, or a system requiring users to install Node, Go, Python, Rust, or Docker just to run the release.
+### Goals
 
-## 3. Reuse candidates and intended roles
+- A dependable desktop assistant installable by a non-developer on a fresh supported OS.
+- Local-first operation, with local data and local models as the default.
+- Ollama as the normal first-run local provider; llama.cpp as an optional alternative; cloud providers only when explicitly configured.
+- Useful chat, memory, tools, specialist agents, long-running missions, skills, routines, and eventually browser/computer use.
+- A clear permission center and understandable activity history.
+- Optional voice and optional screen context, both visibly controllable.
+- Low idle resource use and sensible behavior on modest hardware.
+- Linux/CachyOS first, Windows supported.
+- No telemetry, product analytics, or silent data collection.
+- Replaceable internals without fragmenting the user experience.
 
-### Pan-Agent — primary foundation candidate
-Its Tauri desktop shell and Go backend appear to offer a practical starting point, with an existing agent loop, tools, HTTP API, profiles, schedules, skills, local database functionality, and provider support including Ollama.
+### Non-goals
 
-**Plan:** Audit the authoritative upstream repository, pin a revision, and retain the working Go backend initially if it fits. Do not rewrite it in Rust for language consistency alone.
+- Rebuilding an existing agent framework from scratch.
+- Combining multiple complete assistant applications into one.
+- Running several competing memory databases, agent loops, or browser automation engines.
+- Making Docker, Node, Python, Go, Rust, or developer tooling prerequisites for end users.
+- Continuous screen capture or always-on microphone as a default.
+- Giving an LLM unrestricted authority over the operating system.
+- Treating every possible feature as a launch requirement.
 
-**Risks to resolve:** Linux PC control has X11/XWayland limitations and is not full native Wayland support; review local API authentication/security assumptions, packaging, runtime bundling, release provenance, and current maintenance.
+## 3. Product experience
 
-### Personal Jarvis — feature and workflow donor
-Study its specialist/persistent agents, long-running missions, reusable skills, personal knowledge workflows, task review, voice/wake-word patterns, and delegation.
+HLNA should be conversational first, with a capable workspace around it. The interface should make it easy to understand:
 
-**Plan:** Reuse separable modules only when their code, license, and dependencies make sense. Do not import the whole Python/Electron application and create a second desktop shell, agent engine, memory store, or permission system. Check the exact license for every revision and file.
+- What HLNA knows and where that information came from.
+- What task it is working on and what remains.
+- Which tools or external services it intends to use.
+- What permission is needed and what exact action is being approved.
+- Whether microphone, screen awareness, or background routines are active.
+- How to pause, cancel, review, correct, export, or delete information.
 
-### Nod — security and computer-use reference
-Adopt design lessons: trusted server-side policy enforcement, untrusted model/browser/tool content, approvals bound to exact action arguments, credentials kept out of prompts and untrusted execution, least privilege, isolation, and action history.
+The product should be calm and polished rather than over-animated or excessively chat-centric. A central conversation surface can coexist with an activity/task view, memory and knowledge controls, skills, settings, and permissions.
 
-**Plan:** Use as a design reference and evaluate individual components. Do not import the full heavier stack. Its own computer-use, Docker, Wayland, and security-classification limitations must be considered.
+## 4. Architecture principles
 
-### sherpa-onnx — voice candidate
-Evaluate for offline speech-to-text, text-to-speech, and voice activity detection. Check model and asset licenses separately from the engine license.
+### 4.1 HLNA-owned product layer
 
-### Screenpipe — optional screen awareness
-Consider only as an opt-in feature. Licensing and redistribution terms, Wayland support, privacy, retention, and GPU/CPU impact must be reviewed before adoption.
+HLNA must own:
+- Brand, UI, onboarding, settings, and accessibility.
+- Permission policy and approval UX.
+- Canonical user data contracts and data-management controls.
+- Provider abstraction and model selection policy.
+- Task/activity model and user-visible mission states.
+- Process lifecycle, resource budgets, and OS integration.
+- Integration adapters and compatibility boundaries.
+- No-telemetry policy and release configuration.
 
-Required behavior: off by default; explicit opt-in; visible active/paused state; global pause/disable; local retention and deletion controls; configurable capture scope; resource limits; no hidden recording.
+### 4.2 Desktop shell
 
-### Other projects to study, not automatically integrate
-Nekko Agent, Browser Use, Letta, Sentient, NanoBot, and Open WebUI may offer useful ideas. Do not add another agent engine, memory store, or browser automation stack without a clear, evidence-based need. Review licenses carefully, especially for copyleft projects.
+Preferred direction: **Tauri + React + TypeScript**, with a Rust host for lifecycle, process supervision, secure IPC, OS integration, data paths, settings, and resource coordination.
 
-## 4. Proposed architecture
+This is a preferred boundary, not a reason to discard a better mature shell if the audit shows that retaining an upstream shell materially reduces risk and work. Avoid maintaining two desktop shells.
 
-```
-React + TypeScript — HLNA desktop UI
-              |
-       Tauri / Rust host
-  lifecycle, process supervision, OS
-  integration, permissions, secure IPC,
-  settings/data paths, resource controls
-              |
-       HLNA integration API
-              |
-  Existing agent backend (Pan-Agent/Go
-  candidate initially): agent loop, tools,
-  skills, tasks, schedules, provider calls
-              |
-  +-----------+------------+-------------+
-  |                        |             |
-Model providers       HLNA services    External tools
-Ollama                memory           MCP / browser
-llama.cpp             permissions     OS integrations
-optional cloud        task journal    approved APIs
-voice / screen context
-```
+### 4.3 Agent execution foundation
 
-The exact process boundaries and API must be confirmed during the source audit.
+Do not decide prematurely between a complete existing assistant and a reusable runtime library.
 
-### Desktop and host
-Use Tauri + React + TypeScript for the desktop experience. Keep Rust responsible for lifecycle, child-process supervision, OS integration, permission boundaries, controlled IPC, data locations, startup/shutdown, and resource coordination.
+- **Pan-Agent path:** retain its existing Go backend and useful desktop foundation if its code quality, API, security, license, Wayland limitations, and packaging are acceptable.
+- **Goose oi-kit path:** use the runtime crates behind an HLNA-owned host/UI if the runtime provides the required execution lifecycle, tools, approvals, cancellation, and persistence integration without excessive adaptation.
+- **Open Interpreter path:** reuse only well-bounded workspace/goal/permission components if they fit the chosen runtime and license.
+- **Fallback:** a smaller existing runtime or a minimal HLNA adapter may be preferable to forcing an unsuitable foundation.
 
-### Agent backend
-Initially retain Pan-Agent's Go backend if the audit confirms it is stable and adaptable. Keep its agent loop, tool registry, provider calls, profiles, skills, schedules, and task execution behind stable HLNA interfaces.
+One active agent execution engine only. Other projects may contribute isolated libraries, design patterns, or skills, but not parallel orchestrators.
 
-### Provider abstraction
-HLNA owns the provider interface. Ollama is the primary/default local provider; llama.cpp is an optional alternative; cloud providers are optional and explicitly configured. Discover capabilities such as text, vision, tool calling, structured output, and embeddings. Support role-based model routing when useful, but do not require separate models for every role.
+### 4.4 Providers
 
-### Memory and knowledge
-Use one canonical local memory system, initially SQLite with FTS5 where suitable. Separate conversations, user-approved memories, task history, and indexed knowledge. Provide review, correction, export, and deletion controls. Add vector search only if it demonstrably improves retrieval. Personal Jarvis, Nod, Sentient, and Letta can inform workflows, but HLNA must have one canonical store and API.
+HLNA owns a stable provider interface. Initial priority:
+1. Ollama local provider.
+2. llama.cpp-compatible provider as an optional route.
+3. Optional cloud adapters, disabled until the user configures them.
 
-### Agents, missions, and skills
-Keep one main assistant with bounded specialist agents, long-running missions, reusable skills, visible task states, progress, cancellation, and approval gates. Specialist agents do not receive unrestricted permissions merely by being separate agents.
+Capability discovery should cover text generation, tool calling, structured output, vision, embeddings, and context limits. Route specialist work to another model only when it produces a clear benefit. Do not require multiple models for the first usable release.
 
-### Browser and computer use
-Select **one** primary browser automation engine after comparing Pan-Agent, Nod, and Browser Use. Do not run several competing browser systems. Treat web pages, files, and tool outputs as untrusted. Separate browser actions from OS actions; require approval for sensitive operations; keep credentials outside model context; provide clear pause/stop controls. Test native Wayland, XWayland, and Windows separately and communicate unsupported capabilities honestly.
+### 4.5 Data and memory
 
-### Voice and screen awareness
-Voice is optional and local-first; evaluate sherpa-onnx, starting with push-to-talk and visible microphone/mute state. Wake-word support is conditional on acceptable resource use.
+Use one canonical local data layer. SQLite is the preferred initial choice; FTS5 is a practical first retrieval method. Add vector retrieval only when an evaluated use case justifies its extra complexity and resource cost.
 
-Screen awareness is optional and off by default. It must be visibly controllable, locally retained, deletable, and resource-conscious.
+Keep conversation history, explicit memories, project knowledge, task records, and learned procedures logically distinct. A single API and clear provenance should prevent duplicate or contradictory stores.
 
-## 5. Security and permissions
+### 4.6 Tools, MCP, browser, and OS actions
 
-Permissions are a core HLNA-owned subsystem. Use policy decisions inspired by the candidates:
+Support MCP where it provides a useful interoperability boundary, plus native HLNA adapters where direct integration is safer or simpler. Tool outputs and external content are untrusted input.
 
-- **Safe:** allowed automatically under a narrow, explicit policy.
-- **Monitor:** allowed but recorded and visible.
-- **Ask:** pause for user approval.
-- **Block:** never perform.
+Choose one primary browser automation engine after the source audit. Keep browser actions distinct from OS-level computer control. Do not promise native Wayland automation until proven on supported desktops.
 
-Enforcement must occur outside the LLM. The model cannot grant itself authority. Approvals bind to the exact action and arguments; changed arguments require new approval. Untrusted content cannot authorize actions. Credentials stay out of prompts and untrusted tools. Background agents receive least privilege. Sensitive actions are denied by default until enabled. Users can stop work and inspect an action history. Support undo/recovery only where the underlying operation genuinely permits it.
+## 5. Foundation comparison and decision gate
 
-## 6. Resource and platform strategy
+Read [FOUNDATION_COMPARISON.md](FOUNDATION_COMPARISON.md).
 
-Design for modest hardware, including the planning machine's 16 GB RAM and 4 GB VRAM. Use lazy loading, concurrency limits, idle unloading, minimal always-on services, and no continuous capture by default. Avoid duplicate model servers and heavyweight stacks. Basic chat must continue when optional voice, screen, or automation components are disabled.
+The comparison must inspect actual source, not just feature lists. Evaluate:
+- License and upstream provenance.
+- Maintainer activity and release quality.
+- Architecture and code boundaries.
+- Agent loop and tool contracts.
+- Approval semantics and whether policy is enforced outside the model.
+- Cancellation, timeouts, recovery, and long-running tasks.
+- Session and memory persistence.
+- Provider support, especially Ollama.
+- Browser/computer-use implementation and platform constraints.
+- Linux Wayland/XWayland behavior and Windows support.
+- Packaging and whether a clean installer can bundle dependencies.
+- Resource use and always-on processes.
+- Ease of pinning, patching, updating, and replacing.
 
-### Linux first
-Target CachyOS and common Linux desktops. Evaluate AppImage and native packages. Bundle required runtimes so a fresh install does not require development tools. Wayland capability must be tested and documented.
+### Decision rule
 
-### Windows
-Provide a standalone installer with required runtimes bundled or provisioned by the installer.
+Choose the smallest foundation that can deliver the first dependable HLNA release. A technically elegant runtime is not automatically better than a complete application that already works. Conversely, a complete app is not automatically the best base if it brings security, platform, license, or architectural constraints that HLNA cannot accept.
 
-### Models
-The application should install separately from model downloads. First-run setup can guide users through selecting/downloading a compatible local model; downloads must be visible, optional, and cancellable.
+A focused spike should validate only the highest-risk boundaries: run a local model, execute one low-risk tool, request and enforce an approval, cancel an in-progress action, persist/reopen a session, and confirm the intended packaging path. Reuse upstream tests; avoid broad exploratory testing.
 
-Review signing, update, uninstall, backup, and data-retention behavior. Do not silently introduce telemetry or unwanted update services.
+## 6. Security and permissions
 
-## 7. Licensing and source provenance
+Read [SECURITY_AND_PERMISSIONS.md](SECURITY_AND_PERMISSIONS.md).
 
-Before importing code:
-1. Identify the authoritative repository and pin an exact commit/tag.
-2. Check the license at that revision and for the exact files.
-3. Check bundled assets, models, submodules, and transitive dependencies separately.
-4. Record source paths, modifications, and integration method (copy, vendor, library, process, API, or protocol).
-5. Preserve notices and redistribution obligations.
-6. Document update and replacement paths.
+The permission system is an HLNA-owned product capability. The model cannot grant itself permissions. Policy decisions must be enforced deterministically outside the model and at the tool boundary.
 
-Maintain `THIRD_PARTY_NOTICES.md` and a source-reuse register. Screenpipe and AGPL-licensed candidates require a deliberate licensing decision before distribution.
+Use four user-understandable policy outcomes:
+- **Allow:** narrowly scoped, low-risk operation can proceed.
+- **Log:** operation can proceed under a defined policy and is visible in activity history.
+- **Ask:** execution pauses for approval of the exact action and arguments.
+- **Block:** operation is not available.
 
-## 8. Execution roadmap
+Capabilities should be scoped by tool, workspace, target application, agent, and task where appropriate. Specialist agents inherit no extra authority merely because they are agents. Approval must not silently extend to changed arguments or unrelated future actions.
 
-### Stage 0 — Freeze the plan
-Keep the repository planning-focused. Add this master plan, a source-reuse map, architecture decision log, risk register, and open decisions. **Exit:** plan is committed and reviewable.
+## 7. Agents, missions, and skills
+
+Read [MISSIONS_MEMORY_AND_SKILLS.md](MISSIONS_MEMORY_AND_SKILLS.md).
+
+The user should interact with one main assistant. Specialist agents can be delegated bounded subtasks. Long-running work should be represented as a mission with an objective, plan, steps, status, progress, required permissions, outputs, and recovery information.
+
+Skills should be portable, reviewable packages with instructions, tool requirements, dependencies, configuration, documentation, and declared permissions. Installation and permission grants require user review. A marketplace is a later possibility, not a launch dependency.
+
+## 8. Resource and platform strategy
+
+Read [RESOURCE_AND_PLATFORM_PLAN.md](RESOURCE_AND_PLATFORM_PLAN.md).
+
+Design for a modest laptop with 16 GB RAM and 4 GB VRAM as a practical reference point. Use lazy loading, concurrency limits, idle unloading, and minimal background services. Do not run screen capture, voice recognition, or extra agents continuously by default. Foreground responsiveness takes priority; optional heavy features should be pausable and should back off during gaming or other high-load use.
+
+Linux/CachyOS is the first target, but Linux desktop support must be stated honestly. Distinguish native Wayland, XWayland, and X11 behavior. Windows is also a release target. Fresh-install packaging must bundle or provision required runtimes; end users should not need a development environment.
+
+## 9. Voice and screen awareness
+
+Voice is optional and local-first. Evaluate sherpa-onnx for offline speech recognition, text-to-speech, and voice activity detection. Start with push-to-talk and visible microphone/mute state. Wake-word support is conditional on acceptable idle resource use.
+
+Screen awareness is optional and off by default. It requires explicit opt-in, visible active/paused state, a global pause/disable control, capture scope controls, local retention/deletion controls, and resource limits. Do not make Screenpipe a core dependency. Audit its current license and redistribution terms before any use; older permissively licensed revisions do not automatically grant rights to use current code.
+
+## 10. Privacy, data ownership, and telemetry
+
+- No product analytics or telemetry.
+- Local storage by default.
+- Cloud access is explicit and provider-specific.
+- Secrets must not be stored in prompts, plain logs, or tool outputs.
+- Users can inspect, correct, export, and delete personal memory and task data.
+- Screen and microphone access are separately controlled.
+- Logs should be useful for troubleshooting while minimizing sensitive content.
+- Updates, model downloads, and optional services must be visible and cancellable.
+
+## 11. Source reuse and licensing
+
+Read [SOURCE_REUSE_REGISTER.md](SOURCE_REUSE_REGISTER.md).
+
+Before copying, vendoring, linking, or distributing any component:
+1. Identify the authoritative upstream repository.
+2. Pin the exact commit/tag.
+3. Inspect the license at that revision and the exact files being reused.
+4. Audit bundled assets, models, submodules, and transitive dependencies separately.
+5. Record exact paths, modifications, integration method, and notices.
+6. Document update strategy and replacement path.
+
+Do not assume a GitHub mirror is authoritative if upstream development occurs elsewhere. Do not infer a whole project's license from its README badge. Copyleft, commercial, and mixed-license dependencies require deliberate review before distribution.
+
+## 12. Execution roadmap
+
+### Stage 0 — Planning baseline
+- Keep this repository focused on plans and decisions.
+- Maintain the comparison, source register, security design, mission/memory model, and platform/resource plan.
+- Record decisions and unresolved questions.
+
+**Exit:** implementation team can understand the product and what must be validated before selecting a foundation.
 
 ### Stage 1 — Source and compatibility audit
-Inspect Pan-Agent's authoritative repository and pin a candidate revision. Map desktop shell, Go backend, APIs, database, tools, providers, packaging, tests, and dependencies. Inspect Personal Jarvis and Nod for separable modules and patterns. Evaluate sherpa-onnx, Screenpipe, and browser candidates. Audit licenses and platform requirements.  
-**Deliverables:** `SOURCE_REUSE_MAP.md`, `COMPATIBILITY_AUDIT.md`, `LICENSE_AND_DEPENDENCY_AUDIT.md`, `ARCHITECTURE_DECISIONS.md`.  
-**Exit:** every selected component has a defined role, integration method, license status, and replacement path.
+- Inspect Pan-Agent's authoritative source and pin a candidate revision.
+- Inspect Goose/oi-kit runtime boundaries and examples.
+- Inspect Open Interpreter Workstation for workspace/goal/permission concepts.
+- Review Personal Jarvis and Nod for separable modules and design patterns.
+- Evaluate browser automation options and Wayland constraints.
+- Audit licenses, dependencies, models, and packaging.
 
-### Stage 2 — HLNA foundation and identity
-Establish repo structure and pinned upstream references; apply HLNA identity; define UI/host/backend interfaces; data root; process supervision; settings and permission-center foundation; remove/disable telemetry; establish local provider path.  
-**Exit:** branded HLNA launches and reaches its local backend.
+**Exit:** selected foundation and fallback are supported by source evidence, with explicit integration boundaries.
 
-### Stage 3 — Core assistant and providers
-Integrate Ollama, preserve optional llama.cpp, provider capability discovery, conversation persistence, controlled tool dispatch, errors, cancellation, and task status.  
-**Exit:** user can install, configure a local model, chat, stop generation, and revisit persisted conversations.
+### Stage 2 — Minimal foundation proof
+- Launch the selected desktop shell.
+- Connect one local provider.
+- Complete one simple chat round-trip.
+- Execute one harmless tool through policy enforcement.
+- Demonstrate exact-action approval, cancellation, and persisted session recovery.
+- Confirm a credible Linux packaging route.
 
-### Stage 4 — Permissions, tools, and tasks
-Implement Safe/Monitor/Ask/Block, exact-action approvals, action history, cancellation, tool scopes, low-risk tools, mission states, bounded specialist agents, and skills. Background work uses the same policy engine.  
-**Exit:** approved tasks run with clear status, permissions, and history.
+**Exit:** highest-risk integration assumptions are proven without building the full product.
 
-### Stage 5 — Memory
-Define canonical SQLite schema; separate data categories; add full-text search and user controls; evaluate vector search only if needed.  
-**Exit:** relevant saved context can be retrieved and managed transparently.
+### Stage 3 — HLNA identity and core experience
+- Apply HLNA brand and UX.
+- Establish onboarding, provider settings, data root, and process supervision.
+- Remove/disable telemetry and unwanted background services.
+- Add conversation history, cancellation, error handling, and basic activity state.
 
-### Stage 6 — Browser and computer use
-Select one engine; define trusted boundaries; isolate where practical; label untrusted content; gate sensitive operations; test Wayland/XWayland/Windows; add pause/stop controls.  
-**Exit:** supported tasks work within explicit permissions and documented platform limits.
+**Exit:** a branded, usable local assistant.
 
-### Stage 7 — Voice and screen awareness
-Evaluate sherpa-onnx; start with push-to-talk; visible mic state; consider wake-word only if efficient. Evaluate screen capture as opt-in with indicators, pause/disable, retention, deletion, and performance benchmarks.  
-**Exit:** voice is optional and local; screen awareness is opt-in and controllable.
+### Stage 4 — Trust and useful tools
+- Implement permission center and action history.
+- Add a small set of high-value tools.
+- Add MCP/native adapters with scoped permissions.
+- Implement safe interruption and recovery.
+
+**Exit:** tool use is understandable, bounded, and controllable.
+
+### Stage 5 — Missions, memory, and skills
+- Add durable mission states and restart recovery.
+- Add canonical memory schema and user controls.
+- Add bounded specialist delegation.
+- Add reviewed skill installation and configuration.
+
+**Exit:** HLNA can manage useful multi-step work without losing task state or authority boundaries.
+
+### Stage 6 — Browser/computer use
+- Select one browser engine.
+- Add untrusted-content boundaries and sensitive-action approvals.
+- Validate platform capabilities independently.
+
+**Exit:** documented, permissioned browser workflows on supported platforms.
+
+### Stage 7 — Optional voice and screen context
+- Add local push-to-talk voice if efficient.
+- Evaluate screen awareness as an independent optional module.
+- Benchmark and verify pause, disable, retention, and deletion controls.
+
+**Exit:** optional context features do not compromise privacy or basic responsiveness.
 
 ### Stage 8 — Packaging and release
-Bundle required runtimes; build Linux and Windows installers; verify fresh-install behavior; implement upgrade/uninstall/data-retention behavior; local troubleshooting logs; user documentation.  
-**Exit:** a non-developer can install and launch on supported fresh systems without development runtimes.
+- Build CachyOS/Linux and Windows installers.
+- Bundle/provision required runtime dependencies.
+- Verify fresh-install, upgrade, uninstall, and data-retention behavior.
+- Provide clear troubleshooting and recovery instructions.
+
+**Exit:** non-developers can install and use HLNA on supported systems without developer prerequisites.
 
 ### Stage 9 — Refinement
-Improve design, accessibility, personality, voice, model routing, performance, and replace weak components when evidence supports it.  
-**Exit:** HLNA meets agreed requirements and is comfortable for everyday use.
+- Improve design, accessibility, personality, performance, model routing, and reliability.
+- Replace weak components when evidence supports it.
 
-## 9. Testing philosophy
+## 13. Testing philosophy
 
-Avoid repeating long, low-value test cycles. Prefer mature upstream projects and reuse their checks. Run focused integration checks at boundaries. Prioritize installation, startup, local chat, persistence, permissions, cancellation, critical tools, security-sensitive paths, data migration, and installers. Automate repeatable checks. Do not skip security or release-critical testing. When user action is required, provide one consolidated command batch and explain the expected result.
+Minimize low-value repeated testing, not essential validation. Prefer upstream-tested software and focused integration checks. Automate repeatable checks and consolidate user-run commands into large, clear batches.
 
-## 10. Repository documentation layout
-
-```
-Assistant_v2/
-├── README.md
-├── HLNA_v3_MASTER_PLAN.md
-├── SOURCE_REUSE_MAP.md
-├── COMPATIBILITY_AUDIT.md
-├── LICENSE_AND_DEPENDENCY_AUDIT.md
-├── ARCHITECTURE_DECISIONS.md
-├── SECURITY_AND_PERMISSIONS.md
-├── RESOURCE_AND_PERFORMANCE_PLAN.md
-├── PLATFORM_AND_INSTALLER_PLAN.md
-├── TESTING_STRATEGY.md
-├── ROADMAP.md
-└── THIRD_PARTY_NOTICES.md
-```
-
-For each reused component, record project, authoritative repository, pinned revision, license, exact paths, role, integration method, dependencies, modifications, tests, limitations, and replacement strategy.
-
-## 11. Risks and mitigations
-
-| Risk | Mitigation |
-|---|---|
-| Pan-Agent does not fit | Audit before committing; retain boundaries and fallback options. |
-| Wayland limitations | Treat Wayland as a release requirement; test early and report limits honestly. |
-| Duplicate frameworks | One agent engine, memory store, policy engine, and browser engine. |
-| License incompatibility | Audit exact revisions, files, models, and dependencies before reuse. |
-| Heavy runtime requirements | Bundle only necessary runtimes; avoid making Docker/developer tools mandatory. |
-| Weak permission enforcement | Deterministic policy outside the model; exact approvals; least privilege. |
-| Screen-capture privacy | Off by default; visible controls; local retention and deletion. |
-| Resource pressure | Lazy loading, concurrency limits, idle unloading, performance budgets. |
-| Upstream changes | Pin revisions, maintain patches, update deliberately. |
-| Testing burden | Focused integration checks and consolidated user actions. |
-
-## 12. Established project preferences
-
-- HLNA v3 is the active product direction; v1/v2 are reference material, not the current implementation target.
-- VS Code; guided workflow; assistant should handle most research and implementation.
-- Prefer free tools and avoid paid development services.
-- Reuse mature open-source projects; minimize custom code.
-- Replace components when a substantially better option is found.
-- Linux/CachyOS first; Windows also supported.
-- Local-first, resource-efficient; Ollama default, llama.cpp optional.
-- No telemetry or product analytics.
-- Visible settings and permission center.
-- Screen awareness must be optional and visibly controllable.
-- Fresh-install users should not need development runtimes.
-- Minimize unnecessary progress updates and repeated manual testing.
-- Do not rewrite a working backend without a compelling reason.
-
-## 13. Open decisions for the audit
-
-1. Exact Pan-Agent revision and authoritative upstream.
-2. Retain or replace parts of its desktop shell.
-3. Which Pan-Agent subsystems need wrappers or patches.
-4. Which Personal Jarvis modules are truly separable.
-5. Which Nod patterns/components can be adopted directly.
-6. Best single browser engine for required platforms.
-7. Practical native Wayland capability boundary.
-8. Suitable sherpa-onnx models and licenses.
-9. Screenpipe redistribution, privacy, Wayland, and performance suitability.
-10. Best first Linux installer format.
-11. Minimum useful initial tools and specialist agents.
+Release-critical checks must include clean install/startup, local chat, persistence, permission enforcement, cancellation, critical tool paths, data migration, uninstall/data retention, and platform packaging. Security-sensitive paths cannot be waived merely to save time.
 
 ## 14. Immediate next actions
 
-1. Inspect the current `Assistant_v2` repository and preserve existing work.
-2. Inspect Pan-Agent's authoritative source and choose a candidate revision.
-3. Create a file-by-file reuse map for backend, desktop, providers, tools, database, and packaging.
-4. Audit Personal Jarvis and Nod for reusable code and patterns.
-5. Compare browser engines and investigate Wayland constraints early.
-6. Audit licenses, models, dependencies, and installers.
-7. Record evidence-based architecture decisions.
-8. Begin integration only after the smallest viable foundation is selected.
-
-**Do not merge all candidate repositories together.** Establish the smallest working HLNA foundation first, then add capabilities behind clear interfaces.
+1. Complete the source-level comparison in [FOUNDATION_COMPARISON.md](FOUNDATION_COMPARISON.md).
+2. Pin Pan-Agent's authoritative upstream and a candidate revision; do not assume the GitHub mirror is the source of truth.
+3. Inspect Goose oi-kit APIs for operation lifecycle, approvals, cancellation, storage hooks, and tool registration.
+4. Inspect Open Interpreter Workstation for reusable workspace and durable-goal boundaries.
+5. Confirm which Personal Jarvis modules are separable and which are coupled to its app.
+6. Turn Nod's trust-boundary lessons into HLNA policy requirements, not an automatic code dependency.
+7. Audit current Screenpipe license and resource/platform suitability; keep it optional.
+8. Record a selected foundation, fallback, and reasons in the decision log before implementation.
 
 ## 15. Definition of success
 
-HLNA succeeds when a non-developer can install it on supported fresh Linux/Windows systems; local chat and persistence work on modest hardware; tools and agents operate through clear permissions; sensitive actions require approval; platform limitations are honestly communicated; voice and screen awareness are optional; telemetry is absent; users can understand, control, export, and delete their data; and the result feels like one coherent HLNA product.
+HLNA succeeds when a non-developer can install it on supported fresh Linux/Windows systems; local chat and persistence work on modest hardware; tools and agents operate through clear permissions; sensitive actions require approval; platform limits are communicated honestly; voice and screen awareness are optional; telemetry is absent; users can inspect and control their data; and the result feels like one coherent, calm, capable HLNA product.
 
 ---
 
