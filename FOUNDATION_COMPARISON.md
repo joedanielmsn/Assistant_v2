@@ -309,3 +309,33 @@ Keep Nod as a security design reference: server-side policy, secrets outside mod
 6. Select one foundation and one fallback; only then begin product integration.
 
 **No application code has been changed or merged as part of this audit.**
+
+
+## Windows-first execution update — 29 November 2026
+
+The user's currently available development environment is Windows, so the first proof-of-fit and first usable HLNA milestone should target Windows. CachyOS/Linux remains a required platform; defer hands-on Linux/Wayland validation until the user regains access to that machine.
+
+### New evidence: Interpreter Workstation computer-use platform split
+
+The current Workstation source registers its Computer Use driver on Windows, macOS, and Linux. Its platform description identifies Windows UI Automation for Windows and X11 plus accessibility for Linux. This makes Workstation more relevant to the immediate Windows-first proof than the earlier high-level platform uncertainty suggested, while leaving the CachyOS/Wayland question unresolved.
+
+The inspected package.json reports public version 0.2.270, Node >=22 <23, pnpm >=9 <11, and a build chain that includes Bun, Rust/Cargo, Git submodules, and downloaded runtime assets. Its own scripts include Windows-specific CUA smoke tests and Windows workspace tooling. This is evidence of real Windows investment, but the toolchain and runtime downloads remain a substantial adaptation/build cost.
+
+### Revised first proof sequence
+
+1. On Windows, launch the candidate using its documented release/build path.
+2. Connect to a local Ollama instance and complete a basic chat round-trip.
+3. Run one harmless, read-only tool.
+4. Verify that a sensitive tool cannot execute before an explicit approval.
+5. Change the arguments and verify the old approval no longer authorizes the changed action.
+6. Cancel an in-progress operation and inspect child-process behavior.
+7. Persist and reopen the session.
+8. Confirm an installer or credible fresh-install bundling route.
+9. Record idle and active resource use on the available Windows hardware.
+10. When CachyOS access returns, repeat only the platform-specific packaging and desktop-control checks, including explicit X11/XWayland/Wayland distinctions.
+
+Do not run a full feature build or broad test suite merely to compare candidates. Reuse upstream Windows tests and release artifacts where possible; the first spike should answer the highest-risk integration questions.
+
+### Rubric sequencing
+
+For the immediate Windows-first decision, raise Windows support and packaging to the top tier of practical criteria for the first milestone. Keep Linux/Wayland compatibility as a release gate rather than treating its temporary inability to test as a negative score. Unknowns remain unknown until inspected.
