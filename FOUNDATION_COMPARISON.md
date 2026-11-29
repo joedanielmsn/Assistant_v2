@@ -1,4 +1,4 @@
-# Foundation Comparison — HLNA v3
+# Foundation Comparison — HLNA
 
 **Status:** Research shortlist; no foundation selected yet  
 **Last reviewed:** 29 November 2026  
@@ -6,17 +6,23 @@
 
 ## 1. Decision summary
 
+**No foundation selected.** The current whole-assistant shortlist is LaRuche and Sentient; Conduit is a strong desktop trust-boundary/workspace reference but not a complete personal assistant. Pan-Agent and JARVIS remain selective component/Windows references. Operance, Touri and Arapuca are focused action/isolation references. Goose/oi-kit and Interpreter Workstation remain earlier research candidates, not current leading recommendations.
+
 | Candidate | Best potential role | Current recommendation |
 |---|---|---|
-| Pan-Agent | Complete Tauri/React desktop + Go backend | Whole-app finalist; security and Wayland gaps need review |
-| Interpreter Workstation | Complete Electron workstation + OIX runtime | Whole-app finalist; strong workspace/approval design, heavier stack |
-| Goose / oi-kit | Reusable Rust agent runtime | Leading embeddable-runtime candidate; HLNA supplies policy/storage |
-| Nod | Security architecture and computer-use patterns | Design reference; avoid importing full stack initially |
-| Personal Jarvis | Specialist agents, routines, voice, knowledge workflows | Feature donor; inspect exact repository/revision |
-| SenClaw | Rust/local-first architecture inspiration | Watchlist / compare selectively |
+| LaRuche | Complete Rust/Tauri personal assistant | Serious whole-app candidate; permission semantics and direct MCP/CLI dispatch require security-core replacement |
+| Sentient | Complete personal assistant with shared approval loop | Serious candidate/reference; AGPL-3.0-only, alpha, plan-level task consent and unattended-route gaps require resolution |
+| Conduit | Rust-owned desktop trust boundary and workflow workspace | Security architecture reference or conditional shell base; not a complete personal assistant |
+| Pan-Agent | Tauri/React + Go app and Windows automation | Selective donor; bot approval bypasses and Wayland gaps |
+| JARVIS | Windows assistant UX and native automation | Windows-only reference; approval gaps and no polished installer |
+| Operance | Typed OS action registry | Narrow action-layer reference; KDE-focused and MCP confirmation flaw |
+| Touri | Isolated coding-agent workspace | Sandbox/workspace reference, not general assistant |
+| Arapuca | Cross-platform process sandbox | Promising Apache-2.0 candidate; too new for trust without Windows/Linux integration tests |
+| Goose / oi-kit | Agent runtime | Earlier candidate; retain only if renewed comparison shows a clear advantage |
 | sherpa-onnx | Offline voice primitives | Optional subsystem candidate |
 | Screenpipe | Screen context capture | Not core; optional only after licensing/performance review |
-| Taurus AI Shell / Zanto | Small Rust/Tauri agent experiments | Experimental references, not foundation choices |
+
+See [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md), [SANDBOX_RUNTIME_RESEARCH.md](SANDBOX_RUNTIME_RESEARCH.md), and [UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) for the latest source-level evidence.
 
 ## 2. Pan-Agent
 
