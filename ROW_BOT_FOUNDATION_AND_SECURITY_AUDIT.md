@@ -110,7 +110,7 @@ Person-only classes include actions such as posting/sending in the user's name, 
 
 ## 6. Adaptive learning and memory
 
-The learning system is a strong fit for HLNA's original goal.
+The learning system is a particularly strong fit for HLNA's original goal. A deeper pass through corrections, diagnosis, held-out evaluation and the quiet-hours runner found a more sophisticated lifecycle than a generic memory-summary loop.
 
 - Learning is a separate module with a pause/enable setting and ask-first application mode.
 - Capture hooks observe model calls, tool calls, approval events, retries and channel senders. They enqueue lightweight records; a background writer handles serialization, redaction and persistence away from the active agent turn.
@@ -120,6 +120,12 @@ The learning system is a strong fit for HLNA's original goal.
 - Held-out decisions are kept out of training/drafting evidence.
 - The learning subsystem is lazily imported only when enabled. Experimental practice, quick questions and strategy trials have a separate switch.
 - Current defaults enable learning and provide a monthly model-call budget. HLNA should ask during onboarding or make learning opt-in, with clear pause, inspect, export and delete controls.
+- Correction detection is deterministic and deliberately conservative: it recognizes clear correction openings, excludes ambiguous or withdrawn corrections, waits for the conversation to settle, and does not call a model for this detection step.
+- Every second confirmed correction with an accepted redo/reference is held out from drafting/training, in chronological order. Held-out decisions and their corrected actions become hidden evaluation cases; imported partial-history evidence is not used as exact training or held-out evidence.
+- Nightly diagnosis groups corrections, stops, retries, approval denials and repeated failures by work type. It leaves held-out examples out, deduplicates prior rejected/used proposals, and uses one default-model call per issue at the lowest effort to draft a lesson, behaviour, skill create/patch, training proposal, or wait for more examples.
+- Drafts are not used immediately. They go through a separate evaluation worker that runs the real agent runtime against a throwaway data folder and fake app/tool fixtures. On Windows the worker uses a private kill-on-close Job Object; elsewhere it uses its own process group. Credentials are passed through stdin into an in-memory keyring rather than written to the worker's disk/logs.
+- The quiet-hours runner checks once per minute, performs diagnosis/testing only when the user is inactive, and stops before the next model call when the person returns or learning is paused. Personal-model training requires the separate Train during quiet hours setting, installed training engine/weights, an available dataset and idle conditions.
+- The monthly learning model-call budget defaults to two million tokens; zero disables learning model calls. Local model calls are not counted against this hosted-token budget. This is a useful control, but HLNA should add a separate local compute/time budget so local reflection cannot monopolize a small GPU.
 - The personal-model training path targets Qwen3.5 9B by default and can use local or hosted training routes. It is optional and not appropriate as a default on the known 4 GB VRAM hardware.
 - The broader memory system includes SQLite, vector retrieval/FAISS, knowledge graph and periodic extraction/refinement. Background memory extraction runs while idle and stops when the user returns. This should be made less frequent or manual on low-power profiles.
 
@@ -183,6 +189,12 @@ It is **not selected yet**. The decisive unknown is runtime performance on modes
 - Developer sandbox runtime: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/developer/sandbox_runtime.py
 - Computer-use policy: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/computer_use/policy.py
 - Computer-use service: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/computer_use/service.py
+- Learning correction detection: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/learning/corrections.py
+- Held-out evaluation: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/learning/holdout.py
+- Nightly diagnosis: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/learning/diagnosis.py
+- Learning evaluation worker: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/learning/eval_worker.py
+- Quiet-hours runner: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/learning/runner.py
+- Learning spend budget: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/learning/spending.py
 - Learning capture: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/learning/capture.py
 - Learning store: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/learning/store.py
 - Learning settings: https://github.com/siddsachar/row-bot/blob/main/src/row_bot/learning/__init__.py
