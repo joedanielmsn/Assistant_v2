@@ -317,3 +317,12 @@ Other newly identified candidates (xopc, Thoth, SenClaw, Nekko Agent, zanto) are
 ### LaRuche Linux/Wayland dependency correction
 
 The inspected Cargo.lock pins enigo 0.6.1 and xcap 0.9.8. enigo is declared without its optional Wayland/libei features; the lockfile includes X11 dependencies but no Wayland/libei backend. XCap's Wayland capture path is marked incomplete. Therefore the current Linux desktop-control build is X11-based, not native Wayland. On CachyOS KDE Wayland, XWayland apps may be reachable but native Wayland apps and reliable screen capture are not established. A portal/libei backend must be separately implemented and tested.
+
+
+## Third-wave source audit — 29 November 2026
+
+JARVIS (MIT) is a broad Windows-only Tauri/Rust/Python personal assistant with 99 tool specs, Ollama, voice, memory, agents, browser/computer control and workflows. Its own 14 Nov manual report tested 50 real requests: 39 passed, 6 partial and 5 failed (two due to unconfigured connectors). It has no installer and requires Git/Python/Node/Rust/VS Build Tools. Central permission decisions are used by chat and Live Voice, and external-agent requests are forced to Ask. However type_text, press_keys, clipboard_set and web_click have default auto risk and are missing from the permission capability map. web_type only becomes send_data_out after a private read. This is a material safety gap in the keyboard/browser action layer. Strong UX reference, not safe foundation unchanged.
+
+Operance (MIT) is a typed deterministic action engine with schema validation, closed registry, risk tiers, policy, audit/undo and a KDE Wayland adapter. Fedora KDE Wayland is the only verified release target; Windows/macOS are scaffolds. MCP calls pass through validation/policy, but the MCP control tool operance.confirm_pending directly executes the pending plan. An MCP caller can therefore confirm its own pending action unless human-origin confirmation is proven separately. It is a specialist Wayland action-layer reference, not a complete assistant. CachyOS must be tested.
+
+Touri (Apache-2.0) is a Tauri/Rust/Bun/React persistent coding-agent manager. It provides workspace-write approvals, optional rootless container machines, per-thread MCP tokens, opt-in computer control with kill switch, browser takeover and secure short-lived single-use file grants. It is not an Ollama-first general assistant. Reuse for an isolated coding-agent subsystem, not the core.
