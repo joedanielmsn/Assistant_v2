@@ -7,11 +7,11 @@
 **Exit:** One authoritative product direction; no stale repo split or conflicting platform priority.
 
 ## Stage 1 — Finish foundation and license selection
-**Work:** Complete source-level comparison of Row-Bot, LaRuche, Sentient and Athen as whole-assistant candidates, with PicoClaw as a possible lightweight Go agent backend and Conduit/Plumbq as trust-boundary references. Compare Pan-Agent/JARVIS and focused adapters selectively. Inspect all invocation paths, approvals, sandboxing, Windows-first packaging, local-model/runtime bundling, Ollama tool calling on target hardware, idle/active resource profiles, maintenance burden, and exact licenses.  
+**Work:** Complete source-level comparison of Row-Bot, LaRuche, Sentient and Athen as whole-assistant candidates, with PicoClaw as a possible lightweight Go agent backend and Conduit/Plumbq as trust-boundary references. Compare Pan-Agent/JARVIS and focused adapters selectively. Inspect all invocation paths, approvals, sandboxing, Windows-first packaging, local-model/runtime bundling, Ollama tool calling on target hardware, idle/active resource profiles, maintenance burden, and exact licenses. Compare Qwen3.5-2B, Toolcall-2B and BotPsy-0.8B on the same target hardware; BotPsy is restricted to synthetic/non-sensitive evaluation because its model card excludes personal and sensitive information.  
 **Exit:** One evidence-backed foundation recommendation with pinned source revision, integration boundaries, replacement plan, license implications and known gaps. Present the major decision to the user before integrating a foundation.
 
 ## Stage 2 — Focused Windows proof of fit
-**Work:** On Windows, build the smallest proof using the selected upstream foundation: launch, connect Ollama, complete a chat, run one harmless read-only tool, prove broker-mediated exact approval, prove denial, cancel an operation, persist/reopen a session, and produce a development build. Reuse upstream tests; avoid broad test cycles.  
+**Work:** On Windows, build the smallest proof using the selected upstream foundation: launch, connect Ollama, complete a chat, run one harmless read-only tool, prove broker-mediated exact approval, prove denial, cancel an operation, persist/reopen a session, and produce a development build. Validate 32K Agent Mode and model tool quality, and compare the selected Qwen/Toolcall/BotPsy route without running models concurrently. Reuse upstream tests; avoid broad test cycles.  
 **Exit:** Highest-risk assumptions are proven and the integration route is viable. Do not expand scope during this stage.
 
 ## Stage 3 — Monorepo application foundation
