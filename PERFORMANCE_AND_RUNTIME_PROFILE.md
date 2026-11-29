@@ -246,6 +246,7 @@ The known local baseline is a Qwen3.5 2B Q4 model, currently configured at 16K. 
 - Use one active agent and one inference request at a time on Low Power. Do not load a separate planning model, tool model and reflection model concurrently.
 - Keep memory retrieval bounded (a few relevant memories) and use FTS before embeddings. Keep the context window at the model's proven limit; reserve tokens for tool results and the final response.
 - Break complex work into small, checkpointed steps. If a task exceeds the 2B model's ability, offer an optional stronger local/cloud route rather than silently launching agent swarms.
+- Row-Bot estimates tokens at roughly four characters per token and does not calibrate this estimate for local Ollama because its prompt_eval_count is cache-dependent. For a 32K local agent window, use the model's exact tokenizer where practical or retain a conservative safety reserve; measure the real initial prompt and tool-result budget.
 - A specialized 2B tool-calling model may be evaluated as a replacement, but not loaded alongside the main model unless a real benchmark proves the gain justifies the memory cost.
 
 Sources:
