@@ -99,3 +99,8 @@ The deep source audit changed the relative safety assessment:
 - Conduit has a stronger Rust trust boundary, fail-closed MCP consent and Windows workflow confinement, but is a workspace rather than a full assistant and confinement has known limitations.
 
 Next: evaluate integration cost for (A) LaRuche runtime + new broker, (B) Sentient runtime + safe execution backend + new desktop distribution, and (C) Conduit shell/trust boundary + assistant runtime + OS adapters. Check license compliance, fresh-install packaging, resource use on target hardware, and native Wayland. Do not select or copy source until one route wins on total engineering and maintenance cost, not feature count.
+
+
+## Updated candidate evaluation criteria — 29 November 2026
+
+Installer size is no longer a major optimization target. The user's requirement is that HLNA should not take a performance hit during use. Evaluate package size as a secondary convenience factor only. Prioritize measured or credible runtime performance: idle CPU/RAM, startup, UI and action latency, local inference VRAM/RAM and throughput, background voice/indexing/screen-awareness costs, gaming impact, and concurrent tasks. A larger bundled application/runtime is acceptable if it improves fresh-install reliability without materially degrading runtime performance.
