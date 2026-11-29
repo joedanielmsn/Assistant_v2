@@ -45,6 +45,14 @@ The risk engine uses fast rules first, then an LLM fallback for ambiguous extern
 - The Windows sandbox uses AppContainer and Job Objects and creates a per-execution AppContainer profile. This is promising for fresh-Windows isolation without Docker. It needs deeper review of ACL grant failure handling, process-tree/child behavior, resource limits, cleanup after abnormal termination, inherited environment/handles, network capabilities and adversarial tests.
 - The sandbox exposes an explicit direct-execution level. HLNA must ensure untrusted model-generated code can never reach it through fallback or configuration mistakes.
 
+### Packaging, local models and optional voice
+
+- Current Tauri config is version 0.6.2. The release workflow builds Windows MSI and NSIS installers, plus Linux deb/rpm/AppImage. It fetches and bundles Nushell as an external sidecar.
+- The Tauri bundle declares only the Nushell sidecar and the Pipecat runner Python script as extra resources. It does not bundle Ollama or llama.cpp. The Ollama adapter connects to localhost:11434 and the llama.cpp adapter connects to a separately running llama-server at localhost:8080. Thus, the current release does not meet HLNA's fresh-Windows-install requirement for a ready-to-use local model runtime.
+- The app manifest enables the bundled-embeddings feature by default. The embedder itself is lazy: its ONNX session and model weights load/download only when selected and first used. Upstream documents weight sizes of about 270 MB, 530 MB and 1.2 GB across its three tiers. This is a good lazy-loading pattern, but it means the README's roughly 30 MB native-binary claim should not be treated as the full installed footprint.
+- The voice component is an optional outbound telephony subsystem, not a demonstrated offline push-to-talk assistant. Its first-use pipeline installs a portable Python runtime and then downloads Pipecat plus Deepgram, ElevenLabs, Cartesia, Twilio, OpenAI, Anthropic and Google extras, as well as pyngrok, FastAPI and Uvicorn. This can be kept modular, but it is not a lightweight offline voice stack.
+- The Tauri config does not explicitly specify an offline WebView2 runtime installer mode. The exact fresh-Windows behavior should be checked against the pinned Tauri bundler version and a clean Windows VM before treating the installer as prerequisite-free.
+
 **Assessment:** Add Athen to the whole-assistant shortlist as the strongest lightweight native candidate found in this pass. Do not select it yet. Its specialized file, messaging and package gates are valuable references, but direct MCP dispatch without observed generic base-risk enforcement and unsandboxed fallback after sandbox failure are blockers for unchanged adoption. The lightweight shell/runtime is promising; the security core would need hardening or replacement.
 
 ## 2. Row-Bot (formerly Thoth) — feature and adaptive-learning reference
