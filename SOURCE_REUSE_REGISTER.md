@@ -21,6 +21,7 @@ A repository-level license does not automatically cover every asset, model, subm
 
 | Project | Candidate role | Current status | Key checks |
 |---|---|---|---|
+| Athen | Lightweight Rust/Tauri whole-assistant runtime | Whole-app finalist; not selected | Alpha maturity, exact-action approval routes, Windows AppContainer, Ollama fit, idle/active footprint, feature gaps |
 | Pan-Agent | Complete Tauri/React + Go desktop/backend | Whole-app finalist; not selected | Canonical GitLab source, security hardening, API boundary, Wayland, packaging, license |
 | Goose / oi-kit | Embeddable Rust agent runtime | Runtime finalist; not selected | Crate stability, approval operation, cancellation, storage integration, Ollama, license |
 | Interpreter Workstation | Complete Electron workstation + OIX runtime | Whole-app finalist; not selected | Wayland, resource footprint, build chain, OIX pinning, workspace/approval policy, dependency licenses |
@@ -31,6 +32,10 @@ A repository-level license does not automatically cover every asset, model, subm
 | Screenpipe | Screen capture/context | Not core; optional only | Current license, commercial redistribution, privacy, Wayland, CPU/RAM/GPU impact |
 | Browser Use | Browser automation | Candidate for comparison | License, isolation, browser support, resource use, integration surface |
 | Taurus AI Shell / Zanto | Experimental Rust/Tauri patterns | Reference only | Maturity, maintenance, security, exact licenses |
+
+| Row-Bot | Broad personal-assistant feature and learning reference | Do not adopt wholesale as lightweight foundation | Runtime footprint, Python dependency graph, telemetry removal, exact learning subsystem boundaries |
+| Sinapsis | Deterministic cross-session learning design | Archived; design reference only | No code reuse planned; adapt model-free pattern detection concepts |
+| DreamCycle | Guarded memory/training/evaluation lifecycle | Optional advanced-learning reference | Alpha, PostgreSQL/pgvector and optional heavy LoRA stack; not core |
 
 ## 3. Initial integration policy
 
