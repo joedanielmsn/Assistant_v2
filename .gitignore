@@ -1,0 +1,34 @@
+# Local environments and dependency caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+node_modules/
+.pnpm-store/
+.yarn/cache/
+
+# Build and test outputs
+build/
+dist/
+out/
+coverage/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Generated reports and local artifacts
+artifacts/*
+!artifacts/.gitkeep
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
