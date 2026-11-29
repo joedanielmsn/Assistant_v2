@@ -24,6 +24,7 @@ The important unresolved question is runtime footprint. The project has explicit
 - Windows installer: approximately 434 MB.
 - Linux release archive: approximately 819 MB.
 - macOS installer: approximately 651 MB.
+- The Windows installer is a self-contained per-user Inno Setup package with no internet downloads at install time. It bundles embedded Python and preinstalled packages; Ollama remains external/optional. Playwright Chromium is not bundled by default: Browser Automation uses installed Chrome/Edge or a user-selected Install/Repair download. Kokoro TTS model weights download on first use (about 170 MB).
 - Source setup uses Python 3.12/3.13, uv, Git and Node 24.15+. The packaged Windows app bundles its Python/Node application runtime and frontend assets, reducing fresh-install prerequisites.
 - Windows desktop uses pywebview and a native host/tray surface. Linux can use a browser or native pywebview when the required GTK/Qt environment is available. CachyOS KDE should be tested with its Qt stack rather than assumed compatible.
 - Local model support includes Ollama and other OpenAI-compatible/local backends. The application does not bundle Ollama or llama.cpp itself; HLNA must package/manage one local model runtime if fresh-install, no-prerequisite operation is required.
