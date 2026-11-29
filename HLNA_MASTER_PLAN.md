@@ -383,3 +383,13 @@ Hermes Agent / Desktop has been added as a high-priority Windows-first candidate
 The project's own security policy explicitly says OS-level isolation is the only security boundary against an adversarial LLM. Its default terminal backend is host execution; terminal-only sandboxing does not contain code execution, MCP subprocesses, plugins, hooks or skills. Whole-process wrapping requires Docker/Compose or NVIDIA OpenShell. Hermes's approval UX and unattended fail-closed behaviors are useful references, but its in-process approval heuristics must not become HLNA's security kernel.
 
 **Planning consequence:** compare Hermes and LaRuche as Windows desktop/runtime candidates, while retaining an HLNA-owned capability broker and fail-closed sandbox strategy as independent requirements. Do not select or fork either before a packaging, resource, execution-route and license review. Detailed evidence: [HERMES_AGENT_DESKTOP_FOUNDATION_AUDIT.md](HERMES_AGENT_DESKTOP_FOUNDATION_AUDIT.md).
+
+## 16. Full-feature ambition and adaptive resource management
+
+The complete planned capability vision remains in scope. Do not remove voice, screen awareness, computer control, browser automation, adaptive learning, memory, MCP, agents, tasks, messaging, integrations, or scheduling solely to reduce idle resource use. The requirement is to make capabilities available without keeping every subsystem active simultaneously.
+
+The preferred direction is one shared agent loop and provider/model scheduler, with optional capability workers activated on demand. A central resource coordinator should bound local inference concurrency, background work, process count, model loading, and optional subsystem lifetimes. Foreground responsiveness takes priority; background learning and maintenance must yield or pause.
+
+Adaptive learning should be evidence-backed and inspectable: corrections become candidate lessons; preferences and user-model insights retain provenance and confidence; confirmed user information is protected from silent rewriting; repeated successful workflows can become reviewable skills. Prefer structured storage, deterministic retrieval, and occasional small-model calls over continuous LLM analysis or routine fine-tuning.
+
+Read [ADAPTIVE_LEARNING_AND_RESOURCE_ARCHITECTURE_AUDIT.md](ADAPTIVE_LEARNING_AND_RESOURCE_ARCHITECTURE_AUDIT.md) for the new candidate findings, Sentient/Thoth/Nova/Gecko assessment, learning design, lifecycle architecture, and hardware-fit criteria. The known 16 GB RAM / 4 GB VRAM reference laptop remains the practical baseline. No foundation has been selected and no source code has been copied.
