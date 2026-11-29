@@ -241,3 +241,16 @@ The GitHub mirror's current main HEAD is still the 30 Apr 2026 commit; v0.6.6 is
 Workstation v0.2.270 Windows installer: 831,623,816 bytes (~793.1 MiB). Source audit confirms Windows excludes Qwen ASR bundling (Windows voice uses Moonshine), so the large installer is not explained by a bundled Qwen model. The build pins OIX rust-v0.0.65; the corresponding Windows x64 OIX package archive is 249.7 MiB compressed and includes the runtime package's binaries and Codex support structure. The installer also includes pdfcpu, JS REPL, browser-extension relay, simple-interface runtime and their dependencies, plus Electron app assets.
 
 A bootstrap installer could defer OIX/auxiliary runtime downloads until first use, reducing initial installer size but not total downloads or installed disk footprint. Removing OIX would mean replacing the agent runtime, not just trimming packaging. No measured slim package exists yet. Keep Workstation as a policy/runtime reference rather than the lightweight default candidate.
+
+
+## Addendum — Pan-Agent desktop tool exposure versus backend capability (29 November 2026)
+
+Frontend and gateway source trace:
+- desktop/src/screens/Chat/Chat.tsx sends messages, stream=true and optional session_id to /v1/chat/completions. It does not include a tools array.
+- internal/gateway/chat.go accepts an optional Tools array in chatRequest and passes it to Client.ChatStream.
+- internal/llm/client.go serializes the supplied Tools array as-is; it does not auto-populate the registry.
+- /v1/tools and the /tools slash command list registered tools, but the catalog does not add schemas to the LLM request. The tool-toggle handler is 501 Not Implemented.
+- Therefore 24 registered names are not proof that the stock desktop chat currently exposes all 24 to the model. The backend approval flaw remains relevant to API callers that supply tool definitions: only five names are gated, and other registered names dispatch directly.
+- runAgentLoop currently passes nil tool definitions, but its direct-dispatch code would bypass executeToolCall if a provider nevertheless returned tool_call events.
+
+Use three separate terms in future reviews: registered/catalogued tools, tools supplied by a client, and tools actually dispatched. The earlier audit's broad phrase "main desktop chat exposes all registered tools" should not be used.
