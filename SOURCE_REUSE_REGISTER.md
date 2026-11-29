@@ -314,3 +314,42 @@ Therefore the standard desktop chat UI does not currently expose the 24 register
 **Revised Pan-Agent role:** retain it as a source of Tauri/React shell patterns and Windows-native Go automation tools (keyboard, mouse, window_manager, screenshot/OCR), not as the presumed ready-made HLNA agent foundation. Those tools can be wrapped as a constrained MCP server for a different agent runtime, with a single upstream permission engine controlling calls. This approach would require a small adapter and explicit policy metadata; it avoids inheriting Pan's incomplete chat tool exposure and unauthenticated local API boundary.
 
 This finding, combined with the earlier default-allow and release/provenance issues, removes Pan-Agent from first place as an unmodified whole-app foundation. No code copied or merged.
+
+
+## 12. Expanded candidate sources (29 November 2026)
+
+The candidate search is reopened; earlier architecture preferences are revisable. See [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md) for the complete comparison and source links.
+
+### Sentient — personal-assistant engine and architecture
+https://github.com/existence-master/sentient
+- Candidate reuse: unified agent loop, task state machine/scheduler, typed progress events, tool risk functions, approval policies, subagent limits, local model role routing, memory consolidation, keychain integration, global stop, browser risk policy, notifications and integration adapters.
+- License: AGPL-3.0. Alpha. Electron + React + Python/FastAPI + LiteLLM + SQLite/sqlite-vec.
+- Critical checks: inspect sandbox backend and terminal/code execution isolation; exact-action approval semantics and all dispatch paths; Windows installer build and signing; low-memory/small-model behavior on target hardware; AGPL compliance.
+
+### Conduit — Tauri/Rust desktop and workflow source
+https://github.com/runningpixels/conduit
+- Candidate reuse: Tauri shell, Rust provider/keychain boundary, local-only provider enforcement, SQLite persistence, MCP consent/supervision, agent loop, helper agents, workflow graph, scheduling, approval inbox, action diffs and Windows folder confinement.
+- License: AGPL-3.0-only; CLA and commercial licensing terms are documented. v1.0.0-rc.40; unsigned installers.
+- Critical checks: source-level Windows confinement and process/network boundary; Linux packaging; agent loop completeness; update/signing path; whether full desktop automation is needed or a separate adapter is justified.
+
+### Personal Jarvis / Dodaios — broad product source
+https://github.com/Dodaios/Dodaios
+- Candidate reuse: agent/routine UX, background missions, specialist delegation, local wiki/memory, voice, computer-use lifecycle, browser integrations and action history.
+- License: current repository README reports Apache-2.0; older releases through 1.6.0 retain MIT. Verify exact commit and per-component licensing.
+- Critical checks: Windows and Linux builds, policy path, computer-use approvals, Wayland refusal, provider routing, local resource use and dependency footprint.
+
+### Monaw — Windows permission and sandbox source
+https://github.com/kailiang0120/monaw
+- Candidate reuse: approval tickets, access grants, workspace scoping, Git diff/undo UX, MCP unknown-tool approval and Docker fail-closed mode.
+- License: Apache-2.0. Electron + React + Python/FastAPI; Windows-focused.
+- Important distinction: advisory host modes provide process cleanup/resource limits, not filesystem/network isolation. Strong isolation requires Docker mode; inspect exact image and mount policy before reuse.
+
+### NOVA — Windows installer/onboarding source
+https://github.com/GoatSecurity/nova-ai
+- Candidate reuse: Windows bundled-runtime installer, DPAPI credential handling, per-user install and uninstaller data-retention UX.
+- License: MIT. README reports 353.72 MB Windows installer.
+- Critical checks: small project footprint, release history, CI, security review, real tool sandbox and installer provenance. Not a foundation recommendation yet.
+
+### Goose and Pan-Agent revised roles
+- Goose remains an Apache-2.0 runtime/whole-app candidate; compare it directly with Sentient and Conduit. Whole-app Auto mode must be removed/restricted and telemetry compiled out for HLNA.
+- Pan-Agent remains MIT and potentially useful for Go/Windows automation and Tauri/React patterns, but not as an assumed complete chat agent. GitLab canonical-source parity remains unverified; its tool/policy gaps are recorded above.
