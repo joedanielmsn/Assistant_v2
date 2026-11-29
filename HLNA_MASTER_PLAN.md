@@ -8,7 +8,7 @@
 
 ## 1. Executive direction
 
-HLNA is a polished, local-first personal AI assistant for Linux (CachyOS first) and Windows. Its character should be warm, calm, natural, capable, and approachable, with inspiration from Helena in ARK. It should feel like one coherent desktop companion—not a robotic command console, a collection of unrelated AI apps, or an autonomous system that silently acts without the user's understanding.
+HLNA is a polished, local-first personal AI assistant for Windows first, with CachyOS/Linux as a required supported platform. Its character should be warm, calm, natural, capable, and approachable, with inspiration from Helena in ARK. It should feel like one coherent desktop companion—not a robotic command console, a collection of unrelated AI apps, or an autonomous system that silently acts without the user's understanding.
 
 The central development principle remains:
 
