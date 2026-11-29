@@ -228,3 +228,51 @@ Keep the complete HLNA feature vision. Do not cut voice, screen awareness, compu
 The preferred design direction is a **single shared assistant runtime with an HLNA-owned resource coordinator, memory/learning layer, and permission broker**, plus optional capability workers that start only when needed. Select the foundation only after the same small-model and resource-fit criteria have been applied consistently to the shortlist.
 
 **No foundation is selected. No candidate code has been copied or integrated.**
+
+## 9. Lightweight Go agent runtimes — new candidate expansion
+
+### Clawlet
+
+**Source:** https://github.com/mosaxiv/clawlet  
+**Inspected revision:** README `5ee9830771d32ba0996d667b053ff5caefa265a5`; `go.mod` `5b6eab46bd8dfd604206ed18dc5e0aa88fce3613`.  
+**License:** MIT.
+
+Clawlet is a promising lightweight runtime reference because it combines a static Go binary, SQLite/sqlite-vec, local Ollama-compatible provider support, optional semantic memory search, messaging channels, cron, MCP, and multimodal input. Its README explicitly keeps semantic indexing disabled by default; ordinary memory files and context continue to work without the embedding subsystem. That is a useful example of optional intelligence features not being mandatory for basic operation.
+
+Its documented security defaults include workspace-scoped filesystem tools, localhost-only gateway binding, and command filtering. These are useful starting points, but a README security checklist is not a source-level assurance. The exact exec/MCP authorization routes, default tool exposure, approval semantics, path handling, and Windows packaging still require inspection. It has no evidence yet of a complete desktop assistant UI, Windows UIA/WGC, KDE Wayland control, or an HLNA-grade central approval broker.
+
+**HLNA role:** high-priority candidate for a lightweight agent-loop/tool/memory donor or a proof-of-fit runtime. Do not adopt unchanged until source-level permission and process lifecycle audits are complete.
+
+### Picobot
+
+**Source:** https://github.com/louisho5/picobot  
+**Inspected revision:** README `ca68b2166aba48b4cc6a4eb8932c0f9c9f60a02e`; `go.mod` `e904bb418cc1c32d5c7cd6bd4ee61937820a8aea`.  
+**License:** MIT.
+
+Picobot documents a roughly 9 MB single Go binary, roughly 10 MB idle RAM, an OpenAI-compatible provider (including Ollama), 16 built-in tools, MCP, memory, skills, cron/heartbeat, and several messaging channels. The claimed footprint is attractive for an always-available coordinator and illustrates that the orchestration layer can be far smaller than a Python-heavy assistant framework.
+
+However, those figures are project-reported, not independently reproduced on HLNA's target Windows laptop. The project exposes powerful host tools, has no native desktop experience, and public security reports identify weaknesses in its command and filesystem restrictions. It must not be treated as a safe drop-in execution runtime. Its 60-second default heartbeat is also a reminder that even a tiny process should avoid needless polling where event-driven scheduling is possible.
+
+**HLNA role:** lightweight implementation reference only; not a security foundation or complete desktop base.
+
+### PicoClaw
+
+**Source:** https://github.com/sipeed/picoclaw  
+**Inspected revision:** README `a351c98d69337febd6d43d552fe1d14071c90532`; MIT license file inspected.
+
+PicoClaw is a Go-based, multi-architecture agent with providers, channels, MCP, vision, model routing, and sub-agent coordination. Its README itself warns that the project is in early rapid development, may have unresolved security issues, and should not be deployed in production before v1.0; it also notes recent changes have increased core memory claims from under 10 MB to roughly 10–20 MB. This is useful evidence that low idle footprint and broad capability are possible in a compact runtime, but not evidence of production readiness.
+
+**HLNA role:** monitor as an architecture/optimization reference; do not adopt before a mature security and release track.
+
+## 10. Updated lightweight-runtime conclusion
+
+The new Go candidates suggest that the always-available orchestration/control plane can be very small. The model itself, browser, speech models, vision models, and optional automation workers dominate the resource budget far more than a compact event loop or SQLite store.
+
+This supports a split-cost design:
+- Keep the HLNA core, settings, database, scheduler, provider adapter, and event bus lightweight and resident.
+- Start expensive model/feature workers only for the active task.
+- Use a single inference backend and bounded scheduler.
+- Keep semantic embeddings, voice, vision, browser, screen capture, and specialist workers optional.
+- Make capability and permission contracts independent of the runtime language, so a small Go or Rust worker can be replaced without changing HLNA's product layer.
+
+Clawlet now deserves a focused source audit as a lightweight runtime donor. Picobot and PicoClaw are references rather than adoption candidates until their security and maturity concerns are resolved. These findings do not change the current foundation decision: no foundation selected and no source copied.
