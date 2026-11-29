@@ -59,6 +59,15 @@ Profiles must not hide or permanently remove features. They control which servic
 
 The profile selector may recommend Low Power based on measured RAM/VRAM and model fit, but the user can override it. If the device is under pressure, HLNA should defer or pause optional jobs rather than degrade foreground interaction. Security, consent and sandbox guarantees remain identical in every profile.
 
+### Compare the local tool-use model candidates
+
+Do not assume the general Qwen3.5-2B model is the only viable local agent model. The focused comparison now includes:
+- Qwen3.5-2B Q4 as the general-purpose control.
+- Toolcall-2B Q4 as a same-size Qwen3.5 tool-use fine-tune. It reports improved function-calling scores but weaker refusal/irrelevance behavior, so the broker must remain default-deny.
+- BotPsy-0.8B Q4/Q8 as a smaller specialist. It is not suitable for personal/sensitive data and should only be evaluated on generic synthetic low-risk tasks.
+
+All are model-only alternatives, not foundations. Keep one model loaded at a time and compare on the same actual laptop, context size, inference engine and representative tasks. See [LOCAL_AGENT_MODEL_COMPARISON.md](LOCAL_AGENT_MODEL_COMPARISON.md).
+
 ### Optional specialist model: BotPsy-0.8B
 
 BotPsy is an evaluation candidate, not the default assistant model:
