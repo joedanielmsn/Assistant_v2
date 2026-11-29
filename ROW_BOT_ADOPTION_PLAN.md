@@ -59,6 +59,20 @@ Profiles must not hide or permanently remove features. They control which servic
 
 The profile selector may recommend Low Power based on measured RAM/VRAM and model fit, but the user can override it. If the device is under pressure, HLNA should defer or pause optional jobs rather than degrade foreground interaction. Security, consent and sandbox guarantees remain identical in every profile.
 
+### Optional specialist model: BotPsy-0.8B
+
+BotPsy is an evaluation candidate, not the default assistant model:
+
+- Its Q4_K_M GGUF is about 0.53 GB and Q8_0 about 0.81 GB. The publisher reports strong tool-use results for a 0.8B model; Q4 loses about 1.5 points on average across its published ten-benchmark comparison.
+- It was trained and evaluated in thinking mode. Use a local llama.cpp endpoint with thinking explicitly enabled; do not assume Qwen3.5-2B's non-thinking default applies.
+- Row-Bot can connect to a local OpenAI-compatible llama.cpp endpoint and probe structured tool calls plus a tool-result round trip. Require that probe and real task tests to pass.
+- Test Q8_0 first if memory allows; Q4_K_M is the low-memory option. The publisher's GGUF tests ran on H100 hardware, so no laptop speed or quality assumption is valid.
+- Restrict evaluation to synthetic or generic non-sensitive tasks. The model card explicitly excludes personal information, money, health and other sensitive applications. Do not give it access to HLNA private memory, personal files, email, messages, calendar data or credentials.
+- Its strongest role may be generic low-risk function routing, not general reasoning or deep research. The main assistant remains Qwen3.5-2B or another validated general model. Keep one model resident at a time and measure swap latency before considering both.
+- Never let BotPsy or any other model decide permissions, approvals, identity, or whether an action is safe.
+
+See [BOTPSY_SMALL_AGENT_MODEL_AUDIT.md](BOTPSY_SMALL_AGENT_MODEL_AUDIT.md) for benchmarks, license, limitations and the focused evaluation plan.
+
 ### Security and privacy
 
 - Set every new conversation to Ask, not upstream Auto. Hands-off remains unavailable until the user explicitly enables a narrowly scoped mode.
