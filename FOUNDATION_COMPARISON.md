@@ -411,3 +411,16 @@ But important boundaries remain:
 For HLNA's lightweight, local-first product, **Pan-Agent now deserves the first focused source proof**, provided canonical GitLab provenance can be verified and the localhost trust boundary is acceptable or replaced. Interpreter Workstation should be the reference for permission architecture and a fallback if the large installer can be modularized. Goose/oi-kit remains the Rust embedding fallback.
 
 Do not fork Pan-Agent yet. First verify the canonical GitLab source and audit its tool dispatch → approval → execution → recovery path for Windows. No code copied or merged.
+
+
+## 15. Pan-Agent permission-path audit (29 November 2026)
+
+The current source confirms a real interactive approval round-trip in the desktop chat path, but it is not universal:
+- Explicitly gated tool names are terminal, filesystem, code_execution, browser and interact. Each gated call gets a fresh approval record tied to session/tool/arguments and waits before dispatch.
+- Any tool name outside that fixed set dispatches without the approval gate. The classifier's unknown-tool Safe fallback is not a substitute for a global capability policy.
+- interact is gated but has no dedicated classifier branch, so it receives the default Safe classification label even though the user approval wait still occurs.
+- The messaging-bot agent loop directly dispatches tools and explicitly auto-approves them. HLNA must not inherit that behavior.
+- Recovery routes, Journal, Snapshotter, Registry and reversers are wired into the gateway. Filesystem/shell recovery has limits; browser forms and SaaS actions are audit-only by design. Exact coverage of every mutating tool still needs to be traced.
+- Middleware has Host/Origin validation and optional bearer token support, but default loopback mode remains unauthenticated. It is a single-user local trust model, not protection from arbitrary local processes.
+
+**Selection consequence:** Pan-Agent remains the leading lightweight candidate, but only conditionally. The first proof must audit all registered tool names, ensure default-deny permission enforcement, disable implicit bot approval, and verify journal receipts for each mutating tool. The 21.6 MiB installer advantage does not override these security requirements.
