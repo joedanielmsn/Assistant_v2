@@ -437,3 +437,12 @@ Recovery is not universal. The journal supports FS write/delete, shell, browser 
 Provenance remains an open gate: the README says GitLab is canonical and GitHub is a mirror; GitLab itself could not be inspected, so exact source parity cannot be claimed. GitHub main HEAD and v0.6.6 are dated 30 Apr 2026. The README calls Phase 13 in progress, but the Phase 13 design file labels it planned/design-only with no implementation as of 26 Apr 2026. Treat the release as stale until a newer signed/tagged release and its corresponding source are verified.
 
 **Updated ranking:** Pan-Agent still leads on installer footprint and reuse potential, but loses its “near-ready lightweight base” advantage unless the capability model is hardened. Workstation remains the permission architecture reference; oi-kit remains the Rust-embedding fallback. Do not select a foundation based on package size alone.
+
+
+## 17. Interpreter Workstation package composition and realistic slimming options (29 November 2026)
+
+The current v0.2.270 Windows installer is 831,623,816 bytes (about 793.1 MiB). Source inspection shows this is not a bundled Qwen model issue: the Windows build skips the Qwen ASR binary and uses Moonshine for voice. The build pins OIX rust-v0.0.65; its Windows x64 runtime package archive is 249.7 MiB compressed and contains the core OIX package structure (binaries, Codex metadata/path/resources). The installer also includes pdfcpu, JS REPL runtime/dependencies, browser-extension relay/dependencies, simple-interface runtime/dependencies, and Electron application resources.
+
+A bootstrap installer could download OIX and selected runtimes on first launch, reducing the initial installer but not total download/storage. Some auxiliary runtimes may be candidates for optional components, but no evidence yet proves they can be removed without breaking the app. Removing/replacing OIX is not a simple size optimization; it means changing the agent runtime and recreating host integration. Workstation's package size remains a major mismatch for HLNA's resource-efficient goal.
+
+**Recommendation unchanged:** keep Workstation's structured permission/runtime architecture as a reference. Do not choose it as HLNA's whole-app base unless a measured modular build demonstrates a much smaller usable base package.
