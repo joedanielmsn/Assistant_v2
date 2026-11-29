@@ -185,3 +185,23 @@ The security model explicitly states that the local API has no authentication, a
 Workstation currently has the strongest documented permission architecture and verified Windows release process. Pan-Agent remains the closest match to HLNA's desired Tauri/React stack, but its unauthenticated local API, plaintext credential file, limited approval semantics, unsigned Windows installers and unresolved canonical source are significant blockers. oi-kit remains the best embeddable Rust runtime, with more host implementation work and alpha API risk.
 
 **Next gate:** compare only Workstation and Pan-Agent as whole-app Windows candidates using official releases first; keep oi-kit as the architecture fallback. Do not begin a broad source fork or merge code until a focused proof confirms local Ollama, tool approval, changed-argument reapproval, cancellation, persistence, and installer behavior.
+
+
+## Addendum — installer sizes and revised Pan-Agent security/recovery review (29 November 2026)
+
+### Release size and freshness
+- Interpreter Workstation v0.2.270 (29 Nov 2026): Windows installer asset 793.1 MiB; Linux DEB 765.8 MiB and AppImage 921.1 MiB. Its build downloads pinned OIX, pdfcpu and Qwen ASR assets. Exact size attribution remains unverified.
+- Pan-Agent v0.6.6 (30 Apr 2026): Windows NSIS 21.6 MiB, MSI 24.8 MiB; Linux DEB 26.4 MiB. Official docs warn that Windows SmartScreen/Defender can flag unsigned builds.
+- Goose v1.61.1 (26 Nov 2026): Windows setup 155.9 MiB; useful as a standalone comparison, not proof of oi-kit embedding size.
+
+### Pan-Agent security and recovery update
+- Current source includes internal/secret/ with platform OS-keyring support and HMAC redaction; internal/recovery/ action receipts/snapshots/reversers; and internal/taskrunner/ durable tasks.
+- The History UI has reversible and audit-only lanes, but the recovery design explicitly treats browser form submissions as audit-only and may downgrade large/unsupported snapshots to audit-only.
+- The local API disables authentication on loopback by design. The security manual treats loopback binding as the security boundary, says not to bind externally, and acknowledges prompt-injection/exfiltration limitations.
+- This is a more mature privacy/recovery story than the initial audit suggested, but it does not protect against arbitrary local processes and is not a complete capability security model.
+- Profile provider keys are still resolved from profile environment files in gateway code; inspect exact file ACLs and secret lifecycle before making claims that all secrets are in OS keyring.
+- Detached .sig release assets are not equivalent to Authenticode-signed Windows executables. The project still warns of SmartScreen/Defender false positives.
+- Public desktop release v0.6.6 dates to 30 Apr 2026. Current source activity is not the same as a fresh stable release.
+
+### Revised next gate
+Pan-Agent is now the first lightweight candidate to audit deeply, subject to canonical GitLab verification. Workstation remains the policy/provenance reference but its near-800 MiB installer conflicts with HLNA's lightweight goal. Before choosing Pan-Agent, trace the Windows path from tool dispatch through approval and execution to journal/recovery, and confirm whether current GitLab source matches the GitHub mirror. No application code has been changed.
