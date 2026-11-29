@@ -32,6 +32,8 @@ WebView2 remains a clean-install gate: the app's pywebview renderer depends on t
 
 Ollama is optional. The first-run flow should detect an existing local Ollama endpoint and otherwise offer a clear, explicit setup path. Do not download a large model automatically.
 
+The optional WhatsApp bridge provisions its own Node v22.15.0 runtime and npm packages only when that channel is activated; this is separate from the Node v24.15.0 frontend build toolchain. Its dependency lock includes GPL-3.0 `libsignal` and LGPL-3.0-or-later Sharp/libvips components. HLNA must keep this channel disabled until explicitly enabled and complete a separate licence/distribution review before shipping or provisioning it.
+
 ## 2. Run the repository preflight
 
 From the Assistant_v2 repository root, open PowerShell and run:
