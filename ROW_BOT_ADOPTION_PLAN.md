@@ -98,7 +98,7 @@ See [BOTPSY_SMALL_AGENT_MODEL_AUDIT.md](BOTPSY_SMALL_AGENT_MODEL_AUDIT.md) for b
 - CachyOS later: the upstream Linux tarball is self-contained but defaults to browser/no-tray mode and has a command-line bootstrapper. Build a polished native desktop package and portal-based screen/computer adapters; validate KDE Plasma Wayland.
 - Keep all source, patches, build scripts, installers, tests and releases in Assistant_v2.
 
-## Proof-of-fit gates before foundation selection
+## Proof-of-fit gates after foundation approval
 
 The goal is one focused validation pass, not a long custom test cycle.
 
