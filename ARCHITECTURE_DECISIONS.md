@@ -158,3 +158,22 @@ Approvals must bind to the exact tool, normalized arguments, target/resource, us
 2. Audit the release snapshot's LICENSE, NOTICE, dependency manifests/lockfiles, bundled assets, model weights and optional downloads.
 3. Record provenance and notices in [SOURCE_REUSE_REGISTER.md](SOURCE_REUSE_REGISTER.md).
 4. Complete the focused Windows proof-of-fit; retain CachyOS/Linux as a required later platform validation.
+
+
+## ADR-017 — Windows is the active development platform until Linux access returns
+
+**Status:** Accepted  
+**Date:** 30 November 2026
+
+**Decision:** All immediate development, setup, builds and proof-of-fit work must use the user's current Windows-only environment. Do not request commands from the unavailable CachyOS machine or assume its previous Node/Rust/Cargo/Ollama setup is present. Keep CachyOS/KDE Wayland as a required future platform, but defer hands-on Linux validation until the user has access to Linux again.
+
+**Reason:** The user has moved to a fresh environment and currently runs Windows only. Making the work depend on an inaccessible OS would stall progress. Windows is also the strongest immediate platform for proving Row-Bot's published installer and fresh-install path.
+
+## ADR-018 — Vendor the foundation into the single HLNA repository after audit
+
+**Status:** Accepted as the intended integration method; exact implementation is a staged gate  
+**Date:** 30 November 2026
+
+**Decision:** Keep the pinned Row-Bot Git submodule as an audit-only reference during the source and licence review. Before product implementation, convert the approved upstream snapshot into a versioned Git subtree/vendor directory inside Assistant_v2, preserving upstream provenance and a documented update procedure. Do not leave the production application dependent on a floating external submodule.
+
+**Reason:** Assistant_v2 is the one and only HLNA repository and must contain the application source, modifications, build tooling, installers, tests and release history. A submodule is useful for pinning during review but does not place the actual upstream source in the HLNA repository's own tree. Git subtree provides an auditable way to keep the source in the single repository while retaining a traceable upstream relationship.
