@@ -156,3 +156,32 @@ The approval-system manual clarifies that the 103 regex patterns classify **shel
 The security model explicitly states that the local API has no authentication, any local process can call it, credentials are stored in plaintext .env files with restrictive OS permissions, and arbitrary local code execution is outside the threat model. It also notes that bot conversations bypass interactive approval. These are not necessarily disqualifiers for evaluating its existing app, but HLNA must not inherit these assumptions without a separately designed and verified trust boundary.
 
 **Current Pan-Agent assessment:** still a strong Windows-first whole-app candidate because of its Tauri/React shell, Go backend, native Windows PC-control implementation, Ollama-compatible provider path, and compact installer. The biggest blockers remain the unauthenticated local API, limited approval semantics, unsigned Windows distribution, and canonical-source verification. GitLab remains declared upstream; the inspected GitHub repository is the mirror used for CI/releases. The canonical GitLab source has not yet been independently compared file-for-file.
+
+
+## Addendum — deeper Windows-first source review (29 November 2026)
+
+### Interpreter Workstation
+- Official v0.2.264 release points to source commit `e22af82b1ff32fb61f4c827e091733d28626bf03`; release notes describe Windows/Linux distribution, signed Windows installers, checksums, SBOM and build attestations.
+- README confirms the app installs and launches the exact checksummed OIX release pinned by the app, while sharing the OIX home with terminal tooling.
+- First-launch documentation confirms workspace selection, model/provider setup including Ollama, and OS permission prompts.
+- Policy documentation describes a single approval queue and grants scoped by owner, capability, workspace, window/session and target; per-agent permission only narrows global permission ceilings.
+- Windows UI Automation has a dedicated CUA implementation/test path. Linux documentation still points to X11/accessibility; native Wayland remains unknown.
+- Build requirements are Node 22, pnpm 9, Bun, Rust/Cargo and Git submodules, plus downloaded pinned runtime/assets. Official install is easy; modifying/building the source is not.
+- This moves Workstation ahead on policy design and Windows release confidence, but does not settle resource footprint or Linux requirements.
+
+### Goose / oi-kit
+- At `c546eaa1cd02696e4cd628e203df51429e158175`, workspace metadata is version 1.61.0, Rust 1.95 minimum, Apache-2.0; `oi-kit-agent` is `0.1.0-alpha.16`.
+- The public oi-kit README describes an ordered operation state machine and host-provided `SessionLoader`, `EffectHandler`, and `MachineSession` persistence interfaces.
+- Approval is optional. The host must implement `ToolApproval` and insert `ToolApprovalOperation`; the operation supports allow, deny, and ask decisions and pauses while confirmations are pending.
+- Cancellation drops the running future and finalizes pending tool responses, but documentation explicitly warns that this cannot undo external actions or stop blocking work already started.
+- A first-party Ollama provider exists in `crates/oi-kit-providers/src/ollama.rs`.
+- The API is alpha-versioned and fast-moving. It is the best Rust embedding boundary, but not a complete HLNA foundation by itself.
+
+### Pan-Agent provenance
+- Canonical GitLab source was attempted but was inaccessible from the research environment. File-for-file comparison against the GitHub mirror remains outstanding.
+- No claim is made that the mirror is identical to canonical GitLab at the inspected revision.
+
+### Updated short conclusion
+Workstation currently has the strongest documented permission architecture and verified Windows release process. Pan-Agent remains the closest match to HLNA's desired Tauri/React stack, but its unauthenticated local API, plaintext credential file, limited approval semantics, unsigned Windows installers and unresolved canonical source are significant blockers. oi-kit remains the best embeddable Rust runtime, with more host implementation work and alpha API risk.
+
+**Next gate:** compare only Workstation and Pan-Agent as whole-app Windows candidates using official releases first; keep oi-kit as the architecture fallback. Do not begin a broad source fork or merge code until a focused proof confirms local Ollama, tool approval, changed-argument reapproval, cancellation, persistence, and installer behavior.
