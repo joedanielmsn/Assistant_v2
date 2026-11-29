@@ -365,3 +365,10 @@ LaRuche is now a leading technical-fit candidate: Tauri/Rust, native Windows com
 The product plan now requires one HLNA-owned universal capability broker through which every tool entry point must pass, including chat, MCP, CLI, scripts, schedules, helpers and messaging channels. Approvals bind to exact action arguments and target; model judgments never authorize consequential actions; unattended contexts fail closed; code execution requires a real sandbox; local tool endpoints authenticate by default.
 
 Additional candidates from the second sweep (xopc, Thoth, SenClaw, Nekko Agent and zanto) are documented as exploratory references. The full comparison and exact source findings are in CANDIDATE_EXPANSION_AUDIT.md. No foundation has been selected, and HLNA_v3 remains untouched.
+
+
+## 2026-11-29 expanded candidate direction (research hypothesis only)
+
+Recent research suggests testing a modular hybrid against a whole-app fork: an HLNA-owned desktop shell and universal capability broker, a replaceable personal-assistant runtime, platform-specific OS adapters, an optional channel gateway, and isolated specialist workspaces. This may better satisfy Windows + native KDE Wayland, local-first operation and strict permissions than forcing one upstream repository to solve every layer. It is not yet an architecture decision; compare integration cost, packaging, reliability and ongoing maintenance against LaRuche, Sentient, Conduit and JARVIS before choosing.
+
+Additional references: OpenClaw for gateway/channels/nodes; Operance for typed Wayland actions; Touri for isolated coding-agent workspaces; JARVIS for Windows personal-assistant UX; Leon for product tone; Proactive Agent for local voice/proactivity; cedricziel/assistant for Rust skills orchestration. Full evidence and limitations are in CANDIDATE_EXPANSION_AUDIT.md.
