@@ -16,7 +16,7 @@
 10. [Unattended Execution and Approval Audit](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) — exact approval-path findings for LaRuche and Sentient.
 11. [Row-Bot Foundation and Security Audit](ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md) — active whole-assistant finalist, approval model, sandbox limits and resource unknowns.
 12. [Lightweight Runtime and Adaptive Learning Audit](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) — Athen, PicoClaw, Row-Bot, Sinapsis and DreamCycle.
-13. [Row-Bot Adoption Plan](ROW_BOT_ADOPTION_PLAN.md) — preferred-candidate reuse plan and proof-of-fit gates; awaiting approval.
+13. [Row-Bot Adoption Plan](ROW_BOT_ADOPTION_PLAN.md) — approved staged adoption plan and Windows-first proof-of-fit gates.
 14. [Adaptive Learning and Resource Architecture Audit](ADAPTIVE_LEARNING_AND_RESOURCE_ARCHITECTURE_AUDIT.md) — resource-aware learning and capability lifecycle design.
 15. [BotPsy Small Agent Model Audit](BOTPSY_SMALL_AGENT_MODEL_AUDIT.md) — a 0.8B local tool-use specialist candidate; sensitive workflows excluded.
 16. [Local Agent Model Comparison](LOCAL_AGENT_MODEL_COMPARISON.md) — Qwen3.5-2B, Toolcall-2B and BotPsy-0.8B trade-offs.
@@ -28,25 +28,25 @@
 
 - Reuse-first, but evidence-led: reuse mature whole applications or components when they genuinely reduce work without inheriting unacceptable security, licensing, maintenance or platform problems.
 - All previous technology preferences are revisable. Tauri/Electron, Rust/Go/Python, and every foundation candidate remain open to evidence.
-- The user has approved Row-Bot v5.4.0 as the foundation to proceed with, subject to staged proof-of-fit and source verification. LaRuche remains a fallback if a blocking issue is found. Other projects remain focused references, not additional foundations.
+- The user has approved Row-Bot v5.4.0 as the foundation direction, subject to staged proof-of-fit and source verification. The user currently has access only to Windows; all immediate development and validation must therefore be Windows-based. CachyOS/Linux remains a future target, not a current test environment. LaRuche remains a fallback if a blocking issue is found. Other projects remain focused references, not additional foundations.
 - HLNA owns its identity, privacy posture, permissions, data ownership and final user experience.
 - Local-first, local models by default, cloud opt-in, no telemetry.
 - Windows is the first implementation and validation platform because CachyOS is temporarily unavailable; CachyOS/Linux remains a required target.
 - Screen awareness is optional and off by default; Screenpipe is not a required dependency.
 
-**Current status:** Row-Bot v5.4.0 is the user-approved foundation direction. HLNA's project licence is Apache-2.0. The exact upstream v5.4.0 commit is pinned as an audit-only Git submodule at `upstream/row-bot`; no Row-Bot code has been copied or modified in HLNA's application tree. The release LICENSE and NOTICE are verified. Remaining gates are the dependency/asset/installer audit, removal of install-count telemetry, replacement of CUA Driver, and focused Windows proof-of-fit before product integration. See [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md), [LICENSING_POLICY.md](LICENSING_POLICY.md), and [ROW_BOT_V5_4_0_SOURCE_AUDIT.md](ROW_BOT_V5_4_0_SOURCE_AUDIT.md).
+**Current status:** Row-Bot v5.4.0 is the user-approved foundation direction. HLNA's project licence is Apache-2.0. The exact upstream v5.4.0 commit is pinned as an audit-only Git submodule at `upstream/row-bot`; no Row-Bot code has been copied or modified in HLNA's application tree. The release LICENSE and NOTICE are verified. Remaining gates are the dependency/asset/installer audit, removal of install-count telemetry, replacement of CUA Driver, and focused Windows proof-of-fit before product integration. The Windows build toolchain is not the same as the end-user prerequisites: Row-Bot's installer build script requires Visual Studio C++ Build Tools, Inno Setup, Node 24.15.0 and Python 3.13.2, while its prebuilt installer bundles Python and does not require Node or Python from the end user. See [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md), [LICENSING_POLICY.md](LICENSING_POLICY.md), and [ROW_BOT_V5_4_0_SOURCE_AUDIT.md](ROW_BOT_V5_4_0_SOURCE_AUDIT.md).
 
 See [HLNA_MASTER_PLAN.md](HLNA_MASTER_PLAN.md) for the authoritative product plan.
 
 
 ## Current work — 30 November 2026
 
-Final source review recommended Row-Bot v5.4.0; the user has now approved proceeding with it as the foundation, subject to proof-of-fit. Its new Learning system matches the adaptive-learning goal, but HLNA must override install-stat telemetry, remove CUA Driver telemetry, reduce background services, harden host execution and replace desktop automation. The Windows installer is about 434 MB and bundles Python; a WebView2 preflight is still required for clean Windows installs. Agent Mode requires 32K context, which must be measured on the 4 GB GPU. See the [Final Foundation Blueprint](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md).
+Row-Bot v5.4.0 is the approved foundation direction, subject to proof-of-fit. Its Learning system matches the adaptive-learning goal, but HLNA must remove install-stat telemetry, replace CUA Driver, reduce background services, harden host execution and replace desktop automation. The Windows installer is about 434 MB and bundles Python; a WebView2 preflight is required for clean Windows installs. Agent Mode's 32K context requirement must be measured against the hardware actually available when model testing resumes. See the [Final Foundation Blueprint](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md).
 
 
 ### Latest source-audit update (30 Nov 2026)
 
-Row-Bot has the most complete feature set and strongest integrated approval UX in the current whole-app shortlist. Its localhost API is authenticated and policy-bound, unknown MCP effects are locked for approval, and unattended Ask actions refuse when nobody can approve. Its ordinary shell and MCP/plugin subprocesses still execute with host privileges; the Docker/Podman Developer sandbox is not a fresh-install solution. Its startup imports all channel adapters and starts several schedulers, so Low Power needs lazy activation. Agent Mode requires a fixed 32K context and a focused tool profile. Row-Bot is the preferred candidate pending user approval; no foundation has been selected or copied yet.
+Row-Bot has the most complete feature set and strongest integrated approval UX in the current whole-app shortlist. Its localhost API is authenticated and policy-bound, unknown MCP effects are locked for approval, and unattended Ask actions refuse when nobody can approve. Its ordinary shell and MCP/plugin subprocesses still execute with host privileges; the Docker/Podman Developer sandbox is not a fresh-install solution. Its startup imports all channel adapters and starts several schedulers, so Low Power needs lazy activation. Agent Mode requires a fixed 32K context and a focused tool profile. Row-Bot has been selected by the user as the foundation direction; no application source has been copied yet.
 
 
 ### Product optimization clarification (30 Nov 2026)
@@ -82,3 +82,8 @@ Arapuca may let either LaRuche or Sentient run untrusted code in a native Window
 ### Final foundation recommendation — 30 November 2026
 
 The planning review is consolidated. Row-Bot v5.4.0 is the user-approved whole-app foundation direction; LaRuche v1.7.0 remains the fallback if proof-of-fit reveals a blocker. HLNA's project licence is Apache-2.0. The final blueprint records reuse boundaries, mandatory security and telemetry replacements, Low Power/Balanced/Full profiles, model and packaging constraints, and the staged adoption sequence. No application source has been copied. Exact upstream tag/commit contents, dependency licences, NOTICE obligations and packaged assets must still be verified before import. See LICENSING_POLICY.md.
+
+
+### Current environment note — 30 November 2026
+
+The user is working from a brand-new Windows-only environment and cannot access the previous CachyOS machine. All immediate source setup, build work and proof-of-fit must use Windows. Do not request Linux commands or assume the old CachyOS toolchain is available. Keep Linux support in the architecture and schedule real CachyOS validation for when access returns.
