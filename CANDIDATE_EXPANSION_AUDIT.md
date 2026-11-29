@@ -584,3 +584,54 @@ A minimalist Rust personal assistant using Ollama, portable Agent Skills, a Pers
 - **Exploratory only:** Ambient, xopc, Thoth, SenClaw, Nekko Agent, zanto, OpenTARS, Orbit.
 
 No foundation is selected. The emerging architecture hypothesis is a local HLNA-owned desktop shell and universal capability broker, backed by a selected personal-assistant runtime, with separately replaceable OS adapters, channel gateway and isolated specialist workspaces. This is a hypothesis to compare against whole-app reuse, not a decision.
+
+
+## Fifth-wave deep execution audit — Sentient, LaRuche and Conduit (29 November 2026)
+
+### Sentient v3 — strongest approval architecture; default code execution is the critical caveat
+
+Inspected source at commit e6d599ccd25b762e61880bcea0a1e052dee8d0b8. AGPL-3.0. README explicitly labels v3 alpha. Windows per-user installer builds from source but prebuilt signed downloads are forthcoming; macOS/Linux installers are not yet available. Windows build is unsigned and triggers an unrecognized-app warning.
+
+Strong permission architecture: one reusable agent loop powers chat, tasks, subagents, proactivity and voice; an in-code broker evaluates effective risk per tool/arguments; lasting rules include Never, Always ask, Allow, Only if I asked and Hand it to me; app-level Read only is enforced. Work initiated without the user's request is limited to reads and Sentient-internal changes. After reading outside/untrusted content, outbound calls ask again even if normal allow rules or approvals-off would otherwise apply. A second-look check reviews outbound actions and code. Scoped task/time grants are validated against the choices offered by the pending request. Script bridge blocks tools that need approval and permits reads/internal writes only.
+
+Critical sandbox distinction: default backend is auto — Docker if running, otherwise a separate local process. On a fresh install without Docker, code runs as the user's normal OS account. It has a scrubbed environment (provider keys removed), isolated working HOME/TEMP, timeout, and process-tree termination (Windows Job Object / POSIX process group), but no filesystem, network or OS privilege isolation. Python can still use filesystem/network/subprocess APIs as the current user. Explicit Docker mode is stronger: network none by default, all capabilities dropped, no-new-privileges, memory/CPU/PID limits and only the run folder mounted. Docker is optional and not bundled. HLNA must not call the default process backend a security sandbox; require genuine OS/container isolation or disable model-written code.
+
+Hardware fit: getting-started recommends qwen3:8b (about 8 GB VRAM or 16 GB RAM) and says qwen3:4b cannot use tools. This is a poor default fit for the known 4 GB VRAM / 16 GB RAM target unless a smaller tested tool-capable model is found. Its verification document reports real Windows 11 tests on RTX 4060 8 GB / 15 GB RAM, including local Ollama, approvals, browser, code and voice; 522 engine tests and desktop typecheck/build reported passing. Useful evidence, but not evidence for our lower-GPU target.
+
+Assessment: excellent approval broker, task/untrusted-content rules, memory and one-loop architecture to reuse or study. Not a whole-app foundation today due alpha, unsigned Windows package, no Linux installer, hardware model requirements and unsafe-by-default code-execution fallback.
+
+### LaRuche — lightweight Rust base, but approval semantics conflict with HLNA's hard security requirement
+
+Inspected current main source at commit 0bbf06ca800b4375ec58aeb2bfb4c033d5b91229. Release v1.7.0 (14 Sep 2026): 13.2 MiB Windows setup EXE, 22.6 MiB Linux DEB; MPL-2.0. Primarily Rust, desktop + node/server, local model providers, SQLite memory, channels, skills, watchers and voice.
+
+Important source findings:
+1. PermissionMode::Auto unconditionally allows calls after user deny rules; it is an explicit mode, not a safe default.
+2. decision_permission converts unresolved Ask to Allow whenever the tool danger class is Safe. Unknown registry names are defaulted to NiveauDanger::Safe at the call site. New tools therefore need explicit metadata and a default-deny HLNA wrapper.
+3. The smart-approval gate can let an auxiliary LLM judge approve an action without human confirmation (VerdictJuge::Approuver -> Autoriser). This conflicts with HLNA ADR-005: authorization must be deterministic and outside the model.
+4. When no human approval channel is attached, unresolved actions are auto-authorized by default unless approbation_stricte is enabled. Config says strict approval is off by default; butinage_pont.rs passes autonomous permissive = !approbation_stricte. This is concerning for scheduled/sub-agent contexts.
+5. Shell read-only classification relies on string allowlists and checks for a few chaining/mutation characters; it is not a robust command sandbox.
+6. The node exposes the whole tool registry through MCP (including shell and file write) and has a separate token/IP firewall. HLNA must trace whether each MCP invocation is tied to the same human consent gate.
+
+Safe adoption would require removing LLM-as-authorizer, making unattended unresolved actions deny, default-denying unknown tools, exact-action human approvals and the same broker across MCP/channels/voice/schedules. This is a security-core replacement, not a small configuration tweak.
+
+Assessment: still the strongest lightweight Rust/Tauri whole-app candidate by feature breadth and installer size, but current approval defaults are materially misaligned with HLNA's security model. Do not select without a verified replacement plan.
+
+### Conduit — strongest desktop trust boundary and workflow-confinement reference; not a complete personal assistant
+
+Inspected source around commit 3271dd42de3d4b6cc2504ddebe48dd95106ec6dc. AGPL-3.0. Latest release v1.0.0-rc.40 (26 Nov 2026): Windows setup 20.2 MiB, Linux DEB 32.7 MiB, AppImage 109.2 MiB. Actively shipping desktop builds. Bundles are not OS-code-signed; updater payloads are Ed25519-signature-verified. Strong Tauri/Rust trust boundary: renderer does not receive provider keys or make provider network calls; Rust owns secrets, persistence and privileged operations.
+
+Permission/execution strengths: MCP consent is fail-closed — only declared read-only tools (or explicit readOnlyHint) run without asking; side-effectful, sensitive and undeclared tools prompt. Scheduled workflow permissions are approved as a set before enabling; edits that widen permissions prompt again; no response within a day denies. Connector side effects show exact arguments and allow editing before approval. Computer actions are typed as program plus argument array, not arbitrary shell strings. Unknown commands ask; shell/interpreter/package runners always ask unless specifically approved; after outside content is read, every command asks regardless of allow rules. Windows workflow commands use a write-restricted token and Job Object; writes are constrained to the workflow folder and network heavily throttled (soft no-network, not a true block). Documented limitations: piped child processes and Windows TLS fail; some compilers such as cargo fail due restricted named kernel objects; users can explicitly opt out of confinement. Artifacts are render-only sandboxed, not general code execution.
+
+Limitations: product is an AI workspace (documents, apps, workflows, research, connectors), not a complete always-on personal assistant with deep memory, voice, broad PC control or native OS actions. Its foundation phases explicitly exclude code execution, memory and skills. AGPL-3.0 requires deliberate source-distribution/compliance review for a derivative. No OS code signing; first-run SmartScreen warning. No native Wayland automation.
+
+Assessment: strongest reference for renderer/Rust trust boundary, key handling, MCP consent, workflow permissions and Windows command confinement. Plausible desktop-shell/workspace base, but adding memory/voice/OS control is substantial.
+
+## Updated candidate ranking — evidence-weighted, not a selection
+
+1. LaRuche — best lightweight complete Rust assistant and packaging; current approval policy needs security-core replacement.
+2. Sentient v3 — strongest approval/untrusted-content/task architecture; alpha, unsigned Windows-only installer, no Linux installer, and auto process fallback is not a real sandbox.
+3. Conduit — strongest desktop trust boundary, MCP consent and Windows workflow confinement; workspace product, not full assistant; AGPL and no native Wayland control.
+4. JARVIS — broad Windows assistant UX; keyboard/browser approval gaps and manual prerequisites.
+5. Pan-Agent — compact app with recoverability; approval bypasses in bot and unclassified tools need replacement.
+
+Hybrid remains a hypothesis: LaRuche or Sentient runtime + Conduit-inspired Rust security boundary + Operance-style typed OS adapters (after MCP human-consent fix) + Touri-style isolated coding workspace. Before selecting, calculate replacement and maintenance cost versus a single fork. No source has been copied and no foundation has been selected.
