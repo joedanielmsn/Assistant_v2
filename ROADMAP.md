@@ -7,10 +7,10 @@
 **Exit:** One authoritative product direction; no stale repo split or conflicting platform priority.
 
 ## Stage 1 — Foundation recommendation prepared; await approval
-**Work completed:** Consolidate the whole-app comparison, exact source/license review, Windows-first packaging, adaptive learning, resource profiles, model candidates, security replacements, privacy changes and Linux/Wayland path in [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md). Row-Bot v5.4.0 is the preferred candidate; LaRuche v1.7.0 is the fallback. The proposed Row-Bot commit is pinned, and no code has been copied.  
+**Work completed:** Consolidate the whole-app comparison, exact source/license review, Windows-first packaging, adaptive learning, resource profiles, model candidates, security replacements, privacy changes and Linux/Wayland path in [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md). Row-Bot v5.4.0 is the user-approved foundation direction; LaRuche v1.7.0 is the fallback. The exact Row-Bot commit is pinned as an audit-only submodule; no application code has been copied. The user currently has only Windows available, so all immediate work is Windows-only; Linux validation is deferred.  
 **Remaining decision:** User approval of the foundation and HLNA's distribution license. Do not import source before both decisions.
 
-## Stage 2 — Focused Windows proof of fit (after approval)
+## Stage 2 — Focused Windows proof of fit (approved; current active stage)
 **Work:** On Windows, build the smallest proof using the selected upstream foundation: launch, connect Ollama, complete a chat, run one harmless read-only tool, prove broker-mediated exact approval, prove denial, cancel an operation, persist/reopen a session, and produce a development build. Validate 32K Agent Mode and model tool quality, and compare the selected Qwen/Toolcall/BotPsy route without running models concurrently. Reuse upstream tests; avoid broad test cycles.  
 **Exit:** Highest-risk assumptions are proven and the integration route is viable. Do not expand scope during this stage.
 
@@ -34,7 +34,7 @@
 **Work:** Add optional push-to-talk voice and independently evaluated screen context.  
 **Exit:** Features are optional, lazy-loaded, visible, pausable and disabled cleanly.
 
-## Stage 8 — CachyOS/Linux port and native Wayland
+## Stage 8 — CachyOS/Linux port and native Wayland (deferred until Linux access returns)
 **Work:** Add CachyOS/Linux build and packaging; implement KDE Wayland XDG Desktop Portal/RemoteDesktop/ScreenCast adapters. Validate fresh install, permissions, process sandbox prerequisites and performance when CachyOS is accessible.  
 **Exit:** Linux users can install and use the supported feature set without manually installing developer prerequisites.
 
