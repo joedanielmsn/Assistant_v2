@@ -89,3 +89,13 @@ Next research should compare hybrid architecture economics: one assistant founda
 
 
 Fourth-wave research adds OpenClaw (gateway/channel reference; telemetry and sandbox defaults conflict), Leon 2.0 (warm product UX reference; desktop not released), Proactive Agent (local voice/proactivity but model/resource-heavy and license not verified), Ambient (interesting Rust/Tauri model stack but no root license/release and stale), and cedricziel/assistant (small Rust Ollama/skills runtime). See CANDIDATE_EXPANSION_AUDIT.md. No foundation selection yet.
+
+
+## Fifth-wave deep audit and next research steps — 29 November 2026
+
+The deep source audit changed the relative safety assessment:
+- Sentient's approval model is strongest, but its default auto code backend falls back to a normal user process without filesystem/network isolation; Windows installer is unsigned and Linux installers are not yet available.
+- LaRuche remains the smallest complete Rust assistant, but current code allows an auxiliary LLM judge to authorize actions, defaults unknown tools to Safe, and permits unresolved unattended approvals by default unless strict approval is enabled. Replacing its security core is mandatory.
+- Conduit has a stronger Rust trust boundary, fail-closed MCP consent and Windows workflow confinement, but is a workspace rather than a full assistant and confinement has known limitations.
+
+Next: evaluate integration cost for (A) LaRuche runtime + new broker, (B) Sentient runtime + safe execution backend + new desktop distribution, and (C) Conduit shell/trust boundary + assistant runtime + OS adapters. Check license compliance, fresh-install packaging, resource use on target hardware, and native Wayland. Do not select or copy source until one route wins on total engineering and maintenance cost, not feature count.
