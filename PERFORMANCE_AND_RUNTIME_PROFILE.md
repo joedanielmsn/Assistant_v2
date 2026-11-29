@@ -188,14 +188,14 @@ This reinforces the performance rule: the model backend and optional embedding m
 Source inspected: application startup, pyproject.toml, learning capture/store, approval gate, shell tool, Developer sandbox runtime, and computer-use service.
 
 Architecture and resource signals:
-- Windows desktop packages a Python application runtime and Node/frontend assets; the user does not need to install Python/Node manually. The main model runtime (Ollama/llama.cpp) is not bundled.
+- Windows desktop packages an embedded Python application runtime and prebuilt frontend assets; Node is build-time only. The main model runtime (Ollama/llama.cpp) is not bundled. The agent has a small-context profile for windows at or below 32K: only core tools/bridges are eagerly included, with other tools discovered through tool_search/tool_invoke and a smaller memory recall block. The Qwen3.5 family is recognized as tool-capable, though the 2B variant still needs an actual tool-use reliability test.
 - The product is a Python agent/service with a React UI served through a desktop host (pywebview) or browser. The package is large, but the application has many optional extras and lazy imports.
 - Learning hooks enqueue compact events. A background writer starts when work arrives, exits when idle, and does not keep a database connection open between batches.
 - Memory extraction starts after five minutes idle and repeats every two hours, using the default chat model to process only changed conversation messages. It stops when the user returns and tracks the active local model so learning/training work can avoid GPU contention. Dream Cycle is enabled by default, checks every 30 minutes, and runs in a quiet 1–5 AM window. Both should be disabled or manual for low-power profiles.
 - Local embeddings default to mxbai-large-v1 (about 675 MB) on CPU, with auto_unload=false; the provider is cached after first use. This is not VRAM load, but it can add RAM use. HLNA should use FTS-first or a smaller model and enable auto-unload.
 - Local voice, browser, media, embedding and training dependencies are optional. They should not be loaded at startup unless explicitly selected.
 - Agent child concurrency and iteration counts are bounded. HLNA should lower these further on modest hardware.
-- The app includes probes for RSS/VMS, thread count, event-loop lag, token-counter refresh, model-setting load and UI rendering. These are valuable instrumentation hooks, not published proof of low resource use.
+- The code includes cached system-health checks, UI status-check timing logs and browser performance tests. This audit did not find trustworthy app-level process RSS/VMS/thread benchmarks or published idle/active resource measurements.
 - Ordinary shell commands run on the host after approval. The separate Developer sandbox requires Docker/Podman and uses a shadow workspace plus diff import; it fails closed when the container runtime is unavailable. Its current container flags need explicit CPU/RAM/PID limits before reuse.
 - Computer use is session-scoped and has a visible stop bar; the external CUA Driver integration is not a suitable no-telemetry final adapter.
 
