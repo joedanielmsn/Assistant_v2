@@ -1,6 +1,6 @@
 # HLNA — Master Product, Architecture & Execution Plan
 
-**Status:** Active planning baseline — 29 November 2026  
+**Status:** Active planning baseline — 30 November 2026  
 **Scope:** One complete HLNA monorepo: product, research, source reuse, application, builds, installers, tests, releases, and maintenance  
 **Implementation status:** Foundation research and source audits are ongoing; application implementation has not started. No candidate code is considered integrated until recorded in the source-reuse register and verified against a pinned upstream revision.
 
