@@ -25,6 +25,7 @@
 19. [Row-Bot v5.4.0 Source Audit](ROW_BOT_V5_4_0_SOURCE_AUDIT.md) — pinned upstream commit, exact release notices, telemetry findings and remaining adoption gates.
 20. [Windows Development Setup](WINDOWS_DEVELOPMENT_SETUP.md) — current Windows-only toolchain, preflight checks and focused proof-of-fit.
 21. [Row-Bot Startup and Resource Audit](ROW_BOT_STARTUP_AND_RESOURCE_AUDIT.md) — pinned startup inventory, Low Power lifecycle plan and Windows measurement protocol.
+22. [Dependency Licence Inventory Tool](scripts/audit_dependency_licenses.py) — standard-library scanner for uv/npm lockfiles and installed Python licence metadata.
 
 ## Current direction
 
