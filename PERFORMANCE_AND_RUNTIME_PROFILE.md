@@ -181,3 +181,64 @@ Before choosing, compare the engineering cost of integrating these pieces agains
 A deeper pass found that the default persistent memory backend is SQLite + FTS5 + semantic embeddings using an Ollama embedding model (nomic-embed-text by default). If Ollama is unavailable, a circuit breaker allows memory to fall back to FTS5, so the missing embedder does not continually block memory access. When enabled and active, embedding can add model memory and inference contention; treat it as a separately measurable optional workload. LaRuche's periodic memory consolidation defaults to six hours with a ten-minute startup delay and can be disabled by configuration. It also runs lightweight housekeeping loops for metrics, auth challenge cleanup, Ollama health, cron/watchers and task dispatch. Their exact aggregate idle cost is unknown and needs measurement.
 
 This reinforces the performance rule: the model backend and optional embedding model can dominate the resource footprint more than the desktop shell. Consider reusing a single embedding model or turning semantic indexing off/deferred when resources are constrained.
+
+
+## 3. Row-Bot — Python application with optional subsystem loading
+
+Source inspected: application startup, pyproject.toml, learning capture/store, approval gate, shell tool, Developer sandbox runtime, and computer-use service.
+
+Architecture and resource signals:
+- Windows desktop packages a Python application runtime and Node/frontend assets; the user does not need to install Python/Node manually. The main model runtime (Ollama/llama.cpp) is not bundled.
+- The product is a Python agent/service with a React UI served through a desktop host (pywebview) or browser. The package is large, but the application has many optional extras and lazy imports.
+- Learning hooks enqueue compact events. A background writer starts when work arrives, exits when idle, and does not keep a database connection open between batches.
+- Memory extraction/refinement is idle-aware and stops when the user returns. The default cadence still needs to be reduced or made configurable for low-power profiles.
+- Local voice, browser, media, embedding and training dependencies are optional. They should not be loaded at startup unless explicitly selected.
+- Agent child concurrency and iteration counts are bounded. HLNA should lower these further on modest hardware.
+- The app includes probes for RSS/VMS, thread count, event-loop lag, token-counter refresh, model-setting load and UI rendering. These are valuable instrumentation hooks, not published proof of low resource use.
+- Ordinary shell commands run on the host after approval. The separate Developer sandbox requires Docker/Podman and uses a shadow workspace plus diff import; it fails closed when the container runtime is unavailable. Its current container flags need explicit CPU/RAM/PID limits before reuse.
+- Computer use is session-scoped and has a visible stop bar; the external CUA Driver integration is not a suitable no-telemetry final adapter.
+
+Performance interpretation:
+- Row-Bot is the strongest full-feature candidate, but its runtime footprint is unknown. Do not reject it based on its 434 MB Windows installer.
+- Its idle-aware background work and optional subsystem architecture may support a low-power profile, but actual RSS/CPU/VRAM must be measured with a small local model.
+- Set new conversations to Ask, not the upstream Auto default; avoid reviewer-model calls in the default profile.
+- Disable personal-model training, continuous background reflection, CUA telemetry and host shell execution in the initial HLNA profile.
+
+## 4. PicoClaw — small Go agent backend
+
+- README claims a sub-10 MB core footprint and sub-second startup, with a caveat that recent builds may use 10–20 MB. These are upstream claims, not independent measurements.
+- It supports many providers/channels, MCP, cron, skills, subagents and an asynchronous procedural self-evolution loop.
+- The evolution hot path records compact task cases without an LLM call; the cold path clusters repeated successful workflows and drafts skills using the same configured model provider. It can auto-apply internally accepted drafts in Apply mode; HLNA should require explicit user approval.
+- The agent pipeline has a per-tool ToolApprover hook that receives the final tool name and argument map before dispatch. A process hook can connect this to a Rust-owned HLNA broker. If no approver is installed, the upstream HookManager defaults to allow, so HLNA must make the broker mandatory at startup.
+- The Go runtime has no native desktop shell, and its built-in workspace guard is not process isolation. The exec guard does not recursively inspect child processes.
+- Upstream main-branch activity was last observed 19 August 2026, with latest release 3 July 2026. Maintenance cadence must be rechecked before choosing it.
+
+Performance interpretation:
+- A promising small agent backend and learning reference, but not a complete desktop product.
+- It may fit behind a Tauri shell and Rust broker if all tools pass through the mandatory approver and direct host shell/cron command paths are disabled or isolated.
+- The small Go runtime does not include the local model's RAM/VRAM cost or necessarily represent the full build/dependency footprint.
+
+## 5. Athen — native Rust/Tauri candidate
+
+- Published latest Windows assets at inspection: NSIS executable about 26 MB and MSI about 39 MB; Linux AppImage about 114 MB. Latest release and main-branch activity observed 24 July 2026.
+- The app supports Ollama and llama.cpp through localhost endpoints but does not bundle either model runtime.
+- The app manifest enables bundled embedding support by default. The embedder loads lazily; model weights are downloaded only when selected and first used (documented tiers approximately 270 MB, 530 MB and 1.2 GB).
+- Voice is an optional Pipecat telephony subsystem that provisions portable Python and installs its own packages on first use; it is not a demonstrated offline push-to-talk stack.
+- Tokio worker count is capped to 2–4. Tray sensing and polling cadence still require profiling.
+- Specialized approval gates exist for files, messaging and package installation, but generic MCP dispatch does not enforce its base-risk metadata in the inspected path. Shell execution can fall back to unsandboxed execution after sandbox failure.
+- The published small binary claim is therefore not the whole HLNA install/runtime picture. The model runtime, embedding weights and optional voice dependencies must be counted separately.
+
+Performance interpretation:
+- The native Rust/Tauri shell is attractive, but its last observed release activity is stale and its security gaps block unchanged adoption.
+- Athen remains a conditional candidate only if upstream maintenance resumes or HLNA is prepared to own a substantial security/feature fork.
+
+## 6. Current resource evidence summary
+
+| Candidate | Published package/footprint evidence | Runtime evidence | Current view |
+|---|---|---|---|
+| Row-Bot | Windows installer ~434 MB; Linux archive ~819 MB | Instrumentation exists; no comparable idle/active numbers found | Strong whole-app finalist; benchmark, do not reject by installer size |
+| PicoClaw | README claims <10 MB core; caveat 10–20 MB recent builds | No independent benchmark; excludes model memory | Possible Go agent backend; no desktop shell |
+| Athen | Windows NSIS ~26 MB/MSI ~39 MB; AppImage ~114 MB | 2–4 Tokio workers, but no independent idle/active measurements | Lightweight-native candidate; stale upstream and security blockers |
+| LaRuche | Compact Tauri/Rust app + node service | Polling intervals and background jobs inspected; no independent RAM benchmark | Broad Rust candidate; broker replacement required |
+| Hermes Agent | Bundled Windows MSIX/runtime | Large Python/Node/Electron architecture; no measured idle benchmark | Capability reference, not assumed foundation |
+
