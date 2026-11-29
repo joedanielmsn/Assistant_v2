@@ -434,3 +434,8 @@ I checked the exact dependency configuration rather than relying only on the ups
 - XCap's v0.9.8 implementation-status table marks Wayland screen/window capture as not fully supported.
 
 Therefore the inspected LaRuche build's Linux input backend is X11, not native Wayland. On CachyOS KDE Wayland, XWayland apps may be controllable through the X11 path, but native Wayland application control and reliable screen capture are not established. A real portal/libei-based backend would need to be added and tested; this is a required Linux milestone, not a minor compatibility note.
+
+
+### LaRuche privacy/telemetry check
+
+A source search for telemetry, analytics, PostHog and Sentry found no matches in the inspected repository. The Chrome extension's privacy document explicitly says it has no advertising, analytics, tracking SDK or developer-run data collection service; it connects to the local node. The docs site also states no CDN, webfont or analytics. This is a positive signal, but it is not yet a full binary/dependency audit. HLNA still needs a build-time telemetry inventory and outbound-network test before claiming zero telemetry.
