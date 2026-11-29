@@ -10,7 +10,7 @@
 
 | Candidate | Best potential role | Current recommendation |
 |---|---|---|
-| PicoClaw | Ultra-light Go agent/gateway, channels, MCP, cron and procedural self-evolution | Runtime/learning reference; web UI rather than full desktop shell; workspace guard is not process isolation |
+| PicoClaw | Ultra-light Go agent backend, channels, MCP, cron and procedural self-evolution | Backend contender; needs mandatory Rust ToolApprover hook, sanitized process-hook environment and hardened execution routes; no native desktop shell |
 | Athen | Lightweight Rust/Tauri personal assistant; Ollama/llama.cpp; native Windows and CachyOS packages | New whole-assistant finalist; alpha, feature gaps and exact-action security broker need validation |
 | LaRuche | Complete Rust/Tauri personal assistant | Serious whole-app candidate; permission semantics and direct MCP/CLI dispatch require security-core replacement |
 | Sentient | Complete personal assistant with shared approval loop | Serious candidate/reference; AGPL-3.0-only, alpha, plan-level task consent and unattended-route gaps require resolution |
