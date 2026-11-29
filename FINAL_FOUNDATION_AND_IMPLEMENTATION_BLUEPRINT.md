@@ -2,7 +2,7 @@
 
 **Planning snapshot:** 30 November 2026  
 **Repository:** https://github.com/joedanielmsn/Assistant_v2  
-**Status:** Row-Bot v5.4.0 and Apache-2.0 have been approved as the project direction by the user on 30 November 2026. Staged adoption remains conditional on exact-source/licence verification and focused proof-of-fit. No upstream application code has been copied into this repository.
+**Status:** Row-Bot v5.4.0 and Apache-2.0 have been approved as the project direction by the user on 30 November 2026. The user's current development environment is Windows-only; immediate implementation and proof-of-fit must be Windows-based. Linux/CachyOS remains a required future target, with hands-on validation deferred until Linux access returns. Staged adoption remains conditional on exact-source/licence verification and focused proof-of-fit. No upstream application code has been copied into this repository.
 
 ## 1. Executive recommendation
 
@@ -204,9 +204,9 @@ The upstream CUA Driver is not acceptable for HLNA because its telemetry cannot 
 
 ## 10. Packaging and clean-install plan
 
-### Windows first
+### Windows first — current and only available validation platform
 
-Row-Bot v5.4.0 already provides the strongest starting point: a roughly 434 MB per-user x64 installer, embedded Python and packages, no Node/Python/Git/Docker requirement for the user, and no install-time package downloads. Ollama is optional. The current package build uses Node 24.15.0 at build time; that is not a user prerequisite.
+The user currently has a fresh Windows-only environment and cannot access the former CachyOS setup. Do not require Linux commands or claim Linux compatibility based on unrun tests. Row-Bot v5.4.0 already provides the strongest starting point: a roughly 434 MB per-user x64 installer, embedded Python and packages, no Node/Python/Git/Docker requirement for the user, and no install-time package downloads. Ollama is optional. The frontend package declares Node `>=24.15.0 <25` and npm `>=11 <12`; the installer build script checks for Node `v24.15.0` exactly. The source installer build also requires Visual Studio Build Tools with the C++ x64 workload, Inno Setup, and Python 3.13.2 by default. These are developer build requirements, not end-user prerequisites.
 
 **One remaining clean-install issue:** Row-Bot's native window uses pywebview. On Windows, pywebview's Chromium renderer requires the WebView2 Runtime. Microsoft includes it on Windows 11 and on most Windows 10 systems, but some Windows 10 installations may not have it. HLNA's installer must detect it and install the Evergreen WebView2 Runtime bootstrapper (or provide a verified browser fallback) rather than telling users to install prerequisites manually. Test the .NET/pywebview path as part of the clean VM gate.
 
@@ -219,9 +219,9 @@ Windows packaging acceptance:
 - Verify Authenticode signature and SHA-256 for published HLNA installers.
 - If no code-signing certificate is available initially, record that the first public installer may show SmartScreen warnings; do not pretend an unsigned installer is signed.
 
-### CachyOS / Linux second
+### CachyOS / Linux second — deferred until Linux access returns
 
-Row-Bot's Linux tarball is self-contained for its Python application runtime but opens in the browser by default; native tray/window dependencies are optional, and Playwright may require distro libraries. The release's smoke matrix covers Ubuntu, Debian and Fedora rather than CachyOS KDE Wayland.
+Keep the Linux plan intact, but defer all hands-on validation until the user has a Linux machine available. Row-Bot's Linux tarball is self-contained for its Python application runtime but opens in the browser by default; native tray/window dependencies are optional, and Playwright may require distro libraries. The release's smoke matrix covers Ubuntu, Debian and Fedora rather than CachyOS KDE Wayland.
 
 HLNA Linux acceptance:
 - Native KDE Plasma Wayland path with no X11 requirement.
