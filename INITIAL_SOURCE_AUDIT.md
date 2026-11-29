@@ -254,3 +254,14 @@ Frontend and gateway source trace:
 - runAgentLoop currently passes nil tool definitions, but its direct-dispatch code would bypass executeToolCall if a provider nevertheless returned tool_call events.
 
 Use three separate terms in future reviews: registered/catalogued tools, tools supplied by a client, and tools actually dispatched. The earlier audit's broad phrase "main desktop chat exposes all registered tools" should not be used.
+
+
+## Addendum — Goose Desktop and oi-kit re-evaluation (29 November 2026)
+
+Goose is a separate whole-app option as well as the source of oi-kit. Current v1.61.1 (26 Nov 2026) ships a Windows setup of 155.9 MiB. The desktop shell is Electron + React, with a Rust Goose CLI backend over ACP. It supports Ollama, local inference, MCP extensions and a broad provider ecosystem.
+
+Its tool inspection pipeline is substantially richer than Pan-Agent's fixed five-name approval allowlist. However, GooseMode defaults to Auto, and new sessions default to auto; Auto mode explicitly allows all tools. HLNA must force Approve/SmartApprove by default and remove or restrict Auto. The built-in Computer Controller extension is disabled by default and documented for macOS Peekaboo automation, not Windows. CLI default features include telemetry and OpenTelemetry; PostHog is opt-in, but HLNA should compile telemetry features out entirely.
+
+oi-kit-agent remains alpha.16 and requires the host to supply persistence, effects, tool handlers, policy and UI. It is a strong Rust integration route, but not a complete HLNA application.
+
+**Updated candidates:** Pan-Agent whole app (lightweight, security work required); Goose Desktop whole app (more mature ecosystem, Electron and default-mode/telemetry changes required); Interpreter Workstation whole app (strong permission design, very large installer); Goose oi-kit embedded in HLNA Tauri (Rust-native, substantially more integration work). No foundation selected.
