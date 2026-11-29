@@ -411,3 +411,8 @@ See [DESKTOP_AUTOMATION_ADAPTER_AUDIT.md](DESKTOP_AUTOMATION_ADAPTER_AUDIT.md). 
 ## Foundation integration and licensing assessment
 
 See [INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md](INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md). Do not combine multiple complete assistant runtimes. Keep LaRuche and Sentient as the two leading whole-app routes for now: LaRuche has the strongest native Rust/Tauri feature breadth but needs a substantial security-core replacement; Sentient has the strongest approval/task architecture but needs genuine code sandboxing and Linux packaging validation. Conduit remains a security-shell reference. Direct AGPL code reuse is blocked pending a decision on HLNA's distribution license. No implementation or foundation selection is authorized.
+
+
+## Cross-platform code execution isolation
+
+See [SANDBOX_RUNTIME_RESEARCH.md](SANDBOX_RUNTIME_RESEARCH.md). Arapuca (Apache-2.0) is a promising Rust process-sandbox candidate with native Linux and Windows implementations and a C ABI for Python/Go integration. It is new and not approved; Windows AppContainer and CachyOS kernel/cgroup support need adversarial validation. Deno (without subprocess/FFI) and Pyodide/WebAssembly are narrower safe script options. HLNA must never silently fall back to host execution if isolation is unavailable. Code execution remains separate from ordinary chat and native typed OS actions.
