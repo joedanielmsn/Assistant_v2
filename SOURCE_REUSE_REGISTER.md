@@ -21,7 +21,7 @@ A repository-level license does not automatically cover every asset, model, subm
 
 | Project | Candidate role | Current status | Key checks |
 |---|---|---|---|
-| Athen | Lightweight Rust/Tauri whole-assistant runtime | Whole-app finalist; not selected | Alpha maturity, exact-action approval routes, Windows AppContainer, Ollama fit, idle/active footprint, feature gaps |
+| PicoClaw | Ultra-light Go agent/gateway, channel adapters, MCP, cron and procedural self-evolution | Runtime/learning reference; not selected | Go dependency/build surface, actual RAM, exec guard child-process limitation, MCP policy, v1.0 maturity |\n| Athen | Lightweight Rust/Tauri whole-assistant runtime | Whole-app finalist; not selected | Alpha maturity, exact-action approval routes, Windows AppContainer, Ollama fit, idle/active footprint, feature gaps |
 | Pan-Agent | Complete Tauri/React + Go desktop/backend | Whole-app finalist; not selected | Canonical GitLab source, security hardening, API boundary, Wayland, packaging, license |
 | Goose / oi-kit | Embeddable Rust agent runtime | Runtime finalist; not selected | Crate stability, approval operation, cancellation, storage integration, Ollama, license |
 | Interpreter Workstation | Complete Electron workstation + OIX runtime | Whole-app finalist; not selected | Wayland, resource footprint, build chain, OIX pinning, workspace/approval policy, dependency licenses |
