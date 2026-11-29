@@ -121,3 +121,23 @@ The shared-schema + native-adapter architecture is now more credible:
 - A Rust crate (lamco-portal) can materially reduce the amount of custom Wayland plumbing.
 
 This resolves a major architecture uncertainty, but does not select a foundation. The next proof points are: test lamco-portal on the exact CachyOS/KDE setup; evaluate Windows UIA coverage and process behavior; and measure the overhead of portal/visual sessions only when active.
+
+
+## 9. Additional lamco-portal review — defaults and test maturity
+
+A deeper pass through the current source found several important configuration and validation details:
+
+- lamco-portal 0.5.4 defaults to PersistMode::ExplicitlyRevoked, i.e. portal permissions may remain remembered until explicitly revoked. It also defaults to keyboard + pointer input, monitor + window sources and multiple-source selection. HLNA must **not** inherit these broad defaults.
+- Recommended HLNA policy: use PersistMode::Application by default for a session scoped to the running HLNA process (or DoNot for especially sensitive sessions); offer longer persistence only as a separate explicit user choice. Visual-only sessions should use ScreenCast without requesting keyboard/pointer input. A control session should request only the required pointer/keyboard devices. Clipboard should be separate and opt-in. Do not request touchscreen or all monitors unless needed.
+- PortalSessionHandle documentation says dropping the handle closes the portal session and stops all streams. This is a useful lifecycle contract; HLNA should own the handle in a single session manager and drop it on pause/stop/exit.
+- Workspace CI runs cargo test across all features on Ubuntu and includes clippy, formatting, docs, MSRV and cargo-deny. However, the portal manager's live D-Bus creation test is marked ignored, and CI does not exercise a real interactive KDE portal dialog or end-to-end PipeWire stream on CachyOS. Treat CI as compile/unit evidence, not desktop integration proof.
+- The latest inspected lamco-wayland source commit (26 Nov 2026, 51b84663e7c47dafa9105c0656fb7f8fb4f641ab) moved PipeWire capture processing off the real-time callback thread after a measured scheduling failure under rtkit on Fedora/KWin. This is relevant evidence that the capture pipeline has nontrivial real-time/threading concerns and is actively being hardened. Use a published compatible crate version or pin a reviewed commit; do not blindly depend on an unreviewed moving main branch.
+- A one-shot XDG Screenshot portal wrapper (ashpd has a screenshot module) may be simpler than opening a long-running PipeWire ScreenCast session for an explicitly user-triggered screenshot. But the KDE screenshot portal has had reports of screenshots occurring without a confirmation prompt, so do not treat Screenshot portal invocation as an OS-level consent gate. Keep it strictly user-triggered and visibly reflected in HLNA. For ongoing visual awareness, use a ScreenCast session with clear active-state controls and explicit start/stop handling.
+
+References:
+- https://github.com/lamco-admin/lamco-wayland/commit/51b84663e7c47dafa9105c0656fb7f8fb4f641ab
+- https://docs.rs/ashpd/latest/ashpd/desktop/screenshot/index.html
+- https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Screenshot.html
+- https://mail-archive.com/kde-bugs-dist%40kde.org/msg990890.html
+
+This reinforces the main rule: portal permission grants establish an OS channel; HLNA's own broker still decides whether each individual action is allowed.
