@@ -378,3 +378,36 @@ Keep **Interpreter Workstation** as the strongest ready-made Windows policy/work
 Do not combine their agent loops or approval queues. If Workstation is selected, reuse its OIX runtime and workstation policy as one coherent system rather than adding Goose or Pan-Agent orchestration. If Pan-Agent is selected, replace or harden its local API, secrets and permission boundary before exposing broad tools. If oi-kit is selected, HLNA owns the full host policy and persistence design.
 
 No candidate has passed the focused Windows proof-of-fit yet. No application code has been changed or merged.
+
+
+## 14. Installer size and refreshed Pan-Agent assessment (29 November 2026)
+
+### Measured release package sizes
+
+| Candidate | Latest Windows installer observed | Release recency | Assessment |
+|---|---:|---|---|
+| Interpreter Workstation v0.2.270 | 793.1 MiB | 29 Nov 2026 | Current, integrated and verifiable, but exceptionally large |
+| Pan-Agent v0.6.6 | 21.6 MiB NSIS / 24.8 MiB MSI | 30 Apr 2026 | Lightweight, but unsigned and older public desktop release |
+| Goose v1.61.1 | 155.9 MiB setup | 26 Nov 2026 | Mature standalone option, but not an embeddable HLNA shell |
+
+Workstation's repository build explicitly downloads pinned OIX, pdfcpu and Qwen ASR runtime assets. Exact installer-size attribution remains unverified; the 793 MiB number is the measured release artifact size, not a guess about its contents.
+
+### Pan-Agent re-evaluation
+Pan-Agent's current source documents more advanced work than the earlier quick audit:
+- OS keyring and HMAC redaction package.
+- Action journal, snapshots, reversers and recovery endpoints.
+- Durable task runner with CAS/heartbeat reaper.
+- Cost budgets and a task-grouped History UI with reversible/audit-only lanes.
+- Windows keyring backend and native Windows paths.
+
+But important boundaries remain:
+- Its local API deliberately disables auth on loopback and treats localhost binding as its trust boundary. The security manual warns against exposing it on other interfaces and acknowledges prompt-injection/exfiltration limitations.
+- The recovery design is not universal undo: browser form submissions are audit-only; some large or unsupported filesystem operations are audit-only.
+- The design docs are not proof that every primitive is wired into every tool. Audit concrete call paths before adoption.
+- The latest public release remains v0.6.6 from 30 Apr 2026; source development is active, but the release gap matters for a foundation decision.
+- Windows setup is around 21.6 MiB, but the maintainers document SmartScreen/Defender warnings and no Authenticode signature. Detached .sig assets are not Windows code signing.
+
+### Revised provisional recommendation
+For HLNA's lightweight, local-first product, **Pan-Agent now deserves the first focused source proof**, provided canonical GitLab provenance can be verified and the localhost trust boundary is acceptable or replaced. Interpreter Workstation should be the reference for permission architecture and a fallback if the large installer can be modularized. Goose/oi-kit remains the Rust embedding fallback.
+
+Do not fork Pan-Agent yet. First verify the canonical GitLab source and audit its tool dispatch → approval → execution → recovery path for Windows. No code copied or merged.
