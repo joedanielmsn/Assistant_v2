@@ -89,3 +89,8 @@ This log records decisions and their status. Proposed decisions are not implemen
 **Platform caveat:** Windows-first does not mean Windows-only. Linux desktop automation must be evaluated separately for X11, XWayland, and native Wayland. A candidate's X11 support must not be represented as native Wayland support.
 
 **Revisit when:** The user regains access to CachyOS and the Linux-specific packaging and desktop-control proof can be performed.
+
+
+### ADR-011 clarification — Goose whole-app and oi-kit are separate reuse paths
+
+The Goose candidate includes two distinct options: reuse the complete Goose Desktop + Rust CLI/ACP product, or embed oi-kit-agent/providers inside an HLNA-owned Tauri shell. The whole-app route uses Electron and has a default Auto tool mode that must be changed for HLNA's permission requirement; the embedded route leaves storage, effects, permissions, host tools and UI to HLNA. Both remain unselected.
