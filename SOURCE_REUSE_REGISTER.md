@@ -1,4 +1,4 @@
-# HLNA v3 — Source Reuse and Provenance Register
+# HLNA — Source Reuse and Provenance Register
 
 **Purpose:** Record what HLNA borrows, from where, under what license, and how it is integrated. This file must be updated before code is copied, vendored, or distributed.
 
@@ -21,7 +21,7 @@ A repository-level license does not automatically cover every asset, model, subm
 
 | Project | Candidate role | Current status | Key checks |
 |---|---|---|---|
-| PicoClaw | Ultra-light Go agent backend, channels, MCP, cron and procedural self-evolution | Backend contender; not selected | Mandatory Rust ToolApprover hook, sanitized process-hook environment, exec child-process gap, cron/MCP routes, actual RAM and v1.0 maturity |\n| Athen | Lightweight Rust/Tauri whole-assistant runtime | Whole-app finalist; not selected | Alpha maturity, exact-action approval routes, Windows AppContainer, Ollama fit, idle/active footprint, feature gaps |
+| Row-Bot | Complete personal assistant with adaptive learning, approvals, MCP, local voice, browser, computer use and channels | Whole-app finalist; Apache-2.0; not selected | Runtime RSS/CPU/VRAM, host shell isolation, Docker/Podman sandbox hardening, CUA telemetry replacement, no-telemetry packaging, local model runtime bundling |\n| PicoClaw | Ultra-light Go agent backend, channels, MCP, cron and procedural self-evolution | Backend contender; not selected | Mandatory Rust ToolApprover hook, sanitized process-hook environment, exec child-process gap, cron/MCP routes, latest activity Aug 2026, actual RAM and v1.0 maturity |\n| Athen | Lightweight Rust/Tauri whole-assistant runtime | Whole-app finalist; not selected; latest release/main activity observed 24 July 2026 | Maintenance cadence, exact-action approval routes, Windows AppContainer, Ollama fit, idle/active footprint, feature gaps |
 | Pan-Agent | Complete Tauri/React + Go desktop/backend | Whole-app finalist; not selected | Canonical GitLab source, security hardening, API boundary, Wayland, packaging, license |
 | Goose / oi-kit | Embeddable Rust agent runtime | Runtime finalist; not selected | Crate stability, approval operation, cancellation, storage integration, Ollama, license |
 | Interpreter Workstation | Complete Electron workstation + OIX runtime | Whole-app finalist; not selected | Wayland, resource footprint, build chain, OIX pinning, workspace/approval policy, dependency licenses |
@@ -33,7 +33,7 @@ A repository-level license does not automatically cover every asset, model, subm
 | Browser Use | Browser automation | Candidate for comparison | License, isolation, browser support, resource use, integration surface |
 | Taurus AI Shell / Zanto | Experimental Rust/Tauri patterns | Reference only | Maturity, maintenance, security, exact licenses |
 
-| Row-Bot | Broad personal-assistant feature and learning reference | Do not adopt wholesale as lightweight foundation | Runtime footprint, Python dependency graph, telemetry removal, exact learning subsystem boundaries |
+
 | Sinapsis | Deterministic cross-session learning design | Archived; design reference only | No code reuse planned; adapt model-free pattern detection concepts |
 | DreamCycle | Guarded memory/training/evaluation lifecycle | Optional advanced-learning reference | Alpha, PostgreSQL/pgvector and optional heavy LoRA stack; not core |
 
