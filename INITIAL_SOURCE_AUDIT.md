@@ -205,3 +205,17 @@ Workstation currently has the strongest documented permission architecture and v
 
 ### Revised next gate
 Pan-Agent is now the first lightweight candidate to audit deeply, subject to canonical GitLab verification. Workstation remains the policy/provenance reference but its near-800 MiB installer conflicts with HLNA's lightweight goal. Before choosing Pan-Agent, trace the Windows path from tool dispatch through approval and execution to journal/recovery, and confirm whether current GitLab source matches the GitHub mirror. No application code has been changed.
+
+
+## Addendum — Pan-Agent approval and recovery source trace (29 November 2026)
+
+- Desktop chat calls executeToolCall, which gates only terminal, filesystem, code_execution, browser and interact. Approval records retain session ID, tool name and exact arguments; the call waits for approval before dispatch. A new call gets a new approval ID.
+- The classifier has explicit branches for terminal, code_execution, filesystem and browser. interact uses the default Safe classification while still being in the gated set; improve the label/decision semantics if adopting.
+- Other registered tool names are not in the fixed gatedTools set and are dispatched directly in the desktop chat loop. A global default-deny policy is required before HLNA exposes more tools.
+- The messaging-bot runAgentLoop bypasses executeToolCall and directly dispatches tool calls; source comment explicitly calls this auto-approval. Do not carry this behavior into HLNA unattended workflows.
+- code_execution's temporary directory and timeout are not proof of an OS sandbox. Treat it as host command execution unless independently isolated.
+- Recovery endpoints are wired through gateway routes; gateway lazily constructs Journal, Snapshotter, Registry and Handler. The recovery system is real, but reversibility varies by action family; browser forms and SaaS actions are audit-only, and unsupported/large snapshots may be audit-only.
+- Middleware validates Host/Origin and supports optional bearer auth, but default loopback operation is unauthenticated. This is not protection against arbitrary local processes.
+- Exact receipt coverage across every mutating tool remains a required audit item; do not infer it from the presence of journal and reverser packages.
+
+**Revised gate:** Pan-Agent can be the leading lightweight candidate for a proof-of-fit only after enumerating every tool and tracing its approval and journal path. Keep the Workstation policy architecture as reference. No code copied or merged.
