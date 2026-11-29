@@ -30,7 +30,9 @@ Keep the mature upstream application rather than rebuilding its whole UI and age
 
 - Keep Ollama as preferred provider; managed llama.cpp is the fresh-install fallback.
 - One loaded model, one inference request and one active agent in Low Power.
-- Use the known Qwen3.5 2B Q4 model as the first local baseline. Row-Bot Agent Mode requires 32K context; the user's existing 16K configuration is Chat Only. The Qwen3.5-2B model supports a larger native context, so test a fixed 32K setting rather than Auto 65K.
+- Use the known Qwen3.5 2B Q4 model as the first local baseline. Row-Bot's separate readiness gate requires 32K for Agent Mode and 16K for Chat Only; the compact prompt profile activates at 32K and below, but does not change that gate. Qwen3.5-2B officially supports 262K native context and non-thinking by default, but test a fixed 32K setting rather than Auto 65K.
+- A source-level acceptance test keeps the prepared 32K system prompt plus schemas below 36% of the window and fits a synthetic 6K web result. This is a prompt-fit test, not proof that a 2B model performs well on multi-step tasks.
+- Published third-party Q4_K_M 32K memory estimates vary roughly from 2.4 to 3.2 GB depending on runtime assumptions. On a 4 GB GPU this is potentially tight, especially during gaming. Treat 32K Agent Mode as a measured gate, not a guaranteed hardware fit; check actual Ollama allocation and VRAM under normal desktop use.
 - Use the small-context profile: core tools/bridges only, tool_search/tool_invoke for the rest, concise schemas and a few relevant memories.
 - Keep Qwen3.5 in non-thinking/provider-default mode.
 - Use FTS-first memory; smaller embeddings only when needed, CPU-only and auto-unloaded.
@@ -77,8 +79,8 @@ The profile selector may recommend Low Power based on measured RAM/VRAM and mode
 
 The goal is one focused validation pass, not a long custom test cycle.
 
-1. **Local model:** Connect the existing Ollama Qwen3.5 2B Q4 model at fixed 32K. Confirm Agent Mode, tool discovery, one simple file action, one browser action and correct approval prompts. Record prompt token use and response speed.
-2. **Resource profile:** Measure idle app RSS/CPU with no model loaded; then measure one chat, one browser task and one learning reflection separately. Confirm the model unloads and VRAM returns after the idle timeout. Do not infer runtime cost from installer size.
+1. **Local model:** Connect the existing Ollama Qwen3.5 2B Q4 model at fixed 32K. Confirm the runtime readiness probe, Agent Mode, tool discovery, one simple file action, one browser action and correct approval prompts. Run a short multi-step sequence and record prompt token use, first-token latency, tokens/sec, tool-call errors and response quality. A successful probe alone is not sufficient.
+2. **Resource profile:** Measure idle app RSS/CPU with no model loaded; then measure one chat, one browser task and one learning reflection separately. Record model VRAM/RAM at 16K and 32K, confirm unload releases VRAM, and repeat while a game is running only if the user wants to test that workload. Do not infer runtime cost from installer size.
 3. **Fresh Windows install:** Install on a clean Windows 10/11 image without Python, Node, Git, Docker or Ollama. Confirm the app opens, local runtime setup is guided, and no install-time network access is required.
 4. **Security changes:** Verify host shell is unavailable by default, unknown MCP effects require approval, no-approver actions refuse, MCP/plugin processes fail closed without sandbox, and all telemetry is off.
 5. **Platform path:** Confirm that the Linux packaging plan can provide a native KDE Wayland app without requiring users to install development tools manually.
