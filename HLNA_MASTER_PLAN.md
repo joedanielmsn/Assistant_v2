@@ -365,3 +365,12 @@ Plumbq remains the strongest newly reviewed Rust broker reference: shared in-pro
 LaRuche remains a promising whole-assistant candidate but cannot supply HLNA's security boundary unchanged: MCP registry dispatch bypasses its normal interactive permission path, and Ask mode can auto-allow tools declared Safe.
 
 **No foundation is selected and no application source has been copied.** All implementation, build and release work remains planned for this single Assistant_v2 repository. Windows remains the first target, with CachyOS KDE Wayland support required later.
+
+
+## Candidate research update — Moltis and IronClaw (29 November 2026)
+
+A source-level audit of [Moltis](MOLTIS_AND_IRONCLAW_FOUNDATION_AUDIT.md) and [IronClaw](MOLTIS_AND_IRONCLAW_FOUNDATION_AUDIT.md) adds two serious Rust candidates.
+
+Moltis has a broad personal-assistant runtime and separate GPUI desktop client, but the inspected release has no Windows desktop client. Its automatic sandbox can fall back to restricted-host or no isolation; do not adopt that behavior. IronClaw has a strong default-deny, exact-invocation capability architecture and Windows MSI, but no native desktop shell; its current Reborn sandbox crate says the production process-execution constructor is not wired.
+
+Continue evaluating candidates before selection. The likely direction remains an HLNA-owned permission/capability broker, with reusable assistant runtime and desktop components selected independently. Windows packaging and a no-prerequisite desktop experience remain first priority; CachyOS KDE Wayland remains required later. No code copied and no foundation selected.
