@@ -1,3 +1,7 @@
+# HLNA Resource and Platform Plan
+
+> **Current environment (30 November 2026):** The user is working from a fresh Windows-only environment and cannot access the previous CachyOS system. All immediate development and validation must run on Windows. Linux/CachyOS remains a required future target, but hands-on validation is deferred until a Linux machine is available.
+
 # HLNA — Resource, Platform, and Installer Plan
 
 ## 1. Design target
@@ -90,7 +94,7 @@ Expose practical model metadata: context window, quantization/size where known, 
 - Use deterministic code for routing, permission decisions, retries, known workflows and memory filtering. The model interprets intent and fills structured arguments; it does not set security policy.
 - Optional cloud fallback is off by default and requires user consent before private context leaves the device.
 
-## 5. Linux support
+## 5. Linux support (future target; hands-on validation deferred)
 
 First target: CachyOS KDE. Then validate common Linux desktop environments and packaging formats.
 
@@ -112,7 +116,7 @@ Investigate:
 
 Never make users install development tools just to run the released app.
 
-## 6. Windows support
+## 6. Windows support (current development and validation platform)
 
 Provide a standalone installer that bundles or provisions required runtimes. Validate:
 - Clean install on a fresh supported Windows system.
