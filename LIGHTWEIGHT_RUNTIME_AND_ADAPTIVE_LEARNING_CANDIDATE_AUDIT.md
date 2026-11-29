@@ -8,7 +8,7 @@
 This pass adds four useful references:
 
 1. **Athen** is a new lightweight native desktop/runtime candidate. It is Rust/Tauri-based, supports Ollama and llama.cpp, publishes a roughly 30 MB binary claim, and already has a broad but incomplete assistant feature set. It is alpha, maintained by one person, and its risk/approval architecture must not be adopted unchanged.
-2. **Row-Bot (formerly Thoth)** is a strong feature and learning reference, but not a lightweight foundation. Its published Windows installer is about 420 MB, its Python dependency graph is broad, and install-count telemetry is enabled by default according to its README. Its modular optional features and learning design are worth studying selectively.
+2. **Row-Bot (formerly Thoth)** is now a serious whole-assistant finalist, not merely a reference. Its 5.4.0 release is actively maintained and Apache-2.0; it has a sophisticated approval gate, broad features, local voice options and a detailed adaptive-learning pipeline. Its Windows installer is about 434 MB, and runtime performance remains unmeasured. The user accepts larger installers if runtime performance is good, so it must be benchmarked rather than rejected by package size.
 3. **PicoClaw** is the strongest low-footprint agent/gateway and procedural self-evolution reference found so far. Its disabled-by-default observe/draft/apply learning pipeline captures turns cheaply and runs pattern discovery asynchronously using the shared model provider. It is not a desktop foundation or security boundary.
 4. **Sinapsis** demonstrates a useful low-cost learning pattern: observe repeated work, detect corrections and workflow chains deterministically, promote only after evidence across sessions, load only relevant skills, and allow negative feedback to demote bad lessons. It is archived and Claude Code-specific, so use it as a design reference only.
 
@@ -60,7 +60,9 @@ The risk engine uses fast rules first, then an LLM fallback for ambiguous extern
 - Upstream: https://github.com/siddsachar/row-bot
 - Architecture: https://github.com/siddsachar/row-bot/blob/main/docs/ARCHITECTURE.md
 - License: Apache-2.0, verified from the repository LICENSE at inspection.
-- Inspected: README, architecture document, pyproject.toml, learning settings, capture pipeline and SQLite store.
+- Latest release at inspection: 5.4.0 (29 November 2026); recent main-branch commits were also dated 29 November 2026.
+- Published Windows installer is approximately 434 MB, Linux release archive 819 MB and macOS installer 651 MB.
+- Inspected: README, architecture document, pyproject.toml, approval policy/gate, agent tool construction, MCP runtime, shell tool, Developer sandbox, computer-use policy/service, learning settings, capture pipeline and SQLite store.
 - Product breadth includes local Ollama and optional cloud providers, personal knowledge graph, memory recall/review, Dream Cycle refinement, skills, plugins, MCP, workflows, agents, browser and computer-use integrations, voice, channels, documents/design/code panels and multi-platform delivery.
 - Published Windows installer is approximately 420 MB. Source builds require Python 3.12/3.13, uv, Git and Node 24.15+.
 - Main Python dependencies include FastAPI, LangChain/LangGraph, multiple hosted-provider SDKs, networking, scheduling, graph and desktop dependencies. Voice, browser, media, local embeddings and training are optional extras. This modular-extras pattern is worth studying.
@@ -87,7 +89,7 @@ The risk engine uses fast rules first, then an LLM fallback for ambiguous extern
 - Model-aware context budgeting and progressive tool/skill catalogs.
 - Learning proposals that are inspectable, reversible and separately permissioned.
 
-**Assessment:** Keep Row-Bot as a high-value feature and UX reference, not the default lightweight runtime. Its packaging and dependency breadth conflict with HLNA's target unless selective extraction proves worthwhile.
+**Assessment:** Row-Bot is a whole-assistant finalist, not a selected foundation. Its package size is substantial, but the user accepts large installers; the decisive missing evidence is idle/active resource use on modest hardware. Its optional features, lazy imports and idle-aware background workers may make a low-power profile viable. See [ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md](ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md) for the detailed approval, MCP, shell, sandbox, computer-use, packaging and resource audit.
 
 ## 3. PicoClaw — ultra-lightweight agent runtime and self-evolution reference
 
