@@ -139,3 +139,21 @@ Before adopting Arapuca:
 Arapuca is the most promising newly discovered cross-platform native process-sandbox candidate. It could make both Rust-based and Python/Go-based assistant foundations viable without Docker prerequisites. It is still a new 0.2.x project with uneven platform integration-test coverage, so it is a candidate to validate, not a security guarantee or approved dependency.
 
 The architecture should isolate only the code/process execution path. Normal HLNA chat, inference, UIA/Wayland actions and voice should not run inside the sandbox. Therefore, sandboxing should have near-zero idle overhead and should not slow ordinary assistant use.
+
+
+## 8. Arapuca profile defaults and exact revision
+
+Inspected current source revision: f1f95746f10ba4eb09f5a2a515f57c6fec78662f (24 Nov 2026). Published release v0.2.9 is dated 14 Oct 2026, so pinning the release tag and pinning current main are not the same choice; use the release unless a reviewed later fix is required.
+
+Important configuration details from Profile:
+- Process isolation is the default isolation type.
+- Strict seccomp is the default profile.
+- CgroupPolicy defaults to Required, but max_memory_mb, max_cpu_pct and max_pids are zero by default (no resource cap). HLNA must explicitly set all mandatory limits; do not mistake Required for limits that were never requested.
+- allow_exec defaults false. This is good for short scripts; toolchains that need child processes require an explicit profile with allow_exec true while retaining filesystem/network/CPU/memory restrictions.
+- use_netns defaults false; strict seccomp blocks Internet socket creation. A host-controlled allowlist proxy requires an explicit network-namespace configuration.
+- lpac defaults false. Standard AppContainer still denies filesystem access by default; LPAC tightens access further but can break non-Microsoft binaries, so test before enabling.
+- Audit events are disabled when no sink is configured, giving zero audit overhead when unused. HLNA should enable a low-volume sink for actual sandboxed launches and record applied/skipped layers.
+
+The Windows implementation explicitly says AppContainer is always engaged, including the zero-explicit-path case; this avoids a previous restricted-token-only fallback that lacked filesystem read confinement. It also saves/restores DACLs during normal cleanup and uses a Job Object with kill-on-close. Review abnormal parent-crash cleanup and ensure orphaned DACL grants cannot become reusable or persist in a harmful way.
+
+The Linux implementation validates workspace paths, rejects cgroup paths, uses a minimal environment and explicit inherited-FD list, and can fail before launching if mandatory controls cannot be established. Resource limits and cgroup delegation must be verified on the actual CachyOS user session.
