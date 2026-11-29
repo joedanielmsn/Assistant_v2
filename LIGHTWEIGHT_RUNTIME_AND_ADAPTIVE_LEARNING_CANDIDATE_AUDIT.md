@@ -29,24 +29,44 @@ This pass adds three useful references:
 
 ### Security and architecture findings
 
-- The risk engine uses fast rules first, then an LLM fallback for ambiguous external-origin tasks. For authenticated UserInput, the current evaluator returns a safe/read score when no rule matches. This avoids using a small model as an authorization authority, but task-level risk triage is not a substitute for a deterministic, exact-action permission broker.
+A deeper source pass refined the earlier assessment: Athen has several useful, specialized controls rather than no approval model at all. Its file gate classifies paths and checks per-arc/global grants; email and Telegram sending have dedicated approval gates; package installation has a separate gate; wake-ups can restrict tool and contact allowlists; and MCP tools can be assigned base-risk metadata in settings.
+
+However, the controls are not yet a universal exact-action broker:
+
+- The agent executor's main dispatch loop calls the tool registry directly for generic tools. The explicit pre-dispatch classifier in that loop is specific to shell_execute; it does not generically enforce each ToolDefinition base_risk.
+- AppToolRegistry routes MCP-prefixed calls directly to McpRegistry.call_tool, which forwards the call to the MCP server. MCP base_risk is stamped into tool descriptors, but the inspected call path does not enforce it before dispatch. This is a material approval gap for external MCP writes.
+- Athen's shell runner explicitly falls back to unsandboxed shell execution when OS sandbox execution fails. That availability-oriented fallback is unacceptable for HLNA's untrusted-code path; HLNA must fail closed and disable the operation if the required isolation is unavailable.
+- Athen's own executor comments state that Bunker mode currently maps shell upstream decisions to NotifyAndProceed because mid-run shell approval routing is not wired. Therefore Bunker is not a universal strict-approval mode for shell actions.
+
+The risk engine uses fast rules first, then an LLM fallback for ambiguous external-origin tasks. For authenticated UserInput, the current evaluator returns a safe/read score when no rule matches. This avoids using a small model as an authorization authority, but task-level risk triage is not a substitute for a deterministic, exact-action permission broker.
 - Risk scores are based on task descriptions and context. HLNA must separately authorize the exact structured tool invocation, target, arguments and side effects.
 - Wake-up autonomy bands can widen coordinator decisions. Code comments state that per-action gates still apply, but every tool path must be traced before relying on that guarantee. HLNA must never let a scheduled task's broad pre-approval override a later exact-action deny or required confirmation.
 - The Windows sandbox uses AppContainer and Job Objects and creates a per-execution AppContainer profile. This is promising for fresh-Windows isolation without Docker. It needs deeper review of ACL grant failure handling, process-tree/child behavior, resource limits, cleanup after abnormal termination, inherited environment/handles, network capabilities and adversarial tests.
 - The sandbox exposes an explicit direct-execution level. HLNA must ensure untrusted model-generated code can never reach it through fallback or configuration mistakes.
 
-**Assessment:** Add Athen to the whole-assistant shortlist as the strongest lightweight native candidate found in this pass. Do not select it yet. It is promising because its shell/runtime boundary is small and Rust-native, but alpha status, feature gaps, risk semantics and incomplete sandbox audit remain material.
+**Assessment:** Add Athen to the whole-assistant shortlist as the strongest lightweight native candidate found in this pass. Do not select it yet. Its specialized file, messaging and package gates are valuable references, but direct MCP dispatch without observed generic base-risk enforcement and unsandboxed fallback after sandbox failure are blockers for unchanged adoption. The lightweight shell/runtime is promising; the security core would need hardening or replacement.
 
 ## 2. Row-Bot (formerly Thoth) — feature and adaptive-learning reference
 
 - Upstream: https://github.com/siddsachar/row-bot
 - Architecture: https://github.com/siddsachar/row-bot/blob/main/docs/ARCHITECTURE.md
-- Inspected: README, architecture document and pyproject.toml.
+- License: Apache-2.0, verified from the repository LICENSE at inspection.
+- Inspected: README, architecture document, pyproject.toml, learning settings, capture pipeline and SQLite store.
 - Product breadth includes local Ollama and optional cloud providers, personal knowledge graph, memory recall/review, Dream Cycle refinement, skills, plugins, MCP, workflows, agents, browser and computer-use integrations, voice, channels, documents/design/code panels and multi-platform delivery.
 - Published Windows installer is approximately 420 MB. Source builds require Python 3.12/3.13, uv, Git and Node 24.15+.
 - Main Python dependencies include FastAPI, LangChain/LangGraph, multiple hosted-provider SDKs, networking, scheduling, graph and desktop dependencies. Voice, browser, media, local embeddings and training are optional extras. This modular-extras pattern is worth studying.
 - README states install-count telemetry is enabled by default and can be disabled. HLNA's no-telemetry requirement means a direct fork would require removal and regression guards.
 - It is a broad, evolving product with significant fork-divergence and dependency-maintenance risk.
+
+### What its learning implementation actually does
+
+- Learning settings default to enabled in the current code, with a pause switch, source selection, ask-first application mode and a default monthly model-call budget of two million tokens. HLNA should make this explicit opt-in or ask during onboarding, consistent with the privacy-first product requirement.
+- Capture hooks attach to model calls, tool calls, approval events, retries and channel senders. They enqueue lightweight references and a background writer performs serialization, redaction and persistence away from the active agent turn.
+- The writer starts on first captured item, exits when idle, and does not keep a database connection open between batches.
+- Learning uses a separate SQLite database in WAL mode, opens/closes connections per operation, enables secure_delete, stores content-addressed blobs and tracks conversation ownership/provenance. Deleting or excluding a conversation purges owned records/blobs and marks derived lessons/releases for retraining review.
+- Held-out decisions are kept out of training and drafting evidence. This is a strong quality-control pattern.
+- The module is lazily imported only when Learning is enabled. Experimental practice, quick questions and strategy trials have a separate switch.
+- The personal-model training path targets Qwen3.5 9B by default and supports local or hosted training routes. This is not a realistic default for the known 4 GB VRAM laptop; treat training as an optional advanced feature and borrow the capture/store lifecycle independently of training.
 
 ### What to borrow conceptually
 
