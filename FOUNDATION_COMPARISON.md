@@ -681,3 +681,13 @@ A new audit compares the learning and resource architecture of Sentient v3, Thot
 Resource efficiency is now a hard decision gate rather than a secondary score. Compare idle footprint and active capability cost separately. Preserve the full feature vision through lazy activation, shared model execution, bounded concurrency, deterministic watchers, and event-triggered learning. Do not load extra models for embeddings, vision, voice, or background jobs unless the user invokes the relevant capability and the resource budget permits it.
 
 No foundation selected; no code copied.
+
+## 11. Lightweight Go runtime candidates (30 November 2026)
+
+| Candidate | Evidence | Updated assessment |
+|---|---|---|
+| Clawlet | MIT, static Go binary, SQLite/sqlite-vec, Ollama-compatible local provider, optional semantic memory disabled by default, MCP, cron, channels; source-level security and Windows desktop fit not yet audited | **New high-priority lightweight runtime donor**; audit exec/MCP authorization and packaging before proof-of-fit |
+| Picobot | MIT, project-reported ~9 MB binary/~10 MB idle RAM, Ollama-compatible provider, memory/skills/MCP/channels; public security reports flag weaknesses in command and filesystem restrictions | Lightweight architecture reference only; not a security foundation |
+| PicoClaw | MIT, compact Go runtime, providers/channels/MCP/vision/model routing; upstream README warns it is early rapid development and not production-ready before v1.0 | Monitor for optimization patterns; no adoption recommendation yet |
+
+The likely optimization opportunity is to keep the resident control plane small and move inference, browser, speech, vision, and desktop automation into bounded on-demand workers. The assistant's full feature set need not imply that all expensive subsystems are continuously resident. See the expanded adaptive/resource audit for source revisions and limitations.
