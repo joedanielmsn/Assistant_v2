@@ -129,19 +129,32 @@ Approvals must bind to the exact tool, normalized arguments, target/resource, us
 **Consequences:** Any candidate foundation must be adapted to this contract before it can be considered safe. This requirement is independent of the selected shell, language or agent runtime.
 
 
-## 9. Preferred foundation recommendation — 30 November 2026
+## ADR-015 — Row-Bot v5.4.0 selected as foundation direction
 
-**Status:** Recommendation prepared; awaiting user approval. No source has been imported.
+**Status:** Accepted by user for staged adoption  
+**Date:** 30 November 2026
 
-- Preferred candidate: Row-Bot v5.4.0, Apache-2.0, pinned upstream commit 29f38e47f76e41ba86e866b5d91454f4fd4899c1.
-- Fallback: LaRuche v1.7.0, MPL-2.0.
-- Reuse one coherent assistant application; do not merge multiple whole assistants.
-- Mandatory HLNA-owned changes: no telemetry, no upstream CUA Driver, universal deterministic permission broker, fail-closed OS sandbox, lazy service lifecycle, Windows UIA/WGC and KDE Wayland portal adapters, and WebView2 provisioning.
-- Low Power retains cheap adaptive-learning capture but disables scheduled Learning model calls by default; Balanced/Full may enable bounded quiet-hours analysis.
-- The 32K Agent Mode requirement and 4 GB GPU fit remain an actual-machine validation gate.
+**Decision:** Proceed with Row-Bot v5.4.0 as HLNA's single whole-application foundation direction. LaRuche v1.7.0 remains the fallback only if exact-source review, licensing, security, platform compatibility or focused proof-of-fit reveals a blocking issue. Do not merge multiple whole assistants.
 
-The authoritative details are in [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md).
+**Scope and conditions:** This is approval to begin controlled adoption work, not approval to ship upstream unchanged. Before importing source, verify the exact release tag and immutable commit, inspect the matching licence and NOTICE files, audit dependencies/models/assets/optional downloads, and record exact paths and modifications in the source reuse register. Then run the focused proof-of-fit. No Row-Bot application source has been copied yet.
 
-**User decisions before source import:**
-1. Approve Row-Bot v5.4.0 as the foundation, or request the LaRuche fallback review.
-2. Choose HLNA's distribution license. Apache-2.0 is recommended for straightforward alignment with the foundation, but remains the user's choice.
+**Mandatory HLNA-owned changes:** no telemetry/product analytics; remove upstream CUA Driver; one deterministic universal permission broker; fail-closed OS sandbox for untrusted execution; lazy background service lifecycle; Windows UIA/WGC and KDE Wayland portal adapters; clean-install WebView2 provisioning; resource-aware Low Power/Balanced/Full profiles.
+
+**Reason:** Row-Bot currently offers the best balance of feature breadth and integrated assistant workflows among the reviewed whole-app candidates. The user's priority is a feature-rich final product with controlled runtime overhead, not the smallest installer.
+
+## ADR-016 — HLNA project licence is Apache-2.0
+
+**Status:** Accepted by user  
+**Date:** 30 November 2026
+
+**Decision:** Apply Apache-2.0 to HLNA's original project code and documentation, subject to the rights of individual contributors. The full licence text is in the repository root `LICENSE`; the compliance policy is in [LICENSING_POLICY.md](LICENSING_POLICY.md).
+
+**Important boundary:** This does not relicense Row-Bot, its dependencies, bundled assets, models, datasets or optional downloads. Each third-party component retains its own applicable terms. Exact-version licence and NOTICE checks are mandatory before import and redistribution.
+
+**Reason:** Apache-2.0 is permissive, allows commercial use and redistribution under its conditions, and includes an express patent licence. It supports an open-source direction while keeping third-party obligations explicit.
+
+**Next gates before source import:**
+1. Verify the exact Row-Bot v5.4.0 tag and immutable commit.
+2. Audit the release snapshot's LICENSE, NOTICE, dependency manifests/lockfiles, bundled assets, model weights and optional downloads.
+3. Record provenance and notices in [SOURCE_REUSE_REGISTER.md](SOURCE_REUSE_REGISTER.md).
+4. Complete the focused Windows proof-of-fit; retain CachyOS/Linux as a required later platform validation.
