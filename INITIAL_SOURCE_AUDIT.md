@@ -272,3 +272,23 @@ oi-kit-agent remains alpha.16 and requires the host to supply persistence, effec
 The stock desktop UI does not include tool definitions in its chat request; the gateway only forwards caller-supplied definitions and does not generate them from the registry. The /v1/tools endpoint returns a catalog, not schemas, and the UI toggle route is 501. Consequently, Pan-Agent's registered tools are not currently available to normal desktop chat through the standard tool-call path. It remains valuable as a source for Tauri/React patterns and Windows-native Go automation, but should no longer be treated as the first-choice unmodified whole-app foundation.
 
 A plausible reuse blend is Goose Desktop or oi-kit as the single agent/permission engine, with selected Pan-Agent Windows keyboard/mouse/window/screenshot/OCR handlers exposed through a constrained MCP server. This would preserve Pan's small native automation components while letting Goose enforce approval. Do not run two agent loops or two permission queues.
+
+
+## Expanded candidate audit — 29 November 2026
+
+The previous Goose-first direction is reopened because the user explicitly prioritizes a better final product over preserving earlier architecture choices.
+
+### New material findings
+- **Sentient** documents a single agent loop shared by chat, scheduled/triggered tasks, subagents, proactivity and voice. Its architecture includes per-tool risk functions, optional policy refusal, approval decisions, role-specific model routing, OS keychain secrets, SQLite/FTS/vector memory, a global stop control, and browser rules that prevent typing passwords/card values/one-time codes. Its verification file records Windows 11 real-PC flows on 15 GB RAM and RTX 4060 8 GB using local Ollama Qwen3 8B. It is alpha, Electron/Python, AGPL-3.0, and the inspected README says signed prebuilt Windows downloads are forthcoming. Target-hardware performance is unproven.
+- **Conduit** provides a genuine Tauri/Rust alternative with local-only provider enforcement, Ollama, keychain-backed secrets, SQLite, MCP consent/supervision, agents, scheduled tasks, workflows and an approval inbox. v1.0.0-rc.40 is unsigned and AGPL-3.0-only. Its computer-use feature is primarily folder-confined command/file work, not full mouse/keyboard control.
+- **Personal Jarvis / Dodaios** has broad assistant capabilities and a documented safe/monitor/ask/block policy. Its computer-use docs say Windows/macOS/Linux X11, explicitly refuse Wayland, and require a vision-capable tool model. Exact source policy and build audits remain open. Current repo README says Apache-2.0; releases through 1.6.0 retain MIT.
+- **Monaw** documents layered permission profiles, app/path grants, approval tickets, MCP policy, and sandbox modes. Docker enforce mode fails closed; advisory host modes are not filesystem/network isolation. It is Windows-focused and Electron/Python.
+- **NOVA** has a documented bundled Windows installer with DPAPI, user-mode install and data-retention uninstaller, but the repo has a small public footprint and its real security boundary is unverified.
+
+### Updated source-audit priority
+Advance Sentient, Conduit, Personal Jarvis/Dodaios, Goose Desktop and Goose oi-kit to the same source-level gate. Keep Monaw as a Windows security reference, Pan-Agent as selective automation source, NOVA as packaging reference, and Interpreter Workstation as a policy/runtime reference. This is a research priority, not a foundation decision.
+
+### Required checks before selection
+Trace all tool-dispatch paths including scheduled/background/channel tasks; default-deny unknown tools; exact-argument approval and changed-argument invalidation; journal coverage and reversibility; code/terminal isolation and fail-closed behavior; browser and desktop-control boundaries; secret storage, local API auth, renderer isolation and telemetry; Ollama tool-calling/small-model performance; cancellation and persistence; Windows fresh-install footprint; CachyOS packaging and Wayland capabilities; and every relevant license.
+
+No code has been copied or merged. HLNA_v3 remains untouched. Full evidence is recorded in CANDIDATE_EXPANSION_AUDIT.md.
