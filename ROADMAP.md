@@ -63,3 +63,16 @@ The Stage 1 exit gate now requires evidence for:
 - a credible route to remove telemetry and preserve local-first behavior.
 
 The next proof must compare candidates using the same small set of tests. No foundation is selected by the expanded audit. HLNA_v3 remains untouched until the evidence-backed selection.
+
+
+## LaRuche and second-wave research gate — 29 November 2026
+
+Add LaRuche as a serious whole-app candidate alongside Sentient, Conduit, Dodaios and Goose. Its tiny measured installers, Tauri/Rust core and Windows computer control are strong, but source audit found an approval-broker bypass through MCP/CLI, model-based auto-approval, permissive unattended defaults, broad pattern grants and unisolated host execution. It cannot be adopted unchanged.
+
+Before any selection, compare whether it is cheaper and safer to:
+1. fork LaRuche and replace all dispatch paths with a universal HLNA capability broker;
+2. fork Conduit and add native Windows computer control;
+3. use Sentient as the personal-assistant core with a required real sandbox; or
+4. adapt a mature broad assistant such as Dodaios while removing default-on screen capture and heavy coding-orchestrator parts.
+
+The proof-of-fit must include a direct call-path test for every entry point, not only the chat UI. Every tool must be denied by default unless its policy explicitly permits it. An approval must be bound to exact arguments and target, and no model judgment may substitute for human approval of consequential actions.
