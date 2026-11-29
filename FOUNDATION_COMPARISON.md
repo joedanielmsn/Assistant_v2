@@ -1,17 +1,18 @@
 # Foundation Comparison — HLNA
 
 **Status:** Research shortlist; no foundation selected yet  
-**Last reviewed:** 29 November 2026  
+**Last reviewed:** 30 November 2026  
 **Purpose:** Compare candidate projects by the role they could play in HLNA. This is a decision document, not an endorsement or a claim that code has been integrated.
 
 ## 1. Decision summary
 
-**No foundation selected.** The whole-assistant shortlist now includes LaRuche, Sentient and **Athen**. Athen is the most promising lightweight native candidate found so far (Rust/Tauri, Ollama/llama.cpp, Windows and CachyOS packaging), but it is alpha and its risk/approval and sandbox paths need deeper source audit. Conduit remains a strong desktop trust-boundary/workspace reference but not a complete personal assistant. Pan-Agent and JARVIS remain selective component/Windows references. Operance, Touri and Arapuca are focused action/isolation references. Goose/oi-kit and Interpreter Workstation remain earlier research candidates, not current leading recommendations.
+**No foundation selected.** The whole-assistant shortlist now includes **Row-Bot, LaRuche, Sentient and Athen**. Row-Bot is the most feature-complete actively maintained candidate found in this pass, with a mature approval UX, MCP controls, adaptive learning, local voice options and broad integrations. Its Windows installer is about 434 MB, but package size is not runtime cost; idle/active performance on modest hardware is still unmeasured. Athen remains an interesting lightweight Rust/Tauri candidate, but its latest release and main-branch activity were last observed on 24 July 2026, and its MCP/shell sandbox paths have blockers. **PicoClaw** is a possible lightweight Go agent backend with a promising mandatory-approval hook seam, but it lacks a native desktop shell and has been quiet since August. LaRuche and Sentient remain whole-app candidates with previously documented security/licensing caveats. Conduit remains a strong desktop trust-boundary/workspace reference. Pan-Agent and JARVIS remain selective component/Windows references. Operance, Touri and Arapuca are focused action/isolation references.
 
 | Candidate | Best potential role | Current recommendation |
 |---|---|---|
+| Row-Bot | Complete cross-platform assistant with adaptive learning, approvals, MCP, local voice, browser, computer use and channels | Whole-app finalist; Apache-2.0 and actively maintained; must benchmark runtime and replace/harden host shell, Docker-only sandbox and CUA/telemetry paths |
 | PicoClaw | Ultra-light Go agent backend, channels, MCP, cron and procedural self-evolution | Backend contender; needs mandatory Rust ToolApprover hook, sanitized process-hook environment and hardened execution routes; no native desktop shell |
-| Athen | Lightweight Rust/Tauri personal assistant; Ollama/llama.cpp; native Windows and CachyOS packages | New whole-assistant finalist; alpha, feature gaps and exact-action security broker need validation |
+| Athen | Lightweight Rust/Tauri personal assistant; Ollama/llama.cpp; native Windows and CachyOS packages | Lightweight native candidate; latest release/commit observed 24 July 2026; alpha, feature gaps and exact-action security broker need validation |
 | LaRuche | Complete Rust/Tauri personal assistant | Serious whole-app candidate; permission semantics and direct MCP/CLI dispatch require security-core replacement |
 | Sentient | Complete personal assistant with shared approval loop | Serious candidate/reference; AGPL-3.0-only, alpha, plan-level task consent and unattended-route gaps require resolution |
 | Conduit | Rust-owned desktop trust boundary and workflow workspace | Security architecture reference or conditional shell base; not a complete personal assistant |
@@ -24,7 +25,7 @@
 | sherpa-onnx | Offline voice primitives | Optional subsystem candidate |
 | Screenpipe | Screen context capture | Not core; optional only after licensing/performance review |
 
-See [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md), [SANDBOX_RUNTIME_RESEARCH.md](SANDBOX_RUNTIME_RESEARCH.md), and [UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) for the latest source-level evidence. See [LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) for Athen, PicoClaw, Row-Bot, Sinapsis and DreamCycle. See [LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) for Athen, Row-Bot, Sinapsis and DreamCycle.
+See [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md), [SANDBOX_RUNTIME_RESEARCH.md](SANDBOX_RUNTIME_RESEARCH.md), and [UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md) for source-level evidence. See [ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md](ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md) for Row-Bot's approval, MCP, shell, sandbox, computer-use and resource analysis. See [LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md) for Athen, PicoClaw, Row-Bot, Sinapsis and DreamCycle.
 
 ## 2. Pan-Agent
 
