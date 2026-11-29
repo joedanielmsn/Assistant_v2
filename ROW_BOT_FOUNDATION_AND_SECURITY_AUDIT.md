@@ -102,7 +102,14 @@ Person-only classes include actions such as posting/sending in the user's name, 
 
 **HLNA implication:** Reuse the shadow-workspace/diff-import workflow conceptually. For actual isolation, use a native Windows AppContainer/Job Object backend and a Linux Landlock/seccomp/cgroup or microVM backend where supported. Fail closed if the chosen backend is unavailable. Add explicit resource caps and no-network-by-default.
 
-## 5. Computer use and screen access
+## 5. Privacy and telemetry
+
+- Row-Bot has an install-count feature enabled by default. Its documented payload is limited to a random installation identifier, app version and OS; it sends on first start and at most once per day. It does not include prompts, files, tools, models, account, machine name or location. The user can turn it off in Settings and request deletion of the installation record.
+- For HLNA, even this minimal product telemetry is out of scope. Set the collector URL empty or remove the module and its settings; add a test that fails if any telemetry endpoint is introduced.
+- Row-Bot explicitly disables ONNX Runtime telemetry events before creating voice model sessions on Windows. Its separate training engine sets environment switches to disable Hugging Face, Unsloth, TRL and experiment-tracking telemetry, and runs under a network guard. These are useful privacy engineering patterns.
+- The external CUA Driver's own telemetry disclosure remains separate and is not neutralized by the above. HLNA should replace that integration rather than rely on a preference switch.
+
+## 6. Computer use and screen access
 
 - Computer use is a separate CUA Driver session. The service requires the driver's notice/permission to be accepted before starting.
 - The UI displays an active session bar and a visible Stop action. The session tracks a selected window, foreground state and cancellation.
@@ -111,7 +118,7 @@ Person-only classes include actions such as posting/sending in the user's name, 
 - The README discloses CUA Driver telemetry as part of the beta integration. That conflicts with HLNA's no-telemetry requirement unless removed/replaced.
 - HLNA should not adopt the CUA Driver as its permanent OS adapter. Use Windows UI Automation + Windows.Graphics.Capture and Linux XDG Desktop Portal/PipeWire/EIS adapters. Preserve the visible active state, selected-window scope, immediate stop and explicit session consent.
 
-## 6. Adaptive learning and memory
+## 7. Adaptive learning and memory
 
 The learning system is a particularly strong fit for HLNA's original goal. A deeper pass through corrections, diagnosis, held-out evaluation and the quiet-hours runner found a more sophisticated lifecycle than a generic memory-summary loop.
 
@@ -136,7 +143,7 @@ The learning system is a particularly strong fit for HLNA's original goal. A dee
 
 **Best reusable ideas:** structured event capture, a separate learning store, provenance and deletion ownership, held-out evaluation, memory review, reversible skill releases, and a quiet background writer that exits when idle. Keep routine preference/pattern learning deterministic; reserve LLM calls for occasional reflection and skill proposals.
 
-## 7. Resource profile and optimization evidence
+## 8. Resource profile and optimization evidence
 
 Positive signals:
 - Optional extras separate voice, browser, media, embeddings and training dependencies.
@@ -162,7 +169,7 @@ Required benchmark before selection:
 6. A low-power profile with one model request at a time, one agent, FTS-only memory and no automatic reflection.
 7. Record app RSS, total system RAM, CPU, VRAM, startup time, model load time, background wakeups and package size separately.
 
-## 8. HLNA adaptation plan if Row-Bot is selected
+## 9. HLNA adaptation plan if Row-Bot is selected
 
 - Keep the existing UI and core agent loop if performance is acceptable.
 - Make Ask the default for every new conversation; Auto and Hands-off are explicit choices.
@@ -175,7 +182,7 @@ Required benchmark before selection:
 - Package the local inference runtime and download a suitable small model only after user selection; do not require a separately installed Ollama runtime on a fresh machine.
 - Expose Low Power, Balanced and Full capability profiles. These profiles change concurrency and background activity, not the set of features the user can access.
 
-## 9. Decision
+## 10. Decision
 
 Row-Bot is now a **whole-assistant finalist** because it combines broad feature coverage, an advanced approval UX, MCP fail-closed defaults for unknown effects, adaptive learning, local voice options, active maintenance and a permissive Apache-2.0 license.
 
