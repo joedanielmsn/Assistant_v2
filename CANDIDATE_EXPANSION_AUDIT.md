@@ -522,3 +522,65 @@ Assessment: do not select as HLNA's core. Reuse ideas for a separately permissio
 - xopc, Thoth, SenClaw, Nekko Agent, zanto, OpenTARS, Orbit: remain exploratory until further source-level proof.
 
 No candidate is selected. The most promising overall route may be a mature personal-assistant base plus a separately verified OS-action layer, rather than expecting one repository to solve Windows, native Wayland, memory, voice, browser, permissions and packaging equally well.
+
+
+## Fourth-wave candidates — OpenClaw, Leon, Proactive Agent, Ambient and Rust Assistant (29 November 2026)
+
+### OpenClaw — mature gateway and channel ecosystem; not a lightweight desktop foundation
+
+Repository: https://github.com/openclaw/openclaw  
+License: MIT. Latest inspected release v2026.11.12, published 29 Nov 2026. Active foundation stewardship, cross-platform gateway, native companion apps/nodes, broad channel integrations, replaceable model providers and agent harnesses.
+
+Strengths:
+- Strong gateway/client/node separation: one local control plane owns sessions, tools, events and messaging channels; clients and device nodes connect over authenticated WebSockets.
+- Device pairing, typed protocol schemas, capability declarations, challenge signatures and role-aware command surfaces.
+- Explicit trust architecture separates trusted gateway from untrusted execution; versioned state/migrations and strong release evidence.
+- Broad channel support (20+), voice/device nodes, browser, screen/camera/location, memory, scheduling and plugins.
+- Can use local models and alternative agent harnesses; good as a possible integrations/gateway subsystem rather than a desktop UI base.
+
+Conflicts with HLNA:
+- Sandboxing is off by default; host tools execute on the host unless configured otherwise. The project explicitly says sandboxing is not a perfect security boundary.
+- Daily update checks/telemetry are on by default and include version/platform/Node/architecture/request-surface data plus approximate location; this can be disabled, but HLNA's no-telemetry policy would require an explicit build/config hardening and regression test.
+- Linux release packages measured about 402.7 MiB DEB / 475.8 MiB AppImage for v2026.11.12, conflicting with lightweight distribution goals.
+- It is gateway-centric agent infrastructure, not a polished Helena-inspired desktop product. Its trust model is designed for trusted operators; it does not claim multi-tenant isolation between adversarial users sharing a gateway.
+
+Assessment: strong reference for a versioned local gateway, channels, pairing, node capabilities and replaceable agent harnesses. Do not adopt as the whole HLNA application; consider selective channel/gateway components only after telemetry and sandbox defaults are made compatible.
+
+### Leon 2.0 — unusually strong product philosophy, but desktop is not released
+
+Repository: https://github.com/leon-ai/leon  
+Long-running personal-assistant project (began in 2017). Current develop branch is an unfinished 2.0 developer preview; desktop application is planned for the first 2.0 alpha but is not released. The legacy stable branch is pre-agentic; current docs are acknowledged as outdated while the new core is being rewritten.
+
+Its stated design goal — warm, cozy, human-centered, personal assistant that remembers what matters — is close to HLNA's desired tone. It is worth following for memory, skills, tool architecture and interaction design, but not a foundation until the 2.0 core and desktop release are available and source-audited.
+
+### Proactive Agent — local voice/memory reference; resource-heavy for HLNA target hardware
+
+Repository: https://github.com/vcostin/proactive-agent  
+A local-first Tauri assistant with voice, persistent vector memory and scheduled proactive follow-ups. Windows and Linux are described; installers launch a setup wizard that downloads approximately 4–8 GB of model assets. README states minimum 16 GB RAM, recommends 32 GB+, recommends 8 GB+ VRAM, and 15–30 GB disk. The inspected latest commit is 17 Jul 2026; no GitHub release was observed. A clear reuse license was not found in the inspected root files, so do not copy source until licensing is verified.
+
+Assessment: useful local voice/proactivity reference, but likely too resource-heavy for HLNA's 16 GB RAM / 4 GB VRAM target and not yet proven as a low-friction fresh-install product.
+
+### Ambient — interesting Rust/Tauri local inference concept, but inactive/unlicensed evidence
+
+Repository: https://github.com/LukeSutor/ambient  
+Tauri/Rust + Next.js; bundled llama.cpp, Qwen3VL-2B model downloader, Vulkan support, SQLCipher, local OCR, browser-use runtime, agentic memory and optional cloud features. It claims RustPython sandboxed execution and encrypted local credentials.
+
+The inspected repository had no root LICENSE file, no published release assets, and latest commit 16 Feb 2026. Its architecture also includes a Cloudflare Worker and Supabase auth. Do not reuse code without a verified license and a current security/build audit. Retain as an architectural idea reference only.
+
+### Rust Assistant (cedricziel) — small Ollama/skills runtime reference
+
+Repository: https://github.com/cedricziel/assistant  
+A minimalist Rust personal assistant using Ollama, portable Agent Skills, a Persona/workspace model, worker sub-processes and MCP. One binary exposes orchestrator, workers, web UI, MCP and chat interfaces. Potentially useful for a small Rust skills/orchestration component, but not a complete desktop personal assistant; platform control, voice, memory depth, permission enforcement and packaging need separate verification.
+
+## Candidate role update after fourth wave
+
+- **Whole-app candidates:** LaRuche, Sentient, Conduit, JARVIS (Windows-only), Dodaios.
+- **Specialist platform/action layer:** Operance (Linux KDE Wayland only).
+- **Coding-agent workspace/isolation:** Touri.
+- **Gateway/channels/node architecture:** OpenClaw.
+- **Product tone/memory/skills reference:** Leon 2.0.
+- **Local voice/proactivity reference:** Proactive Agent.
+- **Potential Rust skills/orchestration component:** cedricziel/assistant.
+- **Exploratory only:** Ambient, xopc, Thoth, SenClaw, Nekko Agent, zanto, OpenTARS, Orbit.
+
+No foundation is selected. The emerging architecture hypothesis is a local HLNA-owned desktop shell and universal capability broker, backed by a selected personal-assistant runtime, with separately replaceable OS adapters, channel gateway and isolated specialist workspaces. This is a hypothesis to compare against whole-app reuse, not a decision.
