@@ -686,3 +686,16 @@ See [MOLTIS_AND_IRONCLAW_FOUNDATION_AUDIT.md](MOLTIS_AND_IRONCLAW_FOUNDATION_AUD
 - IronClaw (MIT OR Apache-2.0) has a sophisticated Reborn architecture with default-deny grants, exact-invocation approvals, capability leases and durable recovery, plus Ollama and Windows MSI. It is a CLI/WebUI rather than native desktop. Its current Reborn sandbox crate states that the production process-sandbox constructor is not wired. Strong security-architecture reference, possible runtime candidate after validation.
 
 Neither replaces the need for HLNA-owned policy enforcement and desktop automation adapters. No source reuse decision made.
+
+
+## Additional whole-product candidate — Hermes Agent / Desktop (30 November 2026)
+
+Repository: https://github.com/NousResearch/hermes-agent  
+License: MIT.  
+Inspected revision: `4b8866474cc77db7ae114af514ef0f7bf4fac236`.
+
+Hermes now merits high-priority comparison as a Windows-first desktop/runtime candidate. It has an Electron + React desktop, shared Python agent runtime, local Ollama/LM Studio/llama-server support, browser/voice/MCP/memory/cron/messaging/plugin capabilities, and a bundled Windows MSIX that includes Python, Node and dependencies. MSIX requires Windows 11 22H2+; its source installer supports Windows 10 with a more involved bootstrap. Current Linux desktop release publication is not established.
+
+Its approval workflows are broad and include per-tool untrusted-MCP approvals, unattended-context handling, and timeout-is-not-consent. However, its security policy explicitly identifies OS-level isolation as the only boundary against adversarial LLM output. Default terminal execution is host-side; terminal-only isolation does not cover Python code execution, MCP subprocesses, plugins, hooks or skills. Whole-process wrapping needs Docker/Compose or NVIDIA OpenShell. Thus Hermes is a strong desktop/runtime and approval-UX candidate, not an HLNA security kernel.
+
+**Next step:** compare its real Windows package size, first-run experience, idle resource profile, gateway IPC, and all execution routes against LaRuche. Require an HLNA-owned broker and fail-closed sandbox before any adoption. Full audit: [HERMES_AGENT_DESKTOP_FOUNDATION_AUDIT.md](HERMES_AGENT_DESKTOP_FOUNDATION_AUDIT.md).
