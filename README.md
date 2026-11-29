@@ -20,26 +20,27 @@
 14. [Adaptive Learning and Resource Architecture Audit](ADAPTIVE_LEARNING_AND_RESOURCE_ARCHITECTURE_AUDIT.md) — resource-aware learning and capability lifecycle design.
 15. [BotPsy Small Agent Model Audit](BOTPSY_SMALL_AGENT_MODEL_AUDIT.md) — a 0.8B local tool-use specialist candidate; sensitive workflows excluded.
 16. [Local Agent Model Comparison](LOCAL_AGENT_MODEL_COMPARISON.md) — Qwen3.5-2B, Toolcall-2B and BotPsy-0.8B trade-offs.
-17. [Final Foundation and Implementation Blueprint](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md) — final Row-Bot recommendation, reuse boundaries, required replacements, privacy/security policy, resource profiles, packaging and roadmap.
+17. [Final Foundation and Implementation Blueprint](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md) — Row-Bot adoption direction, reuse boundaries, required replacements, privacy/security policy, resource profiles, packaging and roadmap.
+18. [Licensing Policy](LICENSING_POLICY.md) — HLNA's Apache-2.0 decision and third-party compliance rules.
 
 ## Current direction
 
 - Reuse-first, but evidence-led: reuse mature whole applications or components when they genuinely reduce work without inheriting unacceptable security, licensing, maintenance or platform problems.
 - All previous technology preferences are revisable. Tauri/Electron, Rust/Go/Python, and every foundation candidate remain open to evidence.
-- The expanded research set has now been consolidated into a preferred foundation recommendation: Row-Bot v5.4.0, pending explicit user approval. LaRuche is the fallback. Other projects remain focused references, not additional foundations.
+- The user has approved Row-Bot v5.4.0 as the foundation to proceed with, subject to staged proof-of-fit and source verification. LaRuche remains a fallback if a blocking issue is found. Other projects remain focused references, not additional foundations.
 - HLNA owns its identity, privacy posture, permissions, data ownership and final user experience.
 - Local-first, local models by default, cloud opt-in, no telemetry.
 - Windows is the first implementation and validation platform because CachyOS is temporarily unavailable; CachyOS/Linux remains a required target.
 - Screen awareness is optional and off by default; Screenpipe is not a required dependency.
 
-**Important:** Row-Bot v5.4.0 is the preferred candidate, not yet selected. No candidate application code is integrated. The next gate is the user's foundation and license decision, followed by a focused Windows proof-of-fit. See [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md).
+**Current status:** Row-Bot v5.4.0 is the user-approved foundation direction. HLNA's project licence is Apache-2.0. No Row-Bot application source has been copied yet; the next step is to verify the exact upstream release snapshot and complete its third-party licensing/source audit before a controlled import and focused Windows proof-of-fit. See [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md) and [LICENSING_POLICY.md](LICENSING_POLICY.md).
 
 See [HLNA_MASTER_PLAN.md](HLNA_MASTER_PLAN.md) for the authoritative product plan.
 
 
 ## Current work — 30 November 2026
 
-Final source review now recommends Row-Bot v5.4.0 as the preferred base, pending approval. Its new Learning system matches the adaptive-learning goal, but HLNA must override install-stat telemetry, remove CUA Driver telemetry, reduce background services, harden host execution and replace desktop automation. The Windows installer is about 434 MB and bundles Python; a WebView2 preflight is still required for clean Windows installs. Agent Mode requires 32K context, which must be measured on the 4 GB GPU. See the [Final Foundation Blueprint](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md).
+Final source review recommended Row-Bot v5.4.0; the user has now approved proceeding with it as the foundation, subject to proof-of-fit. Its new Learning system matches the adaptive-learning goal, but HLNA must override install-stat telemetry, remove CUA Driver telemetry, reduce background services, harden host execution and replace desktop automation. The Windows installer is about 434 MB and bundles Python; a WebView2 preflight is still required for clean Windows installs. Agent Mode requires 32K context, which must be measured on the 4 GB GPU. See the [Final Foundation Blueprint](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md).
 
 
 ### Latest source-audit update (30 Nov 2026)
@@ -64,7 +65,7 @@ Added [DESKTOP_AUTOMATION_ADAPTER_AUDIT.md](DESKTOP_AUTOMATION_ADAPTER_AUDIT.md)
 
 ### Integration effort and licensing matrix
 
-Added [INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md](INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md). It compares the work needed to adapt LaRuche, Sentient, Conduit, Pan-Agent and JARVIS, and records their license implications. The current recommendation is Row-Bot v5.4.0 as one whole-app runtime, then narrowly scoped adapters—not merging complete assistants. Approval remains pending.
+Added [INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md](INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md). It compares the work needed to adapt LaRuche, Sentient, Conduit, Pan-Agent and JARVIS, and records their license implications. The selected direction is Row-Bot v5.4.0 as one whole-app runtime, then narrowly scoped adapters—not merging complete assistants. Adoption remains subject to exact-source verification and proof-of-fit.
 
 
 ### Cross-platform code-sandbox research
@@ -79,4 +80,4 @@ Arapuca may let either LaRuche or Sentient run untrusted code in a native Window
 
 ### Final foundation recommendation — 30 November 2026
 
-The planning review is consolidated. Row-Bot v5.4.0 (Apache-2.0, pinned candidate commit 29f38e47f76e41ba86e866b5d91454f4fd4899c1) is the preferred whole-app foundation; LaRuche v1.7.0 is the fallback. This is a recommendation, not a selection. The final blueprint records exact reuse boundaries, mandatory security and telemetry replacements, Low Power/Balanced/Full profiles, model and packaging constraints, and the post-approval implementation sequence. No application source has been copied. The only user decisions before source import are foundation approval and HLNA's distribution license.
+The planning review is consolidated. Row-Bot v5.4.0 is the user-approved whole-app foundation direction; LaRuche v1.7.0 remains the fallback if proof-of-fit reveals a blocker. HLNA's project licence is Apache-2.0. The final blueprint records reuse boundaries, mandatory security and telemetry replacements, Low Power/Balanced/Full profiles, model and packaging constraints, and the staged adoption sequence. No application source has been copied. Exact upstream tag/commit contents, dependency licences, NOTICE obligations and packaged assets must still be verified before import. See LICENSING_POLICY.md.
