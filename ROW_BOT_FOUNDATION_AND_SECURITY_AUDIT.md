@@ -28,9 +28,25 @@ The important unresolved question is runtime footprint. The project has explicit
 - Linux is delivered as a self-contained XDG tarball with python-build-standalone, not a native AppImage/DEB/RPM installer. The bootstrapper requires curl, system python3, sha256sum and tar, verifies the release SHA256, and installs per-user without root. The Linux package defaults to browser/no-tray mode so desktop system libraries remain optional. Native window/tray and capture tools depend on optional GTK/Qt/platform libraries; this needs a CachyOS KDE validation and likely a dedicated native desktop adapter.
 - Source setup uses Python 3.12/3.13, uv, Git and Node 24.15+. The packaged Windows app bundles its Python/Node application runtime and frontend assets, reducing fresh-install prerequisites.
 - Windows desktop uses pywebview and a native host/tray surface. Linux can use a browser or native pywebview when the required GTK/Qt environment is available. CachyOS KDE should be tested with its Qt stack rather than assumed compatible.
-- Local model support includes Ollama and other OpenAI-compatible/local backends. The application does not bundle Ollama or llama.cpp itself; HLNA must package/manage one local model runtime if fresh-install, no-prerequisite operation is required.
+- Local model support includes Ollama and other OpenAI-compatible/local backends. The Windows installer does not bundle Ollama or llama.cpp, but Row-Bot includes an in-app managed llama.cpp runtime that downloads a pinned build and model on demand; an existing Ollama server can still be connected.
 - The agent has an explicit small-context profile for context windows at or below 32K. It keeps core tools and bridges in the prompt and exposes the rest through tool_search/tool_invoke, with smaller memory recall. The Qwen3.5 model family is included in the tool-compatible family list; the previously tested 2B variant is not listed as a separate size, so actual 2B tool reliability still needs a focused test.
 - Features include multi-provider chat, tool calling, MCP, plugin tools, browser automation, computer use, local/offline speech options, channels, tasks and schedules, multi-agent workflows, workspace/developer tools, memory, knowledge graph, learning and skill management.
+
+### Managed local inference runtime
+
+This is one of Row-Bot's strongest resource-management features:
+
+- The app can download an official ggml-org llama.cpp build only after the person selects Download. The build is pinned to a specific upstream revision, with each asset's name, size and SHA-256 recorded in source.
+- Windows options include CUDA 13, CUDA 12, Vulkan and CPU builds. At the inspected revision, the CUDA 13 binary plus runtime archive total about 606 MB; CUDA 12 about 710 MB; Vulkan about 38 MB; CPU about 25 MB. These are optional first-use downloads, not part of the 434 MB installer.
+- Model files are pinned to a Hugging Face revision, exact filename, size and SHA-256. Downloads resume after interruption and are accepted only after size and checksum verification. The download path restricts HTTPS hosts, checks addresses, sends no credentials and never uses a Hugging Face token.
+- The hardware selector estimates model memory from file size, VRAM, context cache, KV-cache precision and compute buffers. It reserves 1 GB of GPU memory and relies on llama.cpp's automatic layer fitting to move layers to CPU when necessary. The documented CPU recommendation is up to 4B with 16 GB RAM and up to 9B with 32 GB RAM.
+- The current managed catalog offers Qwen3.5 4B/9B and newer larger variants, not the user's previously tested 2B model. The existing Ollama connection can still use that 2B model; HLNA could also add a smaller 2B GGUF to its own managed catalog.
+- One router-mode llama-server process serves models by catalog ID, with one model loaded at a time and parallelism set to one. The context is chosen for the detected hardware; KV cache is q8_0 and the prompt cache is capped at 2 GB.
+- The server listens only on 127.0.0.1, uses an OS-selected free port, runs offline with no WebUI/tools/agent/MCP, and receives a random API key through its environment rather than command line or disk.
+- On Windows a kill-on-close Job Object owns the server and its child processes. On Linux/macOS a process group and process ledger provide cleanup. A health monitor checks every five seconds.
+- After 30 minutes without a request, the server stops completely and releases GPU memory. Learning can request an immediate release; chat has priority, and background model starts are refused while the learning training lease holds the GPU.
+
+**HLNA implication:** This is a very good reference for the shared inference service: one model server, one loaded model, hardware-aware context/memory fitting, lazy model/runtime downloads, loopback-only offline operation, process-tree ownership and idle shutdown. For HLNA, make the idle timeout configurable and shorter in Low Power. Keep Ollama as the preferred existing-provider option and use the managed llama.cpp server as the self-contained fallback.
 
 ## 2. Approval and tool-policy architecture
 
