@@ -79,3 +79,10 @@ The proof-of-fit must include a direct call-path test for every entry point, not
 
 
 LaRuche's current Linux computer-control build is X11-only: enigo's Wayland/libei features are not enabled, and XCap Wayland capture is incomplete. Native KDE Wayland support is a separate engineering gate; do not count Linux PC control as complete based on the existence of a Linux installer.
+
+
+## Third-wave candidate findings — 29 November 2026
+
+JARVIS (Spidey007-Arch) is a strong Windows-first personal-assistant UX and product reference, but no installer/Linux support and its keyboard/browser action permission map has gaps. Operance is a promising focused KDE Wayland typed-action adapter, but Fedora is the only verified target, Windows is a scaffold and MCP can call confirm_pending to execute its own pending plan. Touri is a useful isolated coding-agent workspace reference (rootless containers, per-thread MCP tokens, single-use file grants), not a general assistant. These are now documented in CANDIDATE_EXPANSION_AUDIT.md.
+
+Next research should compare hybrid architecture economics: one assistant foundation plus a separately tested OS-action adapter, rather than forcing a single repo to provide both Windows and native Wayland automation. Continue checking every alternate action entry point and exact tagged-release source. No foundation selection yet.
