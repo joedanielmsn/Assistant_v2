@@ -1,8 +1,8 @@
 # HLNA — Master Product, Architecture & Execution Plan
 
-**Status:** Active planning baseline — 30 November 2026  
+**Status:** Final foundation recommendation prepared — 30 November 2026; awaiting user approval  
 **Scope:** One complete HLNA monorepo: product, research, source reuse, application, builds, installers, tests, releases, and maintenance  
-**Implementation status:** Foundation research and source audits are ongoing; application implementation has not started. No candidate code is considered integrated until recorded in the source-reuse register and verified against a pinned upstream revision.
+**Implementation status:** Final foundation recommendation is documented; application implementation has not started. No candidate source has been copied. No candidate code is considered integrated until recorded in the source-reuse register and verified against a pinned upstream revision.
 
 **Repository rule:** `joedanielmsn/Assistant_v2` is the single complete HLNA repository. Do not create, use, or depend on a separate app repository. Keep planning documents at the root and place the application, upstream source forks/adaptations, build systems, platform adapters, and release tooling in this same repository. Windows is first for implementation; CachyOS/Linux remains required.
 
@@ -23,6 +23,16 @@ No foundation has been selected. The strongest current whole-assistant candidate
 The source audit has shown that built-in approval systems cannot be adopted unchanged. LaRuche has direct MCP/CLI registry-dispatch paths and can convert an unresolved Ask decision into Allow for tools classified Safe. Sentient has a strong attended approval loop, but regular tasks use broad plan-level consent and swarm/subagent/proactive routes disable the normal approval flow. HLNA therefore needs its own deterministic, default-deny capability broker across every execution route. See [UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md](UNATTENDED_EXECUTION_AND_APPROVAL_AUDIT.md).
 
 Resource efficiency is now a first-class architectural requirement without reducing the full feature vision: one shared model/runtime service, modular on-demand capabilities, bounded concurrency, deterministic model-free learning on the hot path, and occasional LLM-assisted reflection. Row-Bot also includes an on-demand, hardware-aware llama.cpp runtime with pinned downloads, one-model-at-a-time serving and idle GPU release; this can provide a fresh-install local fallback while preserving Ollama as the preferred existing provider. PicoClaw is also a possible lightweight Go agent-backend contender: its per-tool ToolApprover process-hook interface could route tool calls through an HLNA-owned Rust broker, provided the hook is mandatory, fail-closed, and launched with a sanitized environment. It remains a backend candidate, not a desktop shell or sandbox. PicoClaw's procedural self-evolution loop is now a useful implementation reference: capture completed turns cheaply, cluster repeated successful workflows in a cold path, create reviewable skill drafts, and promote changes only through HLNA's own approval and rollback controls. See [LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md](LIGHTWEIGHT_RUNTIME_AND_ADAPTIVE_LEARNING_CANDIDATE_AUDIT.md). See [ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md](ROW_BOT_FOUNDATION_AND_SECURITY_AUDIT.md) for the current whole-assistant finalist analysis. See [ROW_BOT_ADOPTION_PLAN.md](ROW_BOT_ADOPTION_PLAN.md) for the conditional proof-of-fit gates. The next step is to complete the focused source, licensing, Windows packaging and local-model fit comparison. Then present one evidence-backed foundation recommendation for the user's decision. Do not begin a large integration before that decision. Once selected, all implementation and release work stays in this repository.
+
+## Current foundation recommendation — 30 November 2026
+
+The research phase is consolidated. **Row-Bot v5.4.0 is the preferred foundation candidate**, with LaRuche v1.7.0 as the fallback. This is a recommendation pending explicit user approval, not an accepted foundation decision. The preferred upstream commit is 29f38e47f76e41ba86e866b5d91454f4fd4899c1 (Apache-2.0). The tag object is unsigned while its target commit is verified signed.
+
+Use Row-Bot as one coherent application base rather than blending multiple assistant runtimes. Reuse its UI, agent runtime, provider abstraction, memory, adaptive learning, workflows, browser, voice, channels and integrations where they pass review. HLNA must own the no-telemetry build, universal deterministic broker, fail-closed OS sandbox, platform desktop-automation adapters, resource profiles and identity. Do not ship the CUA Driver or its PostHog telemetry. Disable/remove install statistics. Windows packaging requires a WebView2 runtime preflight; CachyOS KDE Wayland needs a separate native portal implementation and package validation.
+
+The complete authoritative decision and implementation plan is [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md). It supersedes earlier notes that still described LaRuche/Sentient or a modular hybrid as the leading route. The only user decisions before source import are:
+1. Approve Row-Bot v5.4.0 as the base (or request the LaRuche fallback review).
+2. Choose HLNA's distribution license. Apache-2.0 is the recommended alignment, but remains the user's choice.
 
 ## 2. Product goals and non-goals
 
