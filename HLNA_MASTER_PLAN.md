@@ -401,3 +401,8 @@ Package size, disk use and download time remain secondary convenience considerat
 ## Runtime performance research note
 
 See [PERFORMANCE_AND_RUNTIME_PROFILE.md](PERFORMANCE_AND_RUNTIME_PROFILE.md) for source-level runtime observations, lazy-loading recommendations and the proposed benchmark protocol. Key rule: installer size is secondary; measure idle and active runtime costs. Keep voice, screen capture, OCR, embeddings, browser engines, connectors and coding sandboxes dormant until enabled/needed. The model runtime/inference backend and background scheduling are likely to matter more to user-perceived responsiveness than packaged dependency count.
+
+
+## Desktop automation architecture research
+
+See [DESKTOP_AUTOMATION_ADAPTER_AUDIT.md](DESKTOP_AUTOMATION_ADAPTER_AUDIT.md). The emerging design is one HLNA-owned typed action schema and deterministic broker, with native adapters: Windows UI Automation + Windows Graphics Capture; KDE Wayland XDG RemoteDesktop/ScreenCast portal + PipeWire; optional X11/XWayland support. lamco-portal (MIT OR Apache-2.0) is a promising Rust component for the Wayland path. OS-level portal consent is not a replacement for HLNA's per-action authorization. Native Wayland remains to be tested on CachyOS.
