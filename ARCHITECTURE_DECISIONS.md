@@ -63,3 +63,15 @@ This log records decisions and their status. Proposed decisions are not implemen
 **Status:** Accepted  
 **Decision:** Reuse upstream checks and keep integration tests focused, but do not skip installation, persistence, permission, cancellation, security-sensitive, and release-critical validation.  
 **Reason:** Reduce wasted cycles without shipping unsafe or unusable software.
+
+
+## ADR-011 — Three foundation finalists after initial source audit
+
+**Status:** Open — no selection yet  
+**Date:** 29 November 2026
+
+**Decision:** Advance Pan-Agent, Interpreter Workstation, and Goose/oi-kit to a focused proof-of-fit. Do not yet select a foundation.
+
+**Trade-offs:** Pan-Agent offers Tauri/React + Go and substantial existing features, but its documented unauthenticated localhost API, plaintext .env credentials, threat-model exclusions, and X11/XWayland-only Linux PC control conflict with HLNA's desired security/platform posture unless addressed. Interpreter Workstation offers an OIX/workstation split, durable goals, and structured per-agent/workspace grants, but its Electron host and larger runtime/build stack may conflict with resource and simplicity goals. Goose/oi-kit offers the cleanest Rust embedding boundary, but HLNA must implement approval policy, persistence, tools, UI, and product integration.
+
+**Next gate:** Run the same minimal proof on all three: local Ollama chat, harmless tool call, exact approval, changed-argument reapproval, cancellation, persisted session reopen, and a realistic Linux packaging route. Include a Wayland capability check.
