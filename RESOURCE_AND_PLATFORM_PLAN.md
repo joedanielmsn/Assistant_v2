@@ -1,0 +1,120 @@
+# HLNA v3 — Resource, Platform, and Installer Plan
+
+## 1. Design target
+
+Use a modest laptop as a real design constraint: 16 GB system RAM, 4 GB dedicated VRAM, a mobile CPU/GPU, and hybrid graphics. HLNA should remain useful when optional features are disabled and should not assume a workstation-class GPU.
+
+## 2. Resource principles
+
+- Keep idle background processes minimal.
+- Load models and optional subsystems only when needed.
+- Limit simultaneous model requests and specialist agents.
+- Unload idle models when safe and supported.
+- Avoid running duplicate model servers.
+- Bound tool execution time, memory, and child processes.
+- Prioritize the foreground conversation and user interaction.
+- Pause or reduce optional screen/voice/indexing work under high system load.
+- Make expensive features independently disableable.
+- Show meaningful resource use in settings/activity rather than promising zero impact.
+
+## 3. Gaming and foreground workloads
+
+Screen capture, continuous transcription, embeddings, and multiple agents can compete for CPU, memory, GPU, and disk. They must not be permanently active by default.
+
+Provide:
+- A global low-resource mode.
+- Per-feature enable/disable controls.
+- Concurrency limits.
+- Optional pause-on-fullscreen-game behavior if reliable and privacy-preserving.
+- Clear indication when a background task is using resources.
+- A safe way to stop optional services.
+
+Do not claim that a feature has no gaming impact without measurement on representative hardware.
+
+## 4. Model management
+
+Ollama is the default local provider. HLNA should detect a reachable Ollama service, explain when it is unavailable, and guide first-run model selection/download. Model downloads are visible, cancellable, and separate from the desktop installer.
+
+llama.cpp is an optional alternative, not a second mandatory service. Avoid bundling duplicate inference runtimes unless there is a clear compatibility reason.
+
+Expose practical model metadata: context window, quantization/size where known, supported capabilities, and approximate resource requirements. Do not silently download large models.
+
+## 5. Linux support
+
+First target: CachyOS KDE. Then validate common Linux desktop environments and packaging formats.
+
+Explicitly distinguish:
+- Native Wayland.
+- XWayland.
+- X11.
+
+Tauri shell compatibility does not imply that screen capture, global hotkeys, window enumeration, or computer control will work identically. Each capability must be validated independently.
+
+Investigate:
+- AppImage and native package options.
+- Required system libraries and WebKitGTK/runtime dependencies.
+- Desktop portals and permission prompts.
+- GPU/hybrid graphics behavior.
+- Process supervision and clean shutdown.
+- Startup integration only with user consent.
+- Upgrade, uninstall, and data-retention behavior.
+
+Never make users install development tools just to run the released app.
+
+## 6. Windows support
+
+Provide a standalone installer that bundles or provisions required runtimes. Validate:
+- Clean install on a fresh supported Windows system.
+- Model-provider discovery and connection.
+- Process lifecycle and update behavior.
+- File/workspace permissions.
+- Browser and computer-control capabilities.
+- Uninstall and user-data retention.
+
+Do not assume Linux sandboxing or permission mechanisms map directly to Windows.
+
+## 7. Optional voice
+
+Evaluate sherpa-onnx for offline speech recognition, TTS, and VAD. Start with push-to-talk. Keep microphone state visible, with a reliable mute/disable control. Wake-word support is optional and must pass idle resource and false-activation evaluation.
+
+Check the license of each downloaded voice model and language asset, not only the engine library.
+
+## 8. Optional screen awareness
+
+Screen awareness is not a core dependency and must be off by default. Any implementation must provide:
+- Explicit opt-in.
+- Visible active/paused state.
+- Global pause and disable.
+- App/window/region scope where practical.
+- Local retention and deletion settings.
+- No hidden recording.
+- Resource budgets and pause behavior.
+- Clear explanation of unsupported Wayland environments.
+
+Screenpipe's current licensing and resource implications must be audited at the exact revision before redistribution. Do not rely on an older MIT release's license to justify use of a newer differently licensed version.
+
+## 9. Installer requirements
+
+The installer should:
+- Work on a fresh supported OS without developer prerequisites.
+- Bundle/provision required application runtimes.
+- Offer model setup separately.
+- Clearly explain optional permissions.
+- Preserve user data during upgrades.
+- Explain what uninstall removes and what user data remains.
+- Avoid telemetry, silent background services, and unwanted startup entries.
+- Provide a repair/log collection path that redacts secrets.
+- Be signed where practical and include provenance/checksums.
+
+## 10. Performance acceptance
+
+Measure at minimum:
+- Idle CPU and RAM after startup.
+- Idle VRAM if applicable.
+- Memory during a normal local conversation.
+- Peak resource use during a tool task.
+- Behavior with optional voice/screen disabled and enabled.
+- Resource release after task completion.
+- Responsiveness while a foreground task is active.
+
+Set numeric budgets only after measuring the selected foundation on representative hardware. Do not invent performance claims in advance.
