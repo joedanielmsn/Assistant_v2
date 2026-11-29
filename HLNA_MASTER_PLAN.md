@@ -406,3 +406,8 @@ See [PERFORMANCE_AND_RUNTIME_PROFILE.md](PERFORMANCE_AND_RUNTIME_PROFILE.md) for
 ## Desktop automation architecture research
 
 See [DESKTOP_AUTOMATION_ADAPTER_AUDIT.md](DESKTOP_AUTOMATION_ADAPTER_AUDIT.md). The emerging design is one HLNA-owned typed action schema and deterministic broker, with native adapters: Windows UI Automation + Windows Graphics Capture; KDE Wayland XDG RemoteDesktop/ScreenCast portal + PipeWire; optional X11/XWayland support. lamco-portal (MIT OR Apache-2.0) is a promising Rust component for the Wayland path. OS-level portal consent is not a replacement for HLNA's per-action authorization. Native Wayland remains to be tested on CachyOS.
+
+
+## Foundation integration and licensing assessment
+
+See [INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md](INTEGRATION_EFFORT_AND_LICENSE_MATRIX.md). Do not combine multiple complete assistant runtimes. Keep LaRuche and Sentient as the two leading whole-app routes for now: LaRuche has the strongest native Rust/Tauri feature breadth but needs a substantial security-core replacement; Sentient has the strongest approval/task architecture but needs genuine code sandboxing and Linux packaging validation. Conduit remains a security-shell reference. Direct AGPL code reuse is blocked pending a decision on HLNA's distribution license. No implementation or foundation selection is authorized.
