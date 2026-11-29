@@ -629,3 +629,13 @@ New source-level audits:
 **LaRuche remains conditional:** its Rust workspace and bundled node are attractive, but the MCP handler dispatches directly to the registry and does not itself invoke the interactive permission decision. Its Ask mode also allows tools classified Safe. Any use requires an HLNA-owned broker across every execution surface.
 
 **No foundation selected.** The new findings strengthen Sentient as a policy reference and Plumbq as a broker reference; they do not yet establish the best whole-app runtime. No source code has been copied.
+
+
+## 20. Moltis and IronClaw — additional Rust candidates (29 November 2026)
+
+See [MOLTIS_AND_IRONCLAW_FOUNDATION_AUDIT.md](MOLTIS_AND_IRONCLAW_FOUNDATION_AUDIT.md) for source-level evidence.
+
+- **Moltis (MIT):** https://github.com/moltis-org/moltis — broad Rust personal-agent server with Ollama, memory, voice, browser, MCP, channels, scheduling and a separate GPUI desktop client. Windows release includes the server EXE but no Windows desktop client. Its documented automatic sandbox chain can fall back to Restricted Host (no filesystem isolation) or no sandbox, so fresh Windows cannot be assumed isolated without Docker. Its command approval and layered tool-name policies are useful references but not a universal exact-action capability broker. Serious runtime/feature candidate, not a drop-in Windows desktop foundation.
+- **IronClaw (MIT OR Apache-2.0):** https://github.com/nearai/ironclaw — Rust assistant with Ollama, Windows MSI, WebUI, default-deny grants, exact-invocation approvals, fingerprinted capability leases, durable recovery and strict product/loop/kernel separation. Not a native desktop app. Critical current Reborn limitation: crates/lanes/ironclaw_sandbox explicitly states the Docker/CA and script execution machinery has no production constructor. Strongest new security-architecture reference; possible runtime candidate only after proof-of-fit.
+
+**Updated stance:** HLNA's owned capability broker remains the likely security architecture. Moltis expands the whole-assistant runtime shortlist; IronClaw strengthens the kernel design reference. Neither is selected. No code copied.
