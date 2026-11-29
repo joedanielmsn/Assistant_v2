@@ -135,3 +135,8 @@ No foundation should be selected until:
 - the maintenance burden of a fork is compared against the hybrid integration burden.
 
 HLNA_v3 remains untouched until these gates are satisfied and the user approves the foundation.
+
+
+### Sentient desktop-control scope correction (29 Nov 2026)
+
+Sentient's desktop node supports screen.capture with camera_requires_approval=true by default, but it is not a general mouse/keyboard automation layer in the inspected source. Its browser automation is separate. A Sentient-based HLNA therefore still needs native OS interaction adapters (Windows UIA/WGC and KDE Wayland portal) to match the full computer-control scope of LaRuche/JARVIS. Add this to Route B's desktop integration work; it is bounded but real.
