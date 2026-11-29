@@ -29,6 +29,7 @@ The important unresolved question is runtime footprint. The project has explicit
 - Source setup uses Python 3.12/3.13, uv, Git and Node 24.15+. The packaged Windows app bundles its Python/Node application runtime and frontend assets, reducing fresh-install prerequisites.
 - Windows desktop uses pywebview and a native host/tray surface. Linux can use a browser or native pywebview when the required GTK/Qt environment is available. CachyOS KDE should be tested with its Qt stack rather than assumed compatible.
 - Local model support includes Ollama and other OpenAI-compatible/local backends. The application does not bundle Ollama or llama.cpp itself; HLNA must package/manage one local model runtime if fresh-install, no-prerequisite operation is required.
+- The agent has an explicit small-context profile for context windows at or below 32K. It keeps core tools and bridges in the prompt and exposes the rest through tool_search/tool_invoke, with smaller memory recall. The Qwen3.5 model family is included in the tool-compatible family list; the previously tested 2B variant is not listed as a separate size, so actual 2B tool reliability still needs a focused test.
 - Features include multi-provider chat, tool calling, MCP, plugin tools, browser automation, computer use, local/offline speech options, channels, tasks and schedules, multi-agent workflows, workspace/developer tools, memory, knowledge graph, learning and skill management.
 
 ## 2. Approval and tool-policy architecture
