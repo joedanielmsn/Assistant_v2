@@ -514,3 +514,26 @@ New candidates materially change the comparison:
 The full evidence, caveats and next source-audit checklist are in [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md).
 
 **Important:** This broadens the candidates but does not select a foundation. Do not preserve the current shortlist for convenience. Compare actual code paths, tests, licensing, installer footprint, local-model performance and platform support before making a choice. Keep exactly one active agent loop, one policy boundary, one canonical memory store and one primary browser/computer-use strategy.
+
+
+## 22. LaRuche and second-wave candidate update (29 November 2026)
+
+**LaRuche** is now a leading Tauri/Rust whole-app candidate: 17 Rust packages, a Rust agent loop, SQLite/FTS memory, Ollama/llama.cpp, missions/schedules/watchers, 89 built-in tools, native Windows desktop control, Chrome extension, and a measured 13.2 MiB Windows NSIS installer (19.5 MiB MSI). Linux DEB is 22.6 MiB. The repository reports 741 tests and CI; license MPL-2.0. Latest release v1.7.0 is 14 Sep 2026, while main has newer activity.
+
+However, the source audit found material security gaps:
+- Chat approvals live in the Butinage bridge, not the registry. The MCP server and CLI call the registry directly, bypassing the agent approval broker. MCP token authentication is off by default.
+- Smart approvals are enabled by default and an auxiliary model can approve a sensitive action without a human. Unattended calls are permissive by default unless strict mode is enabled.
+- Approval persistence is by pattern class, broader than HLNA's exact-action requirement.
+- Shell and Python execution use the host by default; Docker isolation is opt-in. MCP and CLI paths bypass the chat approval gate.
+- Native Wayland support remains unproven; Windows accessibility-tree support is explicit.
+
+Therefore LaRuche is the strongest technical-fit candidate for a Windows-first Tauri/Rust product, but it is not security-cleared. It is only viable if HLNA's first adaptation establishes one universal capability broker and fail-closed dispatch path, disables model-as-authorizer, uses exact-action approval, requires isolation for code execution, and authenticates local MCP endpoints.
+
+Other candidates from the second sweep:
+- **xopc (MIT):** broad local-first personal assistant, workspaces, tasks, memory and artifacts; Electron. Computer-use preview is Windows x64/macOS and requires a compatible visual model. Good product UX reference.
+- **Thoth (Apache-2.0):** feature-rich local Ollama assistant with knowledge graph, 30 tools, workflow, voice, MCP and Windows/macOS installer; forked from row-bot, 0 stars and only 203 commits at inspection. Too early for foundation selection.
+- **SenClaw (MIT):** Rust daemon + Flutter desktop, permissions, memory, DAG teams, scheduling, apps/MCP; only 1 star, no releases, local MLX described for Apple Silicon. Architecture reference only.
+- **Nekko Agent (MIT):** Rust/TS local coding/cowork app with local model server, Ollama, context inspector, privacy shield, file recovery and MCP; coding-workspace focus, Windows unsigned, Node+Rust build prerequisites.
+- **zanto (MIT):** early Tauri/Rust local workspace with Ollama, keychain, consented file/shell/web tools, SQLite and artifacts; no broad desktop control/voice/proactivity, 3 stars.
+
+Full source-level findings and the correction that MCP bypasses LaRuche's approval broker are in [CANDIDATE_EXPANSION_AUDIT.md](CANDIDATE_EXPANSION_AUDIT.md).
