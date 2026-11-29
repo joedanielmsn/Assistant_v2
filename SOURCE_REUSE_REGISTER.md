@@ -207,3 +207,42 @@ The Workstation repo explicitly downloads and pins OIX, pdfcpu and Qwen ASR runt
 
 ### Current conclusion
 Pan-Agent is now the leading lightweight whole-app candidate for the next Windows source proof, but it is not production-ready for HLNA without a default-deny capability policy, removal of bot auto-approval, tool-by-tool recovery coverage, and stronger local process isolation/authentication. No code copied or merged.
+
+
+## 10. Pan-Agent complete registered-tool capability audit (29 November 2026)
+
+### Source snapshot and provenance
+- Audited the public GitHub mirror at Euraika-Labs/pan-agent, default branch main, tree/HEAD 14555a81eb1bba3b02a42173ff2a44c077b9500e.
+- The README explicitly identifies git.euraika.net/euraika/pan-agent as the source of truth and GitHub as the CI/binary-distribution mirror. The primary GitLab host was not retrievable in this audit, so mirror-to-canonical parity is **not independently verified**. Treat conclusions below as applying to the inspected GitHub mirror snapshot only.
+- GitHub main's latest public release is still v0.6.6 (30 Apr 2026). The README describes Phase 13 as in progress, while docs/design/phase13.md labels it PLANNED / design phase with no implementation as of 26 Apr 2026. This documentation/status mismatch and old stable release are release-governance risks.
+
+### Registered tool inventory and approval coverage
+The Go registry contains these 24 named tools in the inspected source snapshot:
+
+browser, clarify, code_execution, cron, filesystem, image_gen, interact, keyboard, memory, mouse, ocr, screenshot, session_search, skill_curator, skill_manage, skill_review, skills_list, skill_view, terminal, todo, tts, vision, web_search, window_manager.
+
+Only five names are in internal/gateway/chat.go:gatedTools: terminal, filesystem, code_execution, browser and interact. The desktop dispatcher gates those five and sends every other registered name straight to dispatchTool. The following categories are therefore not protected by that interactive approval round-trip in the main desktop chat dispatcher:
+- **Direct desktop control:** keyboard, mouse, window_manager (Windows implementations call user32 APIs for keyboard/mouse injection, window focus/move/resize/close).
+- **Screen/privacy access:** screenshot, ocr (capture a display and may forward its content to a configured multimodal provider).
+- **Persistent mutation / scheduled execution:** memory (modifies persistent memory/profile files), cron (creates, removes, pauses/resumes/triggers scheduled prompts), skill_manage (skill create/edit/delete and supporting-file writes), and todo (mutates process-local task state).
+- **Outbound/network operations:** web_search, vision, image_gen, tts (provider requests; may transmit prompt/text/image-related content depending on configuration).
+- **Other registry tools:** clarify, session_search, skills_list, skill_view, skill_curator, skill_review. The latter curator/reviewer tools are described as restricted to their own loops, but they remain registered; enforce exposure boundaries at the host, not just by convention.
+
+The README advertises 22+ built-in tools; the 24-name list above is the inventory found by tracing Go tool registrations in the mirrored source. Tool exposure and actual LLM schema construction should still be checked in a focused runtime proof.
+
+### Classifier details and Windows implications
+- approval.Classify has explicit branches only for terminal, code_execution, filesystem and browser. interact is gated but falls through to the default Safe classification, so the UI's risk level/summary does not accurately describe its OS-control capability.
+- Browser classification marks operations Dangerous by default, with selected local/file navigation marked Catastrophic. The browser handler separately rejects non-HTTP(S) schemes and private/loopback IP literals unless an environment override is enabled; DNS resolution to private addresses and redirects require further review before relying on it as a complete SSRF boundary.
+- Filesystem read/list/search are also classified Dangerous (the code comments note possible exfiltration). Destructive operations are Dangerous by default; the protected-root test checks equality with listed roots, not every descendant path, so it should not be treated as a complete system-path protection policy.
+- Windows keyboard/mouse/window manager are direct OS-control tools and are not in the gated set. This is a concrete default-allow gap, not a theoretical future-tool concern.
+- code_execution still launches a real interpreter or shell. It creates a temporary directory and enforces a timeout, but does not establish an OS sandbox.
+- The bot agent loop still bypasses executeToolCall and directly dispatches tool calls. It must be disabled or placed behind an explicit, narrowly scoped unattended policy before reuse.
+
+### Recovery coverage and product integration
+- recovery.Journal.Record supports receipts for filesystem write/delete, shell, browser form and SaaS API actions, and HMAC-redacts payloads before database persistence. recovery.Registry wires filesystem, shell, browser-form and SaaS reversers.
+- The inspected tool handlers for keyboard, mouse, window manager, screenshot/OCR, memory, cron and skill management do not themselves demonstrate journal receipt creation. Their lack of an obvious receipt call in these handlers means the recovery UI must not be described as a complete action ledger or universal undo for them.
+- Filesystem/shell recovery has explicit limits; browser-form and SaaS actions are audit-only. A journal primitive existing in the repository is not evidence that every tool call is journaled.
+- The tool settings list is generated from the registry with every tool marked enabled; the corresponding toggle handler is documented in source as returning 501 Not Implemented. Do not rely on the current UI as a functioning capability-disable boundary.
+
+### Canonical-source and selection consequence
+Pan-Agent remains attractive as a small whole-app base, but the inspected mirror is not a safe drop-in foundation for HLNA. The un-gated Windows OS-control tools, un-gated persistent/scheduled mutations, un-gated screen capture, optional/unauthenticated local API trust model, bot auto-dispatch, incomplete recovery coverage and unsigned/old public release all require remediation or replacement. GitLab parity is still unverified. Keep it as a source candidate, not a selection; no code copied or merged.
