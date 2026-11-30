@@ -598,3 +598,26 @@ The pinned root `NOTICE` provides useful specific voice-runtime disclosures:
 These disclosures should be preserved and expanded into an asset/model manifest if any voice component is adopted. The Nemotron Open Model License is not interchangeable with an OSI open-source software licence; its model-specific conditions need separate review.
 
 Reveal.js acquisition is pinned in the asset downloader to jsDelivr `reveal.js@5.1.0`, which is materially better provenance evidence than the font flow; still preserve its MIT notice and verify the exact distributed file hash. The root NOTICE does not currently enumerate Reveal.js or vis-network even though their bundled headers identify licences. HLNA's generated third-party notices must be complete, not limited to whatever the upstream root NOTICE happened to list.
+
+
+## 16. Bundled skills, tool guides and sound assets (30 November 2026)
+
+The remaining non-code payload includes 18 bundled skills, 27 tool-guide directories and two WAV files (`sounds/timer.wav`, `sounds/workflow.wav`).
+
+### Bundled skills and tool guides
+
+- Sampled pinned bundled skill files (`brain_dump`, `humanizer`, `deep_research`, `claude_code_delegation`) identify `author: Row-Bot` in their frontmatter. They appear to be project-authored instruction content rather than third-party executable code. The root project Apache-2.0 licence is the starting licence evidence, subject to checking for any file-specific notices or copied material before redistribution.
+- Their contents are tightly coupled to Row-Bot tool names, memory operations, UI concepts and approval workflows. They should be treated as **adaptation candidates**, not copied into HLNA unchanged. Remove Row-Bot-specific commands, replace them with HLNA capability names, and ensure skill text cannot grant permissions or imply that tools are available when they are not.
+- Tool guides are also product instructions, not executable plugins. Their utility depends on the matching tools. Include only guides for capabilities actually shipped and enabled; do not bundle guides for unavailable shell, browser, voice, MCP, messaging or developer tools.
+- Keep the original author/provenance and licence record when adapting any content. Review every retained skill for third-party quoted text, externally sourced recipes or unsafe assumptions rather than treating the `author` field as a complete provenance record.
+
+### WAV sound effects
+
+- The exact pinned payload contains `sounds/timer.wav` and `sounds/workflow.wav`.
+- The source-tree inventory and file names do not establish who created or recorded them, whether they contain samples from another work, or what licence permits redistribution.
+- Neither file has yet been matched to a clear source/creator/licence notice in the inspected root NOTICE or asset downloader.
+- **Decision:** exclude both from HLNA's distributable payload unless their provenance and redistribution rights are established. Replacing them with original HLNA-created sounds is the lower-risk path.
+
+### Resulting default payload policy
+
+For the first HLNA release, do not inherit all 18 skills, all 27 guide directories, either WAV file, the full font catalogue or the Buddy packs wholesale. Start with HLNA-authored identity/help/permission guidance and a small number of adapted workflows tied to capabilities that are actually present. Treat every text asset as product content that needs provenance, relevance and safety review, even when it has no runtime dependency.
