@@ -6,7 +6,7 @@
 
 ## Verified repository state — 30 November 2026 (continued)
 
-- `main` and `integration/row-bot-v5.4.0` were both checked through GitHub and point to `5b35a5ab183880ddbc917592c111f00f56020cab`.
+- `main` and `integration/row-bot-v5.4.0` were both checked through GitHub and point to `b4915a5dccd3a530c0ce23b1697f0b003b7863c1`.
 - The repository tree is organized and contains the planning, research, architecture, governance, scripts, packaging, integration, tests, artifacts and source placeholders.
 - `upstream/row-bot` is an audit-only gitlink pinned at `29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
 - No Row-Bot application source has been imported.
@@ -87,3 +87,13 @@ Close the remaining Row-Bot proof-of-fit and compliance gaps without importing a
 - **Performance measurement:** actual process/resource metrics captured on stated hardware.
 
 Do not collapse these into a generic “tested” status.
+
+
+## Follow-up findings — vendor assets and payload evidence (30 November 2026)
+
+- Exact pinned-tree inspection found one obvious adjacent static-asset licence file: `static/pages/chart.js-LICENSE.md` (Chart.js MIT).
+- Readable bundle headers identify `vis-network.min.js` as vis-network 9.1.9 (Apache-2.0 OR MIT) and reveal.js as 5.1.0 (MIT); vis-network's bundle also embeds core-js 3.33.0 provenance/license metadata. Preserve all applicable notices and reconcile against exact upstream releases.
+- Mermaid is a 2,963,890-byte bundled minified file. The source fetch endpoint could not return its content, so its exact bundled version/license is still unresolved. Do not assume a version or license from its filename.
+- Font manifest maps 86 WOFF2 files to 25 families/weights but contains no upstream version, source URL, copyright or licence. The buddy README documents image-model generation for 14 packs added in v5.3.4, but does not establish rights/provenance for all 20 packs. Two WAV files and remaining visual assets also need per-file records.
+- New requirement: generate a SHA-256 payload manifest from the actual staged Windows payload, including source category, exact upstream version/commit, licence/notice, modification state and distribution disposition. Git-tree byte totals are not installed/installer measurements.
+- Do not ask the user to run the Windows preflight yet; first prepare a concise command batch that both checks prerequisites and captures exact machine versions. User has offered to execute Windows-only commands when that batch is ready.
