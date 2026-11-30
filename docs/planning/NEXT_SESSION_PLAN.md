@@ -219,3 +219,16 @@ The pinned React frontend is also tightly coupled to the broader Row-Bot product
 Reuse isolated design-system primitives, accessibility/responsive layout patterns and components whose data contracts can be made HLNA-owned. Do not port the entire React client/API controller for the first chat slice unless we also choose to adopt its large backend protocol and routes. Build the first HLNA chat UI against a compact contract. The frontend's Geist packages are separate from the older 25-family Designer font bundle; if retained, preserve their OFL-1.1 licence/copyright files and verify built output.
 
 Detailed evidence is in audit section 17. Latest commit: `46785a1afd058684966edc5e1b4dd0463987565f`.
+
+
+## Next engineering checkpoint — import graph and payload governance (30 November 2026)
+
+The next highest-value work is to convert the static module map into reproducible evidence before adopting source. Section 18 of the Windows payload/licence audit now records the per-capability import boundaries, the first-slice service graph, the exact import-graph roots, and the staged-payload manifest contract.
+
+1. On the user's Windows clone, update the integration branch and confirm the pinned `upstream/row-bot` submodule is initialized at `29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
+2. Generate a static import graph for the nine roots listed in audit section 18. Include direct/transitive internal imports, external distribution mapping, conditional imports and function-local imports. Keep the output deterministic and commit the generator plus compact report, not huge generated vendored data.
+3. Run isolated import probes in a fresh environment against candidate modules. The full upstream all-extras environment is not acceptable proof of a minimal boundary.
+4. Implement the staged-payload SHA-256/provenance manifest in report-only mode, then enforce that every staged file is mapped to a reviewed allowlist entry before packaging. Include fonts, icons, images, sounds, skills, guides, bundled JS, native binaries, models and generated assets.
+5. Do not import upstream application code yet. Do not spend time on broad build/test cycles; only run targeted graph/probe/manifest checks needed to decide whether a narrow source extraction is viable.
+
+**Current gate:** source adoption remains blocked. The static audit supports a thin HLNA-owned core; it does not yet establish exact import isolation, legal clearance, or a working runtime.
