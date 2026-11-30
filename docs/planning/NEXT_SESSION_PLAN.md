@@ -186,3 +186,18 @@ The startup graph has now been refined at the import-site level:
 **Current architecture recommendation:** validate a thin HLNA-owned core first (desktop lifecycle/IPC, Ollama-compatible streaming chat, cancellation, SQLite conversation history, default-deny permission broker and a tiny brokered read-only tool set). Selectively reuse Row-Bot modules with clean import and licence boundaries. Keep the full LangGraph/agent runtime as a possible optional advanced capability rather than assuming it belongs in the default installation.
 
 This remains a static assessment. Next, build an exact capability-to-module dependency map and a clean minimal import probe; do not manually prune the upstream lockfile or claim a working minimal profile before resolution and runtime checks.
+
+
+## Capability map and asset provenance follow-up — 30 November 2026
+
+Further work mapped the 38 upstream "core" tools to HLNA capabilities and first-slice decisions in audit section 15. Early candidates are calculator and bounded system information after broker adaptation. Filesystem access remains separately scoped; shell/process execution, channels, browser/computer use, MCP, voice runtimes, media/design, agents/delegation, tasks and long-term graph memory are deferred from the default profile. The upstream Ollama adapter is not a standalone drop-in because it relies on provider catalog/model types and later imports the broad models module. The upstream thread/checkpoint module similarly depends on LangGraph and other application systems.
+
+Asset provenance was refined:
+- Font download script pulls Google Fonts CSS2 responses dynamically, then saves only WOFF2 files and a family/weight manifest. The exact CSS response, immutable source revision, URLs and licence/copyright texts are not retained. Font resolver may also use a Google Fonts CDN fallback; HLNA should avoid that by default.
+- Reveal.js 5.1.0 is explicitly downloaded from a version-pinned jsDelivr URL. Preserve its MIT notice and record a digest.
+- Root NOTICE has detailed voice model/runtime notices, including optional Nemotron model weights under NVIDIA Open Model License and CC-BY/CC0 training data. Any adopted model requires a model-specific manifest and terms review.
+- The root NOTICE omits some bundled vendor libraries whose own headers identify their licences; HLNA must generate complete notices from the actual shipped payload.
+
+The default asset recommendation remains: minimal system/local font set, no Buddy packs unless rights are established, Mermaid excluded until exact version/licence/hash is established, and a per-file allowlist with SHA-256 and notices.
+
+Latest detailed asset audit commit: `71d5f57bee285b70b82300610c1224db49d55137`. No local commands are required.
