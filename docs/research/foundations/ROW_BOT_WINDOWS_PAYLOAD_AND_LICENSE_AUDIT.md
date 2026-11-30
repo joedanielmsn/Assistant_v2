@@ -136,9 +136,9 @@ This policy is a starting packaging boundary, not a feature cut list. Keep capab
 
 ## 6. Audit tooling caveats
 
-The current `scripts/audit_dependency_licenses.py` has been improved to label lockfiles by distribution scope, distinguish lock-only evidence from an explicitly selected installed Python environment, accept one or more `--python-site-packages` paths, optionally filter by `--scope`, and report locked/installed version mismatches. It remains an evidence collector, not a licence verifier. Remaining limitations:
+The current `scripts/audit_dependency_licenses.py` has been improved to label lockfiles by distribution scope, distinguish lock-only evidence from an explicitly selected installed Python environment, accept one or more `--python-site-packages` paths tied to an explicit `--python-scope`, optionally filter lockfiles by `--scope`, and report locked/installed version mismatches. This prevents one environment from being incorrectly compared against unrelated nested Python projects. It remains an evidence collector, not a licence verifier. Remaining limitations:
 
-- The scanner reads package metadata from site-packages paths explicitly supplied with `--python-site-packages`; without that option, Python lock entries are marked `locked-not-reconciled-to-environment`. Use a disposable clean environment matching the target payload, not the developer's unrelated global interpreter.
+- The scanner reads package metadata from site-packages paths explicitly supplied with `--python-site-packages` and requires the matching `--python-scope`; without those options, Python lock entries are marked `locked-not-reconciled-to-environment`. Only the selected scope is reconciled. Use a disposable clean environment matching that target payload, not the developer's unrelated global interpreter.
 - Scope labels are inferred from repository path names. Review them, especially for newly added nested projects; scope labels are not proof that a dependency is bundled.
 - Lockfile metadata is not the actual licence text. The tool does not currently retrieve or verify PyPI metadata, wheel contents, hashes, native DLLs, assets, fonts, model terms or NOTICE files.
 - It reports generic declared-metadata statuses for most non-copyleft identifiers; these are not verified SPDX expressions or legal compatibility decisions.
