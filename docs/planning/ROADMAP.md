@@ -13,10 +13,10 @@ Completed: whole-app comparison, source/startup/resource static reviews, release
 Open: complete Python/native/frontend/assets/models licensing; prove Windows baseline; remove install-count telemetry; replace CUA Driver; prove permission-broker enforcement; measure real runtime behavior.
 
 ## Stage 2 — Windows proof of fit and compliance gates
-**Status: ACTIVE; NOT YET EXECUTED.**
+**Status: ACTIVE; tooling improved, Windows checks NOT YET EXECUTED.**
 
 Work:
-- Complete exact Windows installer/payload and WebView2 investigation.
+- Complete exact Windows installer/payload and WebView2 investigation. The Windows preflight now statically includes WebView2, Python PATH and Tcl/Tk checks; run it on the actual Windows host.
 - Generate recursive payload inventory and hash manifest.
 - Reconcile all 306 pinned Python packages, frontend and nested Node locks, native libraries, fonts/icons/sounds/skills/docs and model/data assets.
 - Select a minimal core runtime profile rather than shipping all extras by default.
