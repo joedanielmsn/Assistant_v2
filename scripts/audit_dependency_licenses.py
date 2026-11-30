@@ -216,6 +216,9 @@ def main() -> int:
     args = parser.parse_args()
     root = args.root.resolve()
     site_packages = [p if p.is_absolute() else root / p for p in args.python_site_packages]
+    missing_site_packages = [p for p in site_packages if not p.is_dir()]
+    if missing_site_packages:
+        parser.error("site-packages path does not exist: " + ", ".join(str(p) for p in missing_site_packages))
     has_target_environment = bool(site_packages)
     installed = load_installed_metadata(site_packages)
     records: list[dict[str, Any]] = []
