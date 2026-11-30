@@ -121,3 +121,10 @@ Detailed evidence: audit sections 15 and the asset provenance follow-up in `ROW_
 The pinned source includes 18 bundled skills, 27 tool-guide directories and two WAV sound effects. Sampled skills identify Row-Bot as author but contain Row-Bot-specific tool and memory instructions; adapt only the workflows HLNA supports and preserve provenance. Include only matching tool guides. The WAV files have no established creator/licence evidence and should be excluded or replaced with original HLNA assets. This joins the existing decision not to wholesale-copy fonts, Buddy packs or unresolved Mermaid assets.
 
 Detailed evidence: section 16 of `ROW_BOT_WINDOWS_PAYLOAD_AND_LICENSE_AUDIT.md`. Latest plan record: `3609c86bada367298d8362509c13e154d79a0d2e`.
+
+
+### Stage 2 addendum — React frontend reuse boundary (30 November 2026)
+
+The upstream React frontend is not a standalone chat client: its entry point wires Buddy, knowledge, proactive, access/native, PWA and broad workspace systems. Its API controller (~230 KB), HTTP transport (~100 KB) and wire types (~70 KB) depend on the generated Row-Bot client-platform contract. Reuse isolated UI primitives, accessibility patterns and responsive layout components; do not transplant the complete shell/controller unless HLNA also adopts the corresponding broad backend protocol. The first HLNA UI should target a small HLNA-owned chat/permission API.
+
+See audit section 17. Latest planning commit: `04bbc940bf05049b8ac1433e19c88f2ce6be126c`.
