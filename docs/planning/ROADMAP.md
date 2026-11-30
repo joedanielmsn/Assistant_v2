@@ -128,3 +128,10 @@ Detailed evidence: section 16 of `ROW_BOT_WINDOWS_PAYLOAD_AND_LICENSE_AUDIT.md`.
 The upstream React frontend is not a standalone chat client: its entry point wires Buddy, knowledge, proactive, access/native, PWA and broad workspace systems. Its API controller (~230 KB), HTTP transport (~100 KB) and wire types (~70 KB) depend on the generated Row-Bot client-platform contract. Reuse isolated UI primitives, accessibility patterns and responsive layout components; do not transplant the complete shell/controller unless HLNA also adopts the corresponding broad backend protocol. The first HLNA UI should target a small HLNA-owned chat/permission API.
 
 See audit section 17. Latest planning commit: `04bbc940bf05049b8ac1433e19c88f2ce6be126c`.
+
+
+### Stage 2 addendum — import boundaries and payload governance (30 November 2026)
+
+A capability-by-capability import-boundary matrix is now recorded in section 18 of the Windows payload/licence audit. It confirms the implementation direction: an HLNA-owned composition root, compact Ollama-compatible streaming adapter, SQLite conversation store, default-deny broker and tiny tool allowlist; optional advanced agents, LangGraph, graph/vector memory, MCP, voice, tasks, browser/computer use, messaging and media remain deferred until separately justified and brokered. The matrix distinguishes static observations from unverified extraction boundaries.
+
+The next evidence step is a reproducible import graph and isolated clean-environment probes for the nine named upstream roots. In parallel, implement a deterministic staged-payload SHA-256/provenance manifest with a reviewed allowlist and release blocking for unmapped or review-state files. No upstream application source has been imported and no runtime proof is claimed.
