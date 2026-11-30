@@ -30,6 +30,10 @@
 21. [Row-Bot Startup and Resource Audit](docs/research/foundations/ROW_BOT_STARTUP_AND_RESOURCE_AUDIT.md) — pinned startup inventory, Low Power lifecycle plan and Windows measurement protocol.
 22. [Dependency Licence Inventory Tool](scripts/audit_dependency_licenses.py) — standard-library scanner for uv/npm lockfiles and installed Python licence metadata.
 
+
+23. [Row-Bot Windows Payload and Licence Audit](docs/research/foundations/ROW_BOT_WINDOWS_PAYLOAD_AND_LICENSE_AUDIT.md) — installer payload, dependencies, native libraries, models, fonts, assets and remaining compliance gates.
+24. [Row-Bot Source Adoption Runbook](docs/research/foundations/ROW_BOT_SOURCE_ADOPTION_RUNBOOK.md) — gated Git subtree import, provenance, notices, HLNA patch layers and upstream updates.
+
 ## Current direction
 
 - Reuse-first, but evidence-led: reuse mature whole applications or components when they genuinely reduce work without inheriting unacceptable security, licensing, maintenance or platform problems.
@@ -93,3 +97,10 @@ The planning review is consolidated. Row-Bot v5.4.0 is the user-approved whole-a
 ### Current environment note — 30 November 2026
 
 The user is working from a brand-new Windows-only environment and cannot access the previous CachyOS machine. All immediate source setup, build work and proof-of-fit must use Windows. Do not request Linux commands or assume the old CachyOS toolchain is available. Keep Linux support in the architecture and schedule real CachyOS validation for when access returns.
+
+
+### Windows payload and adoption review — 30 November 2026
+
+The pinned v5.4.0 Windows installer is a self-contained per-user Inno Setup package with embedded Python and locked packages; its source-build toolchain requires MSVC C++ Build Tools, Inno Setup, Node 24.15.0 and Python 3.13.2 with Tcl/Tk. The upstream payload uses an all-extras dependency export and contains optional feature groups, native wheels and separately downloaded browser/model assets. The 306-record Python lock still requires exact per-package and native-library licence reconciliation; fonts, sounds, icons, bundled skills and model/data assets also need provenance mapping. The Windows payload and licence audit is recorded in [ROW_BOT_WINDOWS_PAYLOAD_AND_LICENSE_AUDIT.md](docs/research/foundations/ROW_BOT_WINDOWS_PAYLOAD_AND_LICENSE_AUDIT.md).
+
+A controlled Git subtree adoption and upstream update procedure is now documented in [ROW_BOT_SOURCE_ADOPTION_RUNBOOK.md](docs/research/foundations/ROW_BOT_SOURCE_ADOPTION_RUNBOOK.md). Import remains blocked until licensing, telemetry/CUA replacement, permission enforcement and the focused Windows proof-of-fit are complete. The roadmap and next-session plan have been updated accordingly.
