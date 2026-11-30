@@ -96,6 +96,31 @@ The upstream NOTICE declares or references, among other items:
 
 The NOTICE is an upstream declaration, not proof that every model file, voice, dataset-derived file or current download endpoint has been independently verified. Do not bundle or automatically fetch FFmpeg, NVIDIA-licensed model weights, dataset-derived assets or any other model until the exact asset, version, source, licence and use/distribution conditions are recorded. Model access/download must be an explicit user action with a clear size and terms notice.
 
+### Measured asset inventory at the pinned Git tree
+
+A recursive Git tree query against the exact pinned commit reports the following tracked payload-source assets (Git blob sizes; not a measured installed/installer size):
+
+| Payload source tree | Files | Tracked bytes | Notes |
+|---|---:|---:|---|
+| `static/` | 178 | 33,026,401 | UI assets, fonts, buddy art, vendor JS/CSS |
+| `static/buddy/` | 81 | 25,769,247 | 20 built-in buddy packs plus README; art/patch PNGs dominate |
+| `static/fonts/` | 87 | 3,064,784 | 86 WOFF2 files across 25 families plus manifest |
+| `static/pages/` | 4 | 221,698 | Includes Chart.js licence text |
+| `sounds/` | 2 | 127,978 | Timer and workflow WAV files |
+| `bundled_skills/` | 18 | 76,571 | Markdown skill instructions |
+| `tool_guides/` | 27 | 83,683 | Markdown tool guides |
+| `docs-site/docs/` | 119 | 848,175 | MDX documentation |
+
+These sizes are source-tree totals and overlap: `static/buddy/`, `static/fonts/`, and `static/pages/` are already included in `static/`. The numbers do not include Python wheels, frontend bundles, or the rest of the runtime.
+
+The font manifest enumerates 25 families: Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Raleway, Nunito, Source Sans 3, Work Sans, DM Sans, Plus Jakarta Sans, Merriweather, Playfair Display, Lora, PT Serif, Libre Baskerville, Orbitron, Bebas Neue, Oswald, Anton, Space Grotesk, Fira Code, JetBrains Mono and IBM Plex Mono. The manifest does not identify licence versions or copyright holders. Each family must be tied to its exact upstream font release and OFL/other licence text before redistributing all 86 files.
+
+The 20 buddy packs account for about 25.8 MB of tracked static content. Their README says 14 packs introduced in v5.3.4 were painted with an image model and manually cleaned/rigged. This is useful provenance but not a substitute for confirming authorship/rights and recording the source-generation history for the complete set.
+
+The two WAV sound files, 18 bundled skills, 27 tool guides, favicon, screenshots and remaining images also lack a complete per-file source/licence register in the inspected payload manifest. Treat them as unresolved content assets, not automatically cleared first-party content.
+
+Static vendor files include `mermaid.min.js`, `vis-network.min.js`, Reveal.js assets and Chart.js. An adjacent MIT licence file exists for Chart.js; equivalent exact licence/provenance evidence still needs to be associated with the other bundled vendor files. The `static/pages/chart.js-LICENSE.md` file is positive evidence that some notices are kept adjacent, but the presence of one notice does not clear the others.
+
 ### Fonts, icons, sounds, skills and static content
 
 The payload includes a large font manifest (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Raleway, Nunito, Source Sans, Work Sans, DM Sans, Plus Jakarta Sans, Merriweather, Playfair Display, Lora, PT Serif, Libre Baskerville, Orbitron, Bebas Neue, Oswald, Anton, Space Grotesk, Fira Code, JetBrains Mono and IBM Plex Mono), plus icons, sounds, bundled skills, tool guides, screenshots and docs-site assets.
