@@ -343,3 +343,59 @@ A follow-up read of `frontend/package.json` and the exact pinned `frontend/packa
 | `@fontsource-variable/geist-mono` | 5.3.0 | Root `dependencies`; lock entry is not marked dev | Production frontend dependency; preserve its exact OFL-1.1 licence and copyright/metadata files |
 
 This is a lockfile/manifest classification, not an inspection of the built bundle or a proof of which font files are copied into it. The final production build should be checked to confirm the actual retained Geist files and accompanying OFL notices. The MPL/CC-BY flagged frontend entries are development-only according to the pinned npm manifest/lock metadata; this substantially narrows the production frontend review, but does not replace a built-artifact check.
+
+
+## 11. Python runtime profile and installer consequence (30 November 2026)
+
+A direct read of the pinned `pyproject.toml`, `requirements.txt`, `scripts/export_locked_requirements.py`, `scripts/verify_runtime_dependencies.py`, `installer/build_installer.ps1`, and `installer/row_bot_setup.iss` establishes an important packaging fact:
+
+**The standard Windows installer installs every optional Python extra.** This is not merely a lockfile observation. The generated requirements exporter explicitly runs `uv export --locked --all-extras --no-dev`; the installer installs that generated file, then runs `verify_runtime_dependencies.py all`. Consequently the shipped Python environment includes voice, designer, browser, channels, MCP, developer, local embeddings and media dependency families together.
+
+### Confirmed contents of the all-extras profile
+
+The generated Windows requirements include, among many other packages:
+
+- Voice/audio: `faster-whisper`, `funasr`, `modelscope`, `torch`, `torchaudio`, `kokoro-onnx`, `pipecat-ai`, `sherpa-onnx`, `ctranslate2`, audio processing and ONNX dependencies.
+- Local embeddings: `faiss-cpu`, `sentence-transformers`, `transformers`, `tokenizers`, `huggingface-hub`, `scikit-learn`, `scipy`, and PyTorch.
+- Designer/media: `fpdf2`, `python-pptx`, `python-docx`, `pandas`, `plotly`, `kaleido`, `opencv-python`, `av`, `openpyxl`, `xlrd`, `pypdf`, and `markdown2`.
+- Browser: Playwright Python package (Chromium itself is not bundled by default; the user is prompted to install/download a browser runtime when invoking browser automation).
+- Channels: Telegram, Slack, Twilio, Discord and pyngrok packages.
+- MCP and developer extras: MCP adapters and Windows pywinpty.
+- The base dependency set itself also includes multiple hosted-provider SDKs, LangChain integrations, search clients, Google community/Gmail integration, and desktop/system packages.
+
+The pinned Windows requirements export also selects the PyTorch CPU index and CPU wheel on the Windows x64 condition. This is a useful privacy/resource choice relative to a GPU-linked PyTorch build, but it does not make the all-extras environment lightweight. No installed-size or installer-size measurement has been performed, so none is claimed here.
+
+### What the installer does
+
+The Windows script installs the locked all-extras requirements into embedded Python, validates every runtime group with the `all` verifier, stages the application payload, trims selected test/header/debug files, compiles bytecode, and passes the app plus embedded Python tree to Inno Setup. The Inno Setup script is per-user and requires no elevation in the normal path. It has no welcome/feature-selection pages, and its `[Run]` section starts the app when installation completes. The standard package excludes Playwright Chromium, but the Python package itself remains installed.
+
+This gives Row-Bot a proven *self-contained installer pattern*, but its current standard profile is not a good default payload for HLNA's local-first, resource-efficient target. In particular, installing model/voice/embedding frameworks before the user requests those features adds dependency surface, native binaries, update burden, disk footprint and licence-review work. The current all-extras default also makes the word "optional" misleading from the end-user's installed-product perspective.
+
+### Recommended HLNA packaging profile
+
+Do not adopt the all-extras requirements export unchanged. Preserve the useful architecture—embedded interpreter, pinned lock, deterministic staging, runtime import verification, trim rules, and per-user installer—but create explicit install profiles:
+
+1. **Core desktop (default):** app server, local Ollama/provider path, basic orchestration, persistence, permissions, scheduler and only the packages required for the first-run experience. Remove or defer hosted-provider SDKs and integrations not needed by the selected product scope rather than assuming every upstream integration belongs in core.
+2. **MCP/tools (optional):** install only when the user enables the capability; require broker permissions per server/tool.
+3. **Voice (optional):** lazy install the runtime and separately consent to each model/voice download with size, source and licence displayed.
+4. **Local embeddings (optional):** offer a separately installed local indexing/model pack; do not install PyTorch/Transformers/FAISS in the base app if the default memory/search path does not require them.
+5. **Browser (optional):** keep browser automation package/runtime out of the default profile and install on explicit enablement.
+6. **Documents/media (optional):** add only the readers/exporters the user activates; separate document parsing from heavyweight image/video processing.
+7. **Messaging integrations (optional and isolated):** separate channel adapters from the core; no relay/tunnel service or background connection without explicit configuration and permission.
+8. **Developer/learning features (excluded from consumer default):** keep training, code-development helpers and their environments outside the standard end-user install.
+
+A profile must be an actual locked resolution, not a requirements file created by manually deleting lines from the all-extras export. Generate and commit profile-specific lock/export artifacts, verify imports for each profile, and produce an SBOM/licence inventory from the staged output. Shared transitive dependencies should be deduplicated by the resolver. Optional packs need their own versioning, hashes, rollback behavior and uninstall path.
+
+### Design constraints for HLNA
+
+- The default installer must not download models, browser engines, embeddings or voice assets.
+- First launch should explain optional capabilities and their approximate download sizes before any install or network fetch.
+- Every optional pack must be installable/removable independently without breaking core chat or user data.
+- The app should request only provider connectivity the user selected; no analytics, install counting or background telemetry.
+- Keep model weights and user data outside the immutable application version directory.
+- Verify idle startup offline: core UI and local Ollama connection setup should work without optional packages or network calls.
+- Build and validate Windows and Linux/CachyOS profiles from the same explicit feature matrix, while allowing platform-specific wheels and adapters.
+
+### Decision
+
+**Reuse the upstream installer/staging architecture as a reference; do not reuse its all-extras dependency profile as HLNA's default.** The next proof-of-fit should identify the minimum Python packages imported by the core startup/chat path, then build one clean core-only environment and add optional groups incrementally. Do not attempt the all-extras installer as the first runtime experiment.
