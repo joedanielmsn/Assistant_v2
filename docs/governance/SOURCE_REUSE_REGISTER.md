@@ -453,6 +453,8 @@ The final reuse boundaries, exact replacements, no-telemetry requirements, Low P
 - Pinned commit: `29f38e47f76e41ba86e866b5d91454f4fd4899c1` (commit signature verified by GitHub; tag itself is not marked immutable).
 - Exact release LICENSE and NOTICE retrieved from the tag. Row-Bot application: Apache-2.0.
 - No application code copied. Remaining checks: complete dependency/asset/model/installer audit; remove install-count reporting; replace CUA Driver due its PostHog telemetry path; perform focused proof-of-fit.
+- Pinned Git-tree asset inventory now measured: `static/` 33,026,401 bytes; 20 buddy packs 25,769,247 bytes; 86 WOFF2 font files across 25 families 3,064,784 bytes; 2 WAVs; 18 bundled skills; 27 tool guides; 119 docs MDX files. These are source-tree sizes, not installer sizes. Per-asset licence/provenance remains open.
+- The scoped licence scanner and Windows preflight have been updated statically. Neither has been executed on a Windows host; no licence or build gate is cleared by these edits.
 - Full findings: [ROW_BOT_V5_4_0_SOURCE_AUDIT.md](ROW_BOT_V5_4_0_SOURCE_AUDIT.md).
 
 
