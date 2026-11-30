@@ -399,3 +399,19 @@ A profile must be an actual locked resolution, not a requirements file created b
 ### Decision
 
 **Reuse the upstream installer/staging architecture as a reference; do not reuse its all-extras dependency profile as HLNA's default.** The next proof-of-fit should identify the minimum Python packages imported by the core startup/chat path, then build one clean core-only environment and add optional groups incrementally. Do not attempt the all-extras installer as the first runtime experiment.
+
+
+### Core startup is not yet a minimal dependency boundary
+
+The pinned application entry points add a second reason not to equate upstream's `core` label with HLNA's eventual minimal runtime:
+
+- Root `app.py` is a small wrapper that executes `row_bot.app`.
+- `row_bot.app` imports and wires the FastAPI server, models, memory extraction, dream cycle, tasks, channels, voice coordinator, access/mobile routes, integrations and lifecycle services. Several optional services are imported lazily during startup, but the application is still a broad integrated runtime.
+- `row_bot.startup_imports.warm()` deliberately imports `row_bot.knowledge_graph`, `row_bot.mcp_client.runtime`, and `row_bot.tools` serially before other workers. This avoids import races, but makes the MCP runtime and the tools package part of the shared startup warm-up.
+- `row_bot.tools.__init__` registers 38 modules in its `_CORE_TOOL_MODULES` list. That list includes Gmail, Calendar, Outlook, YouTube, X, image/video generation and editing, shell, custom tool building, filesystem, document, memory and task tools. It then attempts a further optional list for charts, MCP, Developer, Designer, Browser and Computer Use.
+- The app startup path still calls `row_bot.install_count.start()` and later stops that module at shutdown; this is direct evidence that the telemetry removal must edit both startup and shutdown call sites, not only delete the module.
+- `row_bot.voice.coordinator.VoiceSessionCoordinator` is imported and instantiated at module import time. Whether that import pulls heavy native dependencies must be established by tracing the coordinator's import graph; do not assume it is harmless because model downloads are lazy.
+
+The existing verifier's `core` group is also broad: it explicitly checks LangChain integrations for Google/Gmail, Ollama, OpenAI, Anthropic, Google GenAI, OpenRouter and xAI; multiple search clients; NetworkX; scheduling; desktop tray/webview; and other utilities. The installer then verifies `all`, which adds the optional families.
+
+**Proof-of-fit implication:** a genuinely small HLNA core requires more than changing `uv export --all-extras` to a base export. We must first define the exact HLNA default capability set, then narrow the tool registry and startup import graph so unused integrations are not imported or required. Keep optional tools discoverable and installable behind capability packs. Use import-time tracing and a clean target environment to discover the true transitive requirements; do not derive the final core lock solely from static top-level declarations.
