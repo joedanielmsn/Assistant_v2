@@ -169,3 +169,20 @@ Latest audit commit: `2def719ab53ac20533afc842d2633b895562821b`. Both `main` and
 2. Build a capability-to-module-to-dependency map for the first HLNA slice; trace import-time requirements instead of trusting upstream extra labels.
 3. Draft the smallest actual locked core profile and identify the minimum source changes needed to keep optional tools from loading at startup.
 4. Update the adoption recommendation only after the proof-of-fit boundary is clear. No user-side commands are needed yet.
+
+
+## Further dependency-boundary findings — 30 November 2026
+
+Latest detailed audit commit: `a502e1f4815a1b84bb45d192778d4802cc612aca`.
+
+The startup graph has now been refined at the import-site level:
+
+- `row_bot.app` imports models/Ollama, memory extraction, dream cycle, APScheduler tasks and channel configuration during module load; channel adapters are dynamically loaded.
+- The startup warm-up imports NetworkX/NumPy knowledge graph, the MCP runtime wrapper and the tool registry. The MCP SDK itself is lazy, but the wrapper needs LangChain Core/Pydantic.
+- Voice coordinator is standard-library-only; the large voice model/audio packages are in the voice extra.
+- The upstream 38-module tool "core" list is not a suitable HLNA minimal default. It includes shell, mail/calendar, X, media generation/editing, custom tool building, agent/goal orchestration and updater. Many third-party imports are lazy, but module import still brings shared product coupling.
+- Base dependencies and the upstream verifier's core group are broad, including hosted provider SDKs and search integrations despite a local Ollama default. NetworkX/NumPy are imported by the graph; FAISS is deferred until vector operations.
+
+**Current architecture recommendation:** validate a thin HLNA-owned core first (desktop lifecycle/IPC, Ollama-compatible streaming chat, cancellation, SQLite conversation history, default-deny permission broker and a tiny brokered read-only tool set). Selectively reuse Row-Bot modules with clean import and licence boundaries. Keep the full LangGraph/agent runtime as a possible optional advanced capability rather than assuming it belongs in the default installation.
+
+This remains a static assessment. Next, build an exact capability-to-module dependency map and a clean minimal import probe; do not manually prune the upstream lockfile or claim a working minimal profile before resolution and runtime checks.
