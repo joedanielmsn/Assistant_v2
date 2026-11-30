@@ -6,7 +6,7 @@
 
 ## Verified repository state — 30 November 2026 (continued)
 
-- `main` and `integration/row-bot-v5.4.0` were both checked through GitHub and point to `b4915a5dccd3a530c0ce23b1697f0b003b7863c1`.
+- `main` and `integration/row-bot-v5.4.0` were both checked through GitHub and point to `7e3d69510e84eb110b4d19e0a6534282eef69688`.
 - The repository tree is organized and contains the planning, research, architecture, governance, scripts, packaging, integration, tests, artifacts and source placeholders.
 - `upstream/row-bot` is an audit-only gitlink pinned at `29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
 - No Row-Bot application source has been imported.
