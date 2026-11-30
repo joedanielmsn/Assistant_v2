@@ -441,9 +441,9 @@ The crate's defaults are broader than HLNA should use: PersistMode::ExplicitlyRe
 
 ## Final preferred candidate pin — 30 November 2026
 
-Row-Bot v5.4.0 is the preferred foundation recommendation, pending explicit user approval and HLNA license choice. Upstream commit: 29f38e47f76e41ba86e866b5d91454f4fd4899c1. Repository license: Apache-2.0. Keep the exact release commit, all upstream notices and a patch/provenance log if approved. The annotated tag object is unsigned, although its target commit is GitHub-verified as signed.
+Row-Bot v5.4.0 is the user-approved foundation direction, subject to proof-of-fit, full dependency/asset licensing and privacy/security gates. Upstream commit: 29f38e47f76e41ba86e866b5d91454f4fd4899c1. HLNA project licence: Apache-2.0. The annotated tag is not marked immutable; the target commit signature is reported verified by GitHub. Keep the exact commit, upstream LICENSE/NOTICE, complete third-party notices and patch/provenance log.
 
-The final reuse boundaries, exact replacements, no-telemetry requirements, Low Power/Balanced/Full profiles and packaging gates are in [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md). No Row-Bot code has been copied or integrated.
+The final reuse boundaries, exact replacements, no-telemetry requirements, Low Power/Balanced/Full profiles and packaging gates are in [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](../planning/FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md). The Windows payload/licence inventory is in [ROW_BOT_WINDOWS_PAYLOAD_AND_LICENSE_AUDIT.md](../research/foundations/ROW_BOT_WINDOWS_PAYLOAD_AND_LICENSE_AUDIT.md), and the gated import procedure is in [ROW_BOT_SOURCE_ADOPTION_RUNBOOK.md](../research/foundations/ROW_BOT_SOURCE_ADOPTION_RUNBOOK.md). No Row-Bot code has been copied or integrated.
 
 
 ## 8. Row-Bot v5.4.0 — pinned release audit (30 November 2026)
