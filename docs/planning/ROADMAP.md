@@ -13,10 +13,10 @@ Completed: whole-app comparison, source/startup/resource static reviews, release
 Open: complete Python/native/frontend/assets/models licensing; prove Windows baseline; remove install-count telemetry; replace CUA Driver; prove permission-broker enforcement; measure real runtime behavior.
 
 ## Stage 2 — Windows proof of fit and compliance gates
-**Status: ACTIVE; tooling improved, Windows checks NOT YET EXECUTED.**
+**Status: ACTIVE; Windows development prerequisite preflight PASSED on 30 November 2026. Licence, source-build, runtime and performance gates remain open.**
 
 Work:
-- Complete exact Windows installer/payload and WebView2 investigation. The Windows preflight now statically includes WebView2, Python PATH and Tcl/Tk checks; run it on the actual Windows host.
+- Complete exact Windows installer/payload and WebView2 investigation. The development preflight has passed on the user's Windows host: Git 2.56.1, Node 24.15.0, npm 11.12.1, Python 3.13.2, uv 0.13.8 and WebView2 157.0.4341.60. Installer-mode checks (MSVC, Inno Setup 6 and Tcl/Tk) have not been run.
 - A recursive pinned Git-tree inventory is recorded: static assets 33.0 MB; buddy packs 25.8 MB; fonts 86 WOFF2 files / 25 families / 3.06 MB; sounds, skills, tool guides and docs content are separately counted. Generate the actual staged-payload SHA-256 manifest next.
 - Reconcile all 306 pinned Python packages, frontend and nested Node locks, native libraries, fonts/icons/sounds/skills/docs and model/data assets. The scoped scanner is improved but has not yet been run against target environments.
 - Select a minimal core runtime profile rather than shipping all extras by default.
@@ -25,6 +25,14 @@ Work:
 - Capture idle/startup/active resource baseline.
 
 Exit: mandatory license and security gates have evidence; app runs on Windows with the required core workflow; no product telemetry; permissions fail closed; runtime/resource measurements recorded.
+
+### Executed Windows prerequisite evidence — 30 November 2026
+
+The user cloned `integration/row-bot-v5.4.0` to `C:\Users\Daniel\Projects\Assistant_v2`, verified the repository head `b282914daa7ef10fc9c1d4b17d62a23627bdaeeb`, and confirmed the audit-only Row-Bot submodule at `29f38e47f76e41ba86e866b5d91454f4fd4899c1`. The updated `scripts/windows-preflight.ps1` then completed with **“Preflight passed for the requested scope.”**
+
+Python 3.13.2 was selected by temporarily prepending its install directory to the current PowerShell PATH because Python 3.15.2 is also installed and otherwise takes precedence. No permanent PATH change was made. PowerShell blocks the `npm.ps1` wrapper under the current execution policy; npm 11.12.1 is installed and the preflight detects it successfully. Use `npm.cmd` rather than weakening the execution policy.
+
+This is prerequisite evidence only. No app dependencies, frontend build, application build, installer build, runtime launch, outbound-network observation or resource benchmark has been executed. The dependency licence scanner remains unexecuted.
 
 ## Stage 3 — Controlled source adoption
 **Status: BLOCKED ON STAGE 2 EXIT.**
