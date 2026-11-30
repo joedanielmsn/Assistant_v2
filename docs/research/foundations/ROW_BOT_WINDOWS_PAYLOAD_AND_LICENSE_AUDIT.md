@@ -481,3 +481,62 @@ The best route is likely a **selective reuse of Row-Bot's proven product subsyst
 For the first usable slice, define a small HLNA service contract: health/readiness, provider configuration, streaming chat, conversation CRUD, cancellation, and explicit tool invocation through a deny-by-default permission broker. Implement the Ollama path first. Add durable chat storage and settings next. Then bring over selected mature Row-Bot modules one at a time, retaining their tests and provenance where possible. LangGraph or the upstream agent may still be adopted for advanced orchestration, but only after a clean core chat slice demonstrates that the extra graph/tool dependencies are justified.
 
 This is a proposed proof-of-fit sequence, not a final foundation rejection. The adoption decision remains gated on a minimal runnable slice and the remaining asset/licence evidence.
+
+
+## 14. Refined startup import and minimum-core dependency boundary (30 November 2026)
+
+This section refines the earlier static dependency assessment from the exact pinned source. It distinguishes top-level imports from imports inside functions and avoids treating every declared extra as an eager runtime requirement.
+
+### Actual startup path
+
+The pinned `row_bot.app` imports the following substantial subsystems at module load:
+
+- FastAPI/Starlette server shell and runtime path/data helpers.
+- `row_bot.models` (which imports the Ollama Python client at module load, but most provider-specific SDK imports are deferred elsewhere).
+- Memory extraction, dream cycle and task scheduler (`apscheduler`).
+- Channel configuration/registry; individual Telegram/Slack/SMS/Discord/WhatsApp channel adapters are loaded dynamically.
+- Voice session coordinator (this particular coordinator is lightweight: its module imports only Python standard-library modules).
+- Access/mobile routes, integrations, client platform and browser-local voice services later in the module.
+
+Startup then schedules `startup_imports.warm()`. Its fixed import order is:
+
+1. `row_bot.knowledge_graph`: top-level imports include NetworkX and NumPy. FAISS imports occur inside specific vector-search functions rather than in the initial module header.
+2. `row_bot.mcp_client.runtime`: top-level requirements include `langchain_core` and Pydantic. The MCP SDK itself is imported lazily by `_load_sdk()` when MCP is used; the SDK is not a necessary import merely to load this runtime module.
+3. `row_bot.tools`: imports the tool registry and then imports 38 modules in `_CORE_TOOL_MODULES`; six more modules (chart, MCP, developer, designer, browser and computer-use) are attempted as optional imports outside test mode.
+
+The 38-module "core" tool list is an upstream product grouping, not a minimal HLNA capability set. It includes shell, Gmail, Calendar, Outlook, X, media generation/editing, custom tool building, agent/goal orchestration, updater and other broad product capabilities. Many third-party SDK imports inside these modules are lazy, but the modules themselves import shared Row-Bot subsystems and LangChain/Pydantic abstractions. Therefore, the label "core" must not be interpreted as "small, safe, or required for local chat".
+
+### Dependency declarations versus observed import needs
+
+- The base `[project].dependencies` currently declare FastAPI/Starlette/Uvicorn, websockets, Ollama, the LangChain/LangGraph stack, numerous cloud-provider SDKs, several web-search clients, NetworkX, NumPy, APScheduler, desktop/tray libraries, document/image helpers and other facilities.
+- The upstream verifier's `core` group repeats a similarly broad set and checks imports for multiple cloud providers and search integrations even when a user only wants a local Ollama endpoint.
+- The optional extras do separate several genuinely heavy families (voice/audio, designer, browser, channels, MCP SDK/adapters, developer, local embeddings, media). However, that separation is incomplete: some related packages remain in base dependencies, and the default app startup still imports the knowledge graph, MCP runtime wrapper, task/memory subsystems and the 38-module tool registry.
+- `row_bot.voice.coordinator` is not a major dependency-size culprit: it is standard-library-only. The voice *runtime/model* packages are separately declared in the voice extra.
+- The MCP SDK is lazily imported, but the MCP runtime wrapper is still loaded by startup and relies on LangChain Core/Pydantic. A narrowed HLNA startup can omit the wrapper entirely until the MCP capability is installed/enabled.
+- The knowledge graph's initial import needs NetworkX and NumPy; FAISS is imported in vector operations. This suggests a possible staged memory design: SQLite conversation/history core first, graph and semantic recall as a separately activated capability, rather than loading the full graph on every first launch.
+
+### Recommended first-slice capability boundary
+
+For the first usable Windows/Linux slice, the default install should contain only:
+
+1. HLNA desktop shell, lifecycle supervision, authenticated local IPC and settings/data-path ownership.
+2. One local provider adapter (Ollama/OpenAI-compatible HTTP), streaming chat, cancellation and health/readiness.
+3. Conversation CRUD and durable SQLite history.
+4. Permission broker and an auditable activity/approval journal, with no shell or arbitrary process execution exposed by default.
+5. A very small read-only tool set only after each action is explicitly brokered (for example calculator and bounded system information; filesystem access should be a separate scoped permission).
+6. Explicit provider configuration; no hosted-provider SDKs, channel integrations, browser, MCP, voice, embedding models or media stack in the default dependency profile unless a selected feature demonstrably requires them.
+
+Keep the following out of the default startup/import graph: the 38-module upstream tool registry, graph/vector memory, background memory extraction/dream cycle, channels, browser/computer-use runtime, MCP, developer/designer/media, voice model services, updater telemetry/reporting paths and all remote integration SDKs. These are optional capability packs with their own dependency locks and permission declarations.
+
+### Two viable reuse strategies — trade-off to validate
+
+| Strategy | Reuse | Default dependency footprint | Main risk |
+|---|---|---|---|
+| **A. Reuse Row-Bot agent/runtime** | LangGraph agent, provider routing, checkpointing, selected tools and mature safety workflows | Still includes a substantial LangChain/LangGraph/provider/storage graph; must prune many imports and provider declarations | High coupling and difficult-to-prove minimal import boundary |
+| **B. Thin HLNA core, selective Row-Bot modules** | FastAPI lifecycle pattern, Ollama adapter ideas, selected persistence/migration/tool implementations and UI components | Potentially much smaller: FastAPI/Starlette/Uvicorn, HTTP client or Ollama SDK, Pydantic only if useful, SQLite/stdlib, UI runtime | More HLNA integration/orchestration code; advanced agent features arrive later |
+
+**Current recommendation:** validate Strategy B first for the first usable product slice, while preserving Strategy A as an optional advanced-agent integration if the measured benefit justifies its dependency and maintenance cost. This is not a commitment to reimplement the whole assistant: reuse individual mature modules where their import boundaries and licence/permission requirements are clean. A simple local chat baseline should be measured before selecting LangGraph as a mandatory default dependency.
+
+### Evidence and limits
+
+This is static source inspection at Row-Bot commit `29f38e47f76e41ba86e866b5d91454f4fd4899c1`. It is not a Python import trace, clean-environment dependency resolution, built-payload audit, runtime measurement or proof that Strategy B's exact dependency set will work. The next validation artifact should be a minimal import probe and clean locked environment for the proposed capability list, followed by one Windows chat/persistence smoke test. Do not remove packages from the upstream lock by hand or call a profile minimal until that probe passes.
