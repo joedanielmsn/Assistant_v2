@@ -210,3 +210,12 @@ The pinned non-code payload contains 18 bundled skills, 27 tool-guide directorie
 Default payload policy now covers: no wholesale Buddy packs, 25-family font bundle, remote Google Fonts fallback, unverified Mermaid bundle, unknown-origin WAVs, or unrelated skill/tool-guide libraries. Retain only a reviewed allowlist with source, licence, notice and digest.
 
 Latest audit commit: `7b67ece628b6c094bfa7d850bc60bafacd3f92a1`.
+
+
+## Frontend reuse assessment — 30 November 2026
+
+The pinned React frontend is also tightly coupled to the broader Row-Bot product protocol. `main.tsx` initializes Buddy, knowledge, proactive, access/native, PWA and workspace systems. Its API controller is about 230 KB, HTTP transport about 100 KB, and wire types about 70 KB, all tied to generated `client-platform/v1` contracts. The shell imports broad panel/state machinery.
+
+Reuse isolated design-system primitives, accessibility/responsive layout patterns and components whose data contracts can be made HLNA-owned. Do not port the entire React client/API controller for the first chat slice unless we also choose to adopt its large backend protocol and routes. Build the first HLNA chat UI against a compact contract. The frontend's Geist packages are separate from the older 25-family Designer font bundle; if retained, preserve their OFL-1.1 licence/copyright files and verify built output.
+
+Detailed evidence is in audit section 17. Latest commit: `46785a1afd058684966edc5e1b4dd0463987565f`.
