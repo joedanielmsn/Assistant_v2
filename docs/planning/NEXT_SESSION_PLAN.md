@@ -97,3 +97,21 @@ Do not collapse these into a generic “tested” status.
 - Font manifest maps 86 WOFF2 files to 25 families/weights but contains no upstream version, source URL, copyright or licence. The buddy README documents image-model generation for 14 packs added in v5.3.4, but does not establish rights/provenance for all 20 packs. Two WAV files and remaining visual assets also need per-file records.
 - New requirement: generate a SHA-256 payload manifest from the actual staged Windows payload, including source category, exact upstream version/commit, licence/notice, modification state and distribution disposition. Git-tree byte totals are not installed/installer measurements.
 - Do not ask the user to run the Windows preflight yet; first prepare a concise command batch that both checks prerequisites and captures exact machine versions. User has offered to execute Windows-only commands when that batch is ready.
+
+
+## First Windows command batch — when ready to run (30 November 2026)
+
+The next useful user-side action is a read-only prerequisite snapshot, not an application build. Run this from the repository root in PowerShell while on `integration/row-bot-v5.4.0`:
+
+```powershell
+git status --short --branch
+git branch --show-current
+git rev-parse HEAD
+powershell -ExecutionPolicy Bypass -File .\scripts\windows-preflight.ps1 2>&1 |
+  Tee-Object -FilePath .\artifacts\windows-preflight.txt
+git status --short
+```
+
+The preflight initializes/updates only the pinned audit submodule and checks Git, Node/npm, Python, uv and WebView2. It does not install packages, change system settings or build the app. Send back the terminal output (or the generated `artifacts/windows-preflight.txt`) and the final `git status` output. Do not run `-ForInstaller` yet; MSVC/Inno Setup are not needed for this first environment snapshot.
+
+If the repository is not currently cloned on the Windows machine, or the branch/commit differs, stop before running the script and report that rather than creating another clone or changing branches blindly.
