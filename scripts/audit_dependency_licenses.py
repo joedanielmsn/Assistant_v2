@@ -211,11 +211,19 @@ def main() -> int:
         "--scope",
         action="append",
         default=[],
-        help="Only scan matching scope label(s); repeat as needed.",
+        help="Only scan matching lockfile scope label(s); repeat as needed.",
+    )
+    parser.add_argument(
+        "--python-scope",
+        help="The single scope represented by the supplied --python-site-packages paths.",
     )
     args = parser.parse_args()
     root = args.root.resolve()
     site_packages = [p if p.is_absolute() else root / p for p in args.python_site_packages]
+    if site_packages and not args.python_scope:
+        parser.error("--python-site-packages requires --python-scope so unrelated lockfiles are not compared with the wrong environment")
+    if args.python_scope and not site_packages:
+        parser.error("--python-scope requires at least one --python-site-packages path")
     missing_site_packages = [p for p in site_packages if not p.is_dir()]
     if missing_site_packages:
         parser.error("site-packages path does not exist: " + ", ".join(str(p) for p in missing_site_packages))
@@ -229,7 +237,8 @@ def main() -> int:
         scope = scope_for(lock, root)
         if args.scope and scope not in args.scope:
             continue
-        records.extend(scan_uv_lock(lock, scope, installed, has_target_environment))
+        scope_has_environment = has_target_environment and scope == args.python_scope
+        records.extend(scan_uv_lock(lock, scope, installed, scope_has_environment))
 
     for lock in sorted(root.rglob("package-lock.json")):
         if "node_modules" in lock.parts:
