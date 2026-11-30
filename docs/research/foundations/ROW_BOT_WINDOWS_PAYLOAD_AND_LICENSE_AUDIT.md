@@ -415,3 +415,35 @@ The pinned application entry points add a second reason not to equate upstream's
 The existing verifier's `core` group is also broad: it explicitly checks LangChain integrations for Google/Gmail, Ollama, OpenAI, Anthropic, Google GenAI, OpenRouter and xAI; multiple search clients; NetworkX; scheduling; desktop tray/webview; and other utilities. The installer then verifies `all`, which adds the optional families.
 
 **Proof-of-fit implication:** a genuinely small HLNA core requires more than changing `uv export --all-extras` to a base export. We must first define the exact HLNA default capability set, then narrow the tool registry and startup import graph so unused integrations are not imported or required. Keep optional tools discoverable and installable behind capability packs. Use import-time tracing and a clean target environment to discover the true transitive requirements; do not derive the final core lock solely from static top-level declarations.
+
+
+## 12. Packaged static assets: confirmed inclusion and rights-evidence gaps (30 November 2026)
+
+The exact pinned `scripts/app_payload_manifest.py` resolves an important uncertainty: the desktop package copies the complete `static/` directory into its application payload, excluding only bytecode. This is not just repository cruft. The packaged app therefore includes the following static material unless HLNA deliberately narrows the manifest:
+
+### Fonts
+
+- `static/fonts/manifest.json` enumerates 25 font families and 86 WOFF2 files (87 files including the manifest), approximately 3.06 MB in the scanned checkout.
+- The manifest records family, weight and filename only. It does not identify upstream source versions, per-family copyright holders, licence identifiers, or licence/notice file paths.
+- The font folders inspected contain the WOFF2 files; the static font inventory does not currently provide a consolidated licence bundle.
+- Treat the fonts as **distribution hold pending provenance and notice completion**. Identify each exact upstream font release and licence, preserve the associated copyright/notice text in a shipped third-party notices directory, and verify the exact files retained in HLNA's production UI. Do not assume a family is cleared solely because its commonly distributed upstream version is open-licensed.
+
+### Buddy character packs
+
+- `static/buddy/builtins/` contains 20 built-in packs, including art, rig data and optional expression patches. The directory README documents that 14 packs introduced in v5.3.4 were painted using ChatGPT GPT Image 2, rigged by the project's pack builder, and manually cleaned; it describes their generation workflow but does not include an asset-by-asset provenance/rights register or an explicit redistribution grant.
+- The other six packs' source provenance is not fully established by that README.
+- Since the whole `static/` tree is packaged, all packs are currently included by default. HLNA should not blindly inherit these characters. Either exclude the packs and create original HLNA art, or obtain a complete provenance and redistribution-rights record for each retained pack, including source files, edits, applicable generation terms and any third-party inputs. Preserve author attribution where applicable.
+
+### Static JavaScript libraries
+
+- Chart.js 4.5.1 has a clear MIT notice in `static/pages/chart.js-LICENSE.md`; the root NOTICE also records the exact version and SHA-256 of the inlined asset. Retain the notice if this asset is used.
+- Reveal.js 5.1.0 is identified in its bundled header as MIT. Retain the upstream notice and verify the shipped file matches the claimed version.
+- vis-network 9.1.9 identifies dual Apache-2.0 OR MIT licensing in its header and contains core-js 3.33.0 provenance metadata. Preserve both applicable notices and verify the precise upstream package/build.
+- Mermaid is still **unresolved**: the minified file's size prevented retrieval through the current text-only GitHub inspection, and no authoritative version/licence notice has yet been matched to the exact file. It must remain excluded from a distributable HLNA payload until its version, upstream source, licence, notices and digest are verified.
+- Do not treat the repository's top-level Apache-2.0 licence or general NOTICE as a blanket licence for all bundled third-party media and fonts.
+
+### Payload decision
+
+The upstream manifest's broad `static/` inclusion is convenient but too coarse for HLNA's provenance gate. Build an explicit HLNA asset allowlist with one record per retained file (or a rigorously grouped set of identical provenance): path, SHA-256, byte size, source project and exact version/commit, licence, copyright/attribution, notice file, modification status, and distribution decision. CI should fail if a packaged file is absent from the register or if its digest changes without review.
+
+**Decision:** reuse the manifest-driven staging mechanism, but replace the wholesale static-directory copy with a reviewed allowlist. Until the font and Buddy provenance gaps and Mermaid's licence are resolved, do not import these assets into HLNA's distributable payload. Replacing them with a smaller, properly documented HLNA-owned asset set is preferable to inheriting an unnecessary 3 MB font catalogue and 20 character packs.
