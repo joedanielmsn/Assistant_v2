@@ -196,3 +196,27 @@ Do not point the scanner at a random global Python installation. Do not combine 
 **Windows build/runtime baseline: NOT EXECUTED in this session.**
 
 The next safe step is to finish the payload/asset register and prepare a clean, minimal Windows proof environment. Do not run the upstream all-extras installer or import the full source into the HLNA app tree merely to see whether it builds.
+
+
+## 8. Vendor asset provenance — focused follow-up (30 November 2026)
+
+A second inspection of the exact pinned Git tree and the bundled vendor file headers narrowed the static-vendor evidence:
+
+| Bundled file | Pinned-tree size | Evidence found | Current disposition |
+|---|---:|---|---|
+| `static/vis-network.min.js` | 688,911 bytes | File header identifies vis-network 9.1.9 and states dual licensing under Apache-2.0 or MIT; embedded core-js 3.33.0 provenance/license URL is also present in the bundle | Preserve both applicable notices; inspect the complete bundle and exact upstream package release before redistribution |
+| `static/reveal/reveal.js` | 107,670 bytes | File header identifies reveal.js 5.1.0 and MIT; copyright identifies Hakim El Hattab | Preserve MIT notice and verify associated CSS/assets and exact source release |
+| `static/pages/chart.umd.min.js` | 208,522 bytes | Adjacent `static/pages/chart.js-LICENSE.md` contains the Chart.js MIT grant and copyright | Keep the adjacent notice in every distribution containing Chart.js |
+| `static/mermaid.min.js` | 2,963,890 bytes | File is present; the content fetch endpoint rejected this large minified file, so its header/version/license could not be independently read in this pass | **UNRESOLVED**; identify exact Mermaid version/build and include its complete applicable notices before shipping |
+
+The pinned tree contains exactly one path matching the common licence/notice filename patterns within `static/`: `static/pages/chart.js-LICENSE.md`. That is not evidence that the other vendor libraries are unlicensed; it means their notices are not stored under an obvious adjacent filename in the inspected asset tree. Retrieve exact upstream source distributions and notices or replace the bundles with reproducibly generated assets whose source/version/licence are pinned.
+
+The font manifest was read directly. It maps 86 WOFF2 files to 25 family names and weights but carries no source URLs, release versions, copyright holders, or licence text. Family-level assumptions (for example, assuming all files with familiar names are OFL) are insufficient. Record exact upstream font release and licence for every family, then hash-match the bundled WOFF2 files to the source files. The same hash/provenance requirement applies to the two WAV files and all image/icon assets.
+
+The buddy README provides additional first-party process detail: 14 named packs added in v5.3.4 were painted using an image model, rigged by the repository's build tooling and manually cleaned; it does not document the provenance or rights chain for every pack in the set. Treat this as a partial provenance statement, not blanket clearance.
+
+### Payload-manifest consequence
+
+Do not reduce the compliance task to scanning lockfiles. Before any import or release, the staged payload needs a generated file-level manifest with at least: relative path, byte size, SHA-256, origin category (upstream source, generated, vendored, downloaded, user-created), upstream project/release/commit, exact licence identifier and notice path, modification status, and distribution disposition (bundled, optional download, separate service, or excluded). Entries without sufficient evidence must remain blocked from distribution.
+
+The Git-tree measurements above remain source-tree facts only. The manifest must be generated from the exact staged Windows payload after the selected feature profile is built.
