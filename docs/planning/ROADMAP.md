@@ -96,3 +96,12 @@ The source architecture is more coupled than a simple core/optional split sugges
 **Updated proof-of-fit direction:** retain Row-Bot as a candidate source of proven subsystems and packaging patterns, but establish a thin HLNA-owned host/provider contract and prove Ollama chat, persistence, cancellation and a read-only tool first. Narrow startup imports and tool registration; add optional capabilities as separately locked packs. No source adoption until asset, dependency, privacy and permission gates pass.
 
 Latest repository audit commit: `b5864e893eb5715d55e247cafc2a3a98493ed667` (planning update follows the detailed audit commit). Main branch synchronization is pending this commit.
+
+
+### Stage 2 addendum — refined dependency boundary (30 November 2026)
+
+The pinned startup graph has now been traced more precisely. The voice coordinator itself is standard-library-only; the heavyweight voice model packages are optional. Startup still imports the knowledge graph (NetworkX/NumPy), MCP runtime wrapper (LangChain Core/Pydantic; MCP SDK lazy), and the 38-module tool registry. The upstream tool "core" group includes broad actions and integrations that are not appropriate for HLNA's minimal default. The base dependency set and verifier also include hosted-provider and search SDKs even for local Ollama use.
+
+The first-slice recommendation is now a thin HLNA-owned host with local Ollama-compatible streaming, cancellation, SQLite history, a default-deny permission broker and a very small set of explicitly brokered read-only tools. Reuse Row-Bot modules selectively; keep the full LangGraph/agent runtime as a possible optional advanced capability pending evidence. The exact minimal lock and import graph still need to be proven in a clean environment.
+
+Detailed evidence: `docs/research/foundations/ROW_BOT_WINDOWS_PAYLOAD_AND_LICENSE_AUDIT.md`, section 14. Planning commit: `6a90d935cb8e952aa8a4cdf105f836b9e0242b1b`.
