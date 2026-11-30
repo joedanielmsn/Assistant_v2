@@ -2,7 +2,7 @@
 
 **Pinned source:** `siddsachar/row-bot@29f38e47f76e41ba86e866b5d91454f4fd4899c1`  
 **Audit date:** 30 November 2026  
-**Status:** Static inspection of installer scripts, package metadata, payload manifest and asset declarations. No Windows build, package installation, runtime launch, binary inspection or executed licence scanner has been performed in this session. This document is not a legal opinion.
+**Status:** Static inspection of installer scripts, package metadata, payload manifest and asset declarations, plus one executed Windows lockfile-only licence inventory. No Windows build, package installation, runtime launch, binary inspection or installed-environment licence reconciliation has been performed. This document is not a legal opinion.
 
 ## 1. Executive result
 
@@ -56,6 +56,31 @@ These are maintainer prerequisites, not end-user prerequisites.
 The package payload is therefore broader than a minimal chat client: it carries providers, agents, channels, MCP, plugins, skills, developer/designer functions, learning code, document ingestion, local embeddings and voice integration code. Feature richness is valuable, but packaging every optional wheel is not automatically optimal for HLNA's install profile or compliance burden.
 
 ## 3. Dependency scope and licence status
+
+### Executed preliminary inventory — Windows, 30 November 2026
+
+The updated scanner completed successfully with:
+
+```powershell
+py -3.13 .\scripts\audit_dependency_licenses.py --root . --out .\artifacts\licence-audit
+```
+
+It generated 2,596 package records across seven path-derived scopes:
+
+| Scope | Records |
+|---|---:|
+| Desktop frontend | 414 |
+| Documentation site | 1,289 |
+| Optional learning engine | 152 |
+| Optional WhatsApp bridge | 117 |
+| Separate install-count service | 159 |
+| Separate Railway relay service | 159 |
+| Upstream desktop runtime | 306 |
+
+Status counts: 2,062 `declared-license-needs-verification`; 73 `human-review-required`; 458 `locked-not-reconciled-to-environment`; and 3 `unknown-license`.
+
+This was intentionally a lockfile-only run: no installed Python environment was supplied. The 458 unreconciled records are therefore not evidence of missing packages. The npm records use package-lock metadata only. The scanner does not inspect actual licence texts, wheel/sdist contents, native DLLs, fonts, media, models or arbitrary bundled assets. Scope labels are inferred from paths and require review. The generated report remains local evidence and has not been committed. This inventory is not a licence compatibility determination.
+
 
 ### Python
 
