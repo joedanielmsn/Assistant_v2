@@ -582,3 +582,19 @@ A minimal implementation is not accepted merely because the app window opens. It
 The same service contracts should remain portable to CachyOS/Linux; OS-specific automation, screen capture and packaging belong behind platform adapters rather than the core chat process.
 
 **Reuse principle:** prefer copying/adapting a well-tested, narrowly scoped implementation plus its tests over importing a large module with hidden global dependencies. If a candidate cannot be imported without initializing unrelated services, it is not a clean reusable unit yet; extract its interface or defer it.
+
+
+### Additional provenance evidence — font acquisition and voice notices
+
+A follow-up read of the pinned `scripts/download_designer_assets.py` establishes that the 25 font families were acquired from Google Fonts CSS2 endpoints, with WOFF2 URLs extracted from the returned CSS. The committed manifest stores only family/weight-to-filename mappings; it does not preserve the CSS response, original WOFF2 URL, download date, upstream revision, per-family licence text or copyright. Because the Google Fonts CSS response is not pinned to an immutable revision, the original acquisition cannot be reproduced exactly from the script and manifest alone. This confirms the provenance gap rather than closing it.
+
+The font resolver also has an online Google Fonts CDN fallback when a font is not bundled or cached. For HLNA, do not carry that fallback into the default path: use a small documented set of system fonts or reviewed local fonts, and make any optional font download explicit and attributable. This avoids unexpected remote font requests and reduces the bundled asset surface.
+
+The pinned root `NOTICE` provides useful specific voice-runtime disclosures:
+- Pipecat 1.16 and its Silero VAD / Smart Turn model components, with their respective BSD-2-Clause/MIT terms;
+- sherpa-onnx 2.0 and its bundled ONNX Runtime (Apache-2.0 / MIT);
+- optional Moonshine Base (MIT) and Nemotron Speech Streaming 0.6B (NVIDIA Open Model License) model downloads;
+- the bundled "Hey Row-Bot" ONNX wake-word model under Apache-2.0, with training-data provenance including LibriTTS-R and LibriSpeech (CC BY 4.0), Freesound CC0 clips and generated noise.
+These disclosures should be preserved and expanded into an asset/model manifest if any voice component is adopted. The Nemotron Open Model License is not interchangeable with an OSI open-source software licence; its model-specific conditions need separate review.
+
+Reveal.js acquisition is pinned in the asset downloader to jsDelivr `reveal.js@5.1.0`, which is materially better provenance evidence than the font flow; still preserve its MIT notice and verify the exact distributed file hash. The root NOTICE does not currently enumerate Reveal.js or vis-network even though their bundled headers identify licences. HLNA's generated third-party notices must be complete, not limited to whatever the upstream root NOTICE happened to list.
