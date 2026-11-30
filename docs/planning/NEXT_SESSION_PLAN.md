@@ -151,3 +151,21 @@ py -3.13 .\scripts\audit_dependency_licenses.py --root . --out .\artifacts\licen
 The command completed and wrote `artifacts/licence-audit/dependency-licenses.json` and `dependency-licenses.md`. The Markdown report recorded 2,596 package records across seven scopes: desktop frontend 414; documentation site 1,289; optional learning engine 152; optional WhatsApp bridge 117; separate install-count service 159; separate Railway relay service 159; upstream desktop runtime 306. Status counts: 2,062 `declared-license-needs-verification`; 73 `human-review-required`; 458 `locked-not-reconciled-to-environment`; 3 `unknown-license`.
 
 This was a lockfile-only inventory: no `--python-site-packages` or `--python-scope` was supplied. Therefore 458 means “not reconciled against an explicitly selected installed Python environment,” not missing packages. The scanner classifies npm package-lock metadata only and does not inspect package licence files. All results remain preliminary evidence, not a legal compatibility determination. The generated report is machine-local output; it has not been committed.
+
+
+## Follow-up audit findings — 30 November 2026 (continued)
+
+Latest audit commit: `2def719ab53ac20533afc842d2633b895562821b`. Both `main` and `integration/row-bot-v5.4.0` point to this commit and compare identical.
+
+- **Installer profile:** the upstream Windows requirements exporter uses `uv export --locked --all-extras --no-dev`; the standard installer verifies the `all` runtime profile. This installs optional voice, embedding, browser, designer/media, channels and developer families. Reuse embedded-Python/staging/verification/installer mechanics, not this all-extras default.
+- **Startup coupling:** `row_bot.app` wires a broad integrated runtime; `startup_imports.warm()` loads the knowledge graph, MCP runtime and tools; the tool package registers 38 core modules and then attempts optional modules. Startup and shutdown directly invoke install-count. The agent module is about 480 KB and directly couples LangChain/LangGraph, provider routing, persistence and tool registration. A minimal HLNA core therefore needs a deliberately narrowed import/registration graph, not only a smaller requirements export.
+- **Static assets:** `scripts/app_payload_manifest.py` copies the complete `static/` tree (except bytecode) into the app payload. That includes 20 buddy packs, 86 WOFF2 files across 25 families, and vendor scripts. The Chart.js MIT notice is present; reveal.js and vis-network have identifiable bundle headers/notices to preserve. Mermaid's exact version/licence remains unresolved. Font provenance/notice mapping and Buddy pack provenance/redistribution evidence are incomplete.
+- **Recommended approach:** a thin HLNA-owned host and provider contract; first prove Ollama chat, persistence, cancellation and a read-only tool. Selectively reuse mature upstream subsystems behind the HLNA permission broker. Use an explicit static asset allowlist with per-file SHA-256 and provenance rather than wholesale static-directory copying.
+- **Do not import upstream app source yet.** The remaining gates include the exact asset register, font/Buddy/Mermaid rights evidence or replacement, core dependency lock and import graph, telemetry removal, CUA replacement and permission enforcement.
+
+### Immediate next work (assistant-led)
+
+1. Finish the remaining static asset source/notice mapping and decide which assets are worth retaining at all.
+2. Build a capability-to-module-to-dependency map for the first HLNA slice; trace import-time requirements instead of trusting upstream extra labels.
+3. Draft the smallest actual locked core profile and identify the minimum source changes needed to keep optional tools from loading at startup.
+4. Update the adoption recommendation only after the proof-of-fit boundary is clear. No user-side commands are needed yet.
