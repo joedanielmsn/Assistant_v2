@@ -21,7 +21,8 @@ Close the remaining Row-Bot proof-of-fit and compliance gaps without importing a
 
 1. **Finish the exact payload inventory**
    - Reconcile `installer/row_bot_setup.iss`, `installer/build_installer.ps1`, `scripts/app_payload_manifest.py` and `payload_trim.json`.
-   - Generate a recursive path/size/hash manifest for the payload and identify every font, icon, sound, image, bundled skill, guide and model asset.
+   - A recursive pinned Git-tree inventory is now recorded: static/ is 33.0 MB (20 buddy packs account for 25.8 MB; 86 WOFF2 files across 25 font families account for 3.06 MB); sounds, bundled skills, tool guides and docs-site docs are separately counted. This is source-tree evidence, not a final installer manifest.
+   - Next generate a recursive path/size/SHA-256 manifest from the actual staged Windows payload and map every font, icon, sound, image, bundled skill, guide and model asset to its provenance/licence.
    - Separate files bundled in the installer from assets fetched after install, separately deployed services, and user-installed tools.
    - Confirm WebView2 detection/bootstrap requirements and clean-install/offline behavior.
 
@@ -65,7 +66,8 @@ Close the remaining Row-Bot proof-of-fit and compliance gaps without importing a
 ## Tooling changes in this work session
 
 - `scripts/audit_dependency_licenses.py` now labels lockfiles by distribution scope, distinguishes lock-only inventory from selected installed Python metadata, supports repeated `--python-site-packages`, an explicit `--python-scope`, lockfile `--scope` filters, and version-mismatch reporting. It does not verify licence texts or bundled files.
-- `scripts/windows-preflight.ps1` now checks WebView2 Evergreen Runtime, the `python` command expected by the installer, and Tcl/Tk in installer mode. This was a static script edit only; execution on Windows remains pending.
+- `scripts/windows-preflight.ps1` now checks WebView2 Evergreen Runtime, the `python` command expected by the installer, and Tcl/Tk in installer mode; development mode accepts Python 3.12 or 3.13. This was a static script edit only; execution on Windows remains pending.
+- Static tree inventory at the pinned upstream commit quantified bundled assets; fonts and vendor scripts still need exact licence-file mapping. No installer payload hashes or native binary inspection have been produced.
 
 ## Decisions already settled
 
