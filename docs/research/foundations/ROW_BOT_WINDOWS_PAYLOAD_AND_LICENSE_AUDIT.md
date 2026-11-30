@@ -328,3 +328,18 @@ The mixed Sharp WASM expressions must be read from their exact package metadata 
 - Do not remove a package merely because its licence is MPL, OFL, CC-BY or LGPL. First establish whether it is shipped, whether it is modified, and what exact notice/source obligations apply. Do not include GPL-3.0 `libsignal` in the default product without a deliberate architecture and legal review.
 
 **Gate remains unchanged:** the lockfile inventory is useful preliminary evidence, but it does not clear the upstream source or installer for adoption.
+
+
+### Frontend flagged-package reconciliation against the pinned manifest
+
+A follow-up read of `frontend/package.json` and the exact pinned `frontend/package-lock.json` at `siddsachar/row-bot@29f38e47f76e41ba86e866b5d91454f4fd4899c1` resolved the production/development distinction for the flagged frontend entries:
+
+| Package | Version | Root declaration / lock evidence | Distribution implication |
+|---|---:|---|---|
+| `@axe-core/playwright` | 4.13.0 | Root `devDependencies`; lock entry `dev: true` | Development/browser accessibility testing dependency; not expected in the production frontend dependency install |
+| `axe-core` | 4.13.0 | Transitive lock entry `dev: true` | Development/test dependency through the accessibility test tooling; not expected in the production frontend dependency install |
+| `caniuse-lite` | 1.0.30001810 | Transitive lock entry `dev: true`, reached through dev-only Browserslist; lock entry `dev: true` | Build-tool metadata; not expected in the production frontend dependency install |
+| `@fontsource-variable/geist` | 5.3.0 | Root `dependencies`; lock entry is not marked dev | Production frontend dependency; preserve its exact OFL-1.1 licence and copyright/metadata files |
+| `@fontsource-variable/geist-mono` | 5.3.0 | Root `dependencies`; lock entry is not marked dev | Production frontend dependency; preserve its exact OFL-1.1 licence and copyright/metadata files |
+
+This is a lockfile/manifest classification, not an inspection of the built bundle or a proof of which font files are copied into it. The final production build should be checked to confirm the actual retained Geist files and accompanying OFL notices. The MPL/CC-BY flagged frontend entries are development-only according to the pinned npm manifest/lock metadata; this substantially narrows the production frontend review, but does not replace a built-artifact check.
