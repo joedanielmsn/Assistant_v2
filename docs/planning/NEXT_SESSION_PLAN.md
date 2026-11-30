@@ -6,12 +6,12 @@
 
 ## Verified repository state — 30 November 2026 (continued)
 
-- `main` and `integration/row-bot-v5.4.0` were both checked through GitHub and point to `7e3d69510e84eb110b4d19e0a6534282eef69688`.
+- `main` and `integration/row-bot-v5.4.0` were both checked through GitHub and point to `b282914daa7ef10fc9c1d4b17d62a23627bdaeeb` before the Windows preflight update in this session.
 - The repository tree is organized and contains the planning, research, architecture, governance, scripts, packaging, integration, tests, artifacts and source placeholders.
 - `upstream/row-bot` is an audit-only gitlink pinned at `29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
 - No Row-Bot application source has been imported.
 - The exact upstream Windows installer builder, Inno Setup script, payload manifest, payload trimming rules, root dependency groups, lockfiles and asset manifests have been inspected statically.
-- No Windows build, installed-app launch, runtime benchmark or licence scanner execution has been performed in this session. The scanner and preflight have since received static code updates; neither has been executed on the user's Windows machine.
+- No Windows application build, installed-app launch or runtime benchmark has been performed. The updated licence scanner has not yet been executed. The Windows prerequisite preflight has now been executed successfully on the user's Windows machine (see the 30 November verification addendum below).
 
 ## Session objective
 
@@ -66,7 +66,7 @@ Close the remaining Row-Bot proof-of-fit and compliance gaps without importing a
 ## Tooling changes in this work session
 
 - `scripts/audit_dependency_licenses.py` now labels lockfiles by distribution scope, distinguishes lock-only inventory from selected installed Python metadata, supports repeated `--python-site-packages`, an explicit `--python-scope`, lockfile `--scope` filters, and version-mismatch reporting. It does not verify licence texts or bundled files.
-- `scripts/windows-preflight.ps1` now checks WebView2 Evergreen Runtime, the `python` command expected by the installer, and Tcl/Tk in installer mode; development mode accepts Python 3.12 or 3.13. This was a static script edit only; execution on Windows remains pending.
+- `scripts/windows-preflight.ps1` checks WebView2 Evergreen Runtime, the `python` command expected by the installer, and Tcl/Tk in installer mode; development mode accepts Python 3.12 or 3.13. It has now passed on the user's Windows machine in development mode.
 - Static tree inventory at the pinned upstream commit quantified bundled assets; fonts and vendor scripts still need exact licence-file mapping. No installer payload hashes or native binary inspection have been produced.
 
 ## Decisions already settled
@@ -96,7 +96,7 @@ Do not collapse these into a generic “tested” status.
 - Mermaid is a 2,963,890-byte bundled minified file. The source fetch endpoint could not return its content, so its exact bundled version/license is still unresolved. Do not assume a version or license from its filename.
 - Font manifest maps 86 WOFF2 files to 25 families/weights but contains no upstream version, source URL, copyright or licence. The buddy README documents image-model generation for 14 packs added in v5.3.4, but does not establish rights/provenance for all 20 packs. Two WAV files and remaining visual assets also need per-file records.
 - New requirement: generate a SHA-256 payload manifest from the actual staged Windows payload, including source category, exact upstream version/commit, licence/notice, modification state and distribution disposition. Git-tree byte totals are not installed/installer measurements.
-- Do not ask the user to run the Windows preflight yet; first prepare a concise command batch that both checks prerequisites and captures exact machine versions. User has offered to execute Windows-only commands when that batch is ready.
+- Windows prerequisite verification is complete for development mode. Do not repeat it unless toolchain versions or the machine environment change. Installer-mode checks (MSVC, Inno Setup and Tcl/Tk) remain separate and are not yet required.
 
 
 ## First Windows command batch — when ready to run (30 November 2026)
@@ -115,3 +115,25 @@ git status --short
 The preflight initializes/updates only the pinned audit submodule and checks Git, Node/npm, Python, uv and WebView2. It does not install packages, change system settings or build the app. Send back the terminal output (or the generated `artifacts/windows-preflight.txt`) and the final `git status` output. Do not run `-ForInstaller` yet; MSVC/Inno Setup are not needed for this first environment snapshot.
 
 If the repository is not currently cloned on the Windows machine, or the branch/commit differs, stop before running the script and report that rather than creating another clone or changing branches blindly.
+
+
+## Windows prerequisite verification — executed 30 November 2026
+
+The user cloned the repository to `C:\Users\Daniel\Projects\Assistant_v2` and verified:
+- Branch: `integration/row-bot-v5.4.0`
+- Starting commit: `b282914daa7ef10fc9c1d4b17d62a23627bdaeeb`
+- Working tree was clean immediately after clone.
+- Pinned audit submodule: `upstream/row-bot` at `29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
+
+Executed Windows development preflight passed:
+- Git 2.56.1.windows.1
+- Node.js v24.15.0
+- npm 11.12.1 (PowerShell's `npm.ps1` wrapper is blocked by the machine execution policy; `npm.cmd` is the appropriate invocation and the preflight successfully detected npm 11.12.1. Do not weaken the execution policy merely to run npm.)
+- Python 3.13.2
+- uv 0.13.8
+- WebView2 Evergreen Runtime 157.0.4341.60
+- Row-Bot pinned commit verified.
+
+Python note: the Python launcher also has Python 3.15.2 installed and selected as its default. Python 3.13.2 is installed at `%LOCALAPPDATA%\Programs\Python\Python313`. The user prepended that directory and its Scripts directory to the current PowerShell process PATH; this temporary session-only adjustment made `python --version` resolve to 3.13.2 and the preflight pass. No permanent PATH change or uninstall was made.
+
+**Verification boundary:** this was a prerequisite check only. It did not install project dependencies, run the licence scanner, build the frontend/application/installer, launch HLNA, verify runtime behavior, or measure resources. The temporary PATH adjustment must be repeated in a new PowerShell session if a command requires `python` to resolve to 3.13.2.
