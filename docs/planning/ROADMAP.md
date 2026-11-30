@@ -105,3 +105,12 @@ The pinned startup graph has now been traced more precisely. The voice coordinat
 The first-slice recommendation is now a thin HLNA-owned host with local Ollama-compatible streaming, cancellation, SQLite history, a default-deny permission broker and a very small set of explicitly brokered read-only tools. Reuse Row-Bot modules selectively; keep the full LangGraph/agent runtime as a possible optional advanced capability pending evidence. The exact minimal lock and import graph still need to be proven in a clean environment.
 
 Detailed evidence: `docs/research/foundations/ROW_BOT_WINDOWS_PAYLOAD_AND_LICENSE_AUDIT.md`, section 14. Planning commit: `6a90d935cb8e952aa8a4cdf105f836b9e0242b1b`.
+
+
+### Stage 2 addendum — capability map and asset acquisition provenance (30 November 2026)
+
+Audit section 15 now maps the pinned tool modules to HLNA capabilities and identifies calculator/system information as early read-only candidates after broker adaptation. Filesystem requires scoped grants; shell/process execution and broad integrations are not part of the default first slice. Browser/computer use, channels, MCP, voice runtimes, media/design, graph memory and advanced agents remain optional/deferred until their dependencies, licences and permission boundaries are proven.
+
+The font acquisition script confirms Google Fonts CSS2 was used without retaining immutable source URLs or per-family notices; the font resolver also has a Google Fonts CDN fallback. HLNA should use a small documented local/system font set and avoid remote font fallback by default. Voice NOTICE evidence includes model-specific terms (including NVIDIA Open Model License for optional Nemotron weights), so model assets need their own manifest and terms review. Reveal.js 5.1.0 is version-pinned in the download script; retain its MIT notice and hash. Mermaid remains unresolved and excluded.
+
+Detailed evidence: audit sections 15 and the asset provenance follow-up in `ROW_BOT_WINDOWS_PAYLOAD_AND_LICENSE_AUDIT.md`. Latest planning record: `e158e93c81168d04a96bae84f89402844c19894d`.
