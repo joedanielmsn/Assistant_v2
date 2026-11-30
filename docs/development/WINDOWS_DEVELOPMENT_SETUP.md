@@ -28,7 +28,7 @@ These are build-machine requirements. They are not prerequisites for someone ins
 
 The published upstream Windows installer is designed to install per-user without administrator rights and bundles its Python runtime and application dependencies. Node, Python, Git, uv, Visual Studio and Inno Setup should not be required on the user's machine.
 
-WebView2 remains a clean-install gate: the app's pywebview renderer depends on the Microsoft Edge WebView2 Runtime. Windows 11 includes it, and Microsoft reports that most Windows 10 devices already have it, but HLNA must still detect it. The preferred deployment is Microsoft's Evergreen Runtime: check the per-user and per-machine runtime registry locations, then run the small Evergreen Bootstrapper if missing. Microsoft documents that a non-elevated install can install the runtime per-user, which fits HLNA's no-admin installer goal. For offline installs, the full standalone Evergreen installer can be bundled as an optional offline payload; it is much larger. Avoid Fixed Version unless a measured compatibility requirement justifies carrying a separate runtime copy. See [Microsoft's WebView2 distribution guide](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution).
+WebView2 remains a clean-install gate: the app's pywebview renderer depends on the Microsoft Edge WebView2 Runtime. Windows 11 includes it, but HLNA must still detect it rather than assume it exists. Microsoft's documented 64-bit detection keys are `HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}` and `HKCU\\Software\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}`; read the `pv` version and accept a non-zero installed version from either per-machine or per-user location. The preferred online deployment is the Evergreen Bootstrapper (approximately 2 MB). Microsoft states that a non-elevated bootstrapper install is per-user, which fits HLNA's no-admin installer goal. For offline installs, the Evergreen Standalone Installer can be bundled as an optional offline payload; it is substantially larger. Avoid Fixed Version unless a measured compatibility requirement justifies carrying a separate runtime copy (Microsoft documents Fixed Version binaries as over 250 MB). See [Microsoft's WebView2 distribution guide](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution).
 
 Ollama is optional. The first-run flow should detect an existing local Ollama endpoint and otherwise offer a clear, explicit setup path. Do not download a large model automatically.
 
@@ -52,7 +52,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\windows-preflight.ps1 -ForIns
 
 The second mode additionally checks for Visual Studio C++ Build Tools and Inno Setup.
 
-The script deliberately fails on mismatched Node/npm/uv versions rather than silently changing the lockfile environment. Resolve the reported versions before running the build.
+The script deliberately fails on mismatched Node/npm/uv versions rather than silently changing the lockfile environment. Resolve the reported versions before running the build. Static review note: the current preflight does not verify WebView2, the `python` command expected by the installer builder, or Tcl/Tk importability; passing preflight is not proof that the full installer prerequisites are satisfied. These checks remain part of the next preflight improvement.
 
 ## 3. Current source boundary
 
