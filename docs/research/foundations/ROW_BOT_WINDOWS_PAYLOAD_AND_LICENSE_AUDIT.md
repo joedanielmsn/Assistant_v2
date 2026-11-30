@@ -621,3 +621,26 @@ The remaining non-code payload includes 18 bundled skills, 27 tool-guide directo
 ### Resulting default payload policy
 
 For the first HLNA release, do not inherit all 18 skills, all 27 guide directories, either WAV file, the full font catalogue or the Buddy packs wholesale. Start with HLNA-authored identity/help/permission guidance and a small number of adapted workflows tied to capabilities that are actually present. Treat every text asset as product content that needs provenance, relevance and safety review, even when it has no runtime dependency.
+
+
+## 17. Frontend reuse boundary and API contract coupling (30 November 2026)
+
+A focused inspection of the pinned React client confirms that the frontend is not a self-contained chat UI that can simply be placed over a new HLNA backend.
+
+### Frontend facts
+
+- The production frontend is React 19 + TypeScript + Vite. Its direct production dependencies include Radix UI primitives, xterm, graphology/Sigma, KaTeX, Lucide, resizable panels, React Router and Shiki, plus Geist/Geist Mono font packages.
+- The app entry `frontend/src/main.tsx` wires far more than chat: Buddy sessions/following/voice, knowledge sessions, proactive state, native lease/access renewal, PWA status, workspace/panels, page lifecycle and the shared API controller.
+- The API boundary is substantial: `frontend/src/api/controller.ts` is about 230 KB, `http.ts` about 100 KB, and `types.ts` about 70 KB. The controller and transport depend on the generated `contracts/client-platform/v1/typescript/client` wire contract.
+- The workspace shell imports many product panel types and state machines (browser, pages, video, workflows, agents, knowledge, workspace processes, etc.). The UI is deliberately modular internally, but its runtime contract is broad and Row-Bot-specific.
+
+### Reuse decision
+
+- **Good reuse candidates:** selected design-system primitives, accessibility patterns, responsive panel/layout mechanics, interaction patterns, and isolated components that do not require Row-Bot API state.
+- **Not a drop-in candidate:** `main.tsx` + Workspace + the complete API controller/HTTP transport without also adopting or reimplementing a large part of the Row-Bot client-platform protocol and its corresponding server routes.
+- **Recommended HLNA approach:** keep the visual/interaction ideas and selectively transplant isolated components after extracting HLNA-owned types and service contracts. Build the first HLNA conversation UI against a small explicit API contract (health, provider config, conversation list/create/open/delete, stream/cancel, tool approval/activity). Do not port the 230 KB controller or generated protocol wholesale for a first chat slice.
+- The font packages Geist and Geist Mono are declared production dependencies (OFL-1.1 per the earlier lockfile scan). If retained, preserve their exact package licence and copyright files and verify the actual built font files. The frontend font packages are distinct from the older 25-family static Designer font bundle.
+
+### Architecture consequence
+
+The thin-core recommendation now applies to both sides of the app: an HLNA-owned backend contract and an HLNA-owned small UI surface. Reusing the whole Row-Bot React client would pull in much of the same feature surface and API assumptions that the minimal backend is intended to avoid. This does not rule out adopting the full client later if HLNA deliberately adopts a sufficiently broad set of its backend contracts and the additional payload remains justified.
