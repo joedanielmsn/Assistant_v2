@@ -201,3 +201,12 @@ Asset provenance was refined:
 The default asset recommendation remains: minimal system/local font set, no Buddy packs unless rights are established, Mermaid excluded until exact version/licence/hash is established, and a per-file allowlist with SHA-256 and notices.
 
 Latest detailed asset audit commit: `71d5f57bee285b70b82300610c1224db49d55137`. No local commands are required.
+
+
+## Remaining non-code payload review — 30 November 2026
+
+The pinned non-code payload contains 18 bundled skills, 27 tool-guide directories and two WAV effects (`timer.wav`, `workflow.wav`). Sampled bundled skills identify Row-Bot as author, but their instructions are coupled to Row-Bot's tool names, memory actions and UI. Adapt only the workflows HLNA actually supports, preserve attribution/licence evidence, and ensure instructions cannot grant permissions. Include tool guides only for shipped capabilities. The two WAV files have no established creator/licence in the inspected notices; exclude or replace with original HLNA-created sounds.
+
+Default payload policy now covers: no wholesale Buddy packs, 25-family font bundle, remote Google Fonts fallback, unverified Mermaid bundle, unknown-origin WAVs, or unrelated skill/tool-guide libraries. Retain only a reviewed allowlist with source, licence, notice and digest.
+
+Latest audit commit: `7b67ece628b6c094bfa7d850bc60bafacd3f92a1`.
