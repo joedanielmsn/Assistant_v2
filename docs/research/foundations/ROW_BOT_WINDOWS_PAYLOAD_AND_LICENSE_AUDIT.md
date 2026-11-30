@@ -171,6 +171,22 @@ The current `scripts/audit_dependency_licenses.py` has been improved to label lo
 
 Next improvement: reconcile lock entries to the actual uv resolution for the selected extra profile, capture wheel hashes and package licence-file contents, and join that evidence to the final payload manifest. Keep **bundled**, **downloaded-on-demand**, **separate service**, and **not shipped** as a separate distribution disposition rather than inferring them from lock scope. Do not present an aggregate “all clear” result based on metadata alone.
 
+### Scanner invocation examples (not executed yet)
+
+Lockfile-only inventory across all discovered scopes:
+
+```powershell
+py -3.13 .\scripts\audit_dependency_licenses.py --root .
+```
+
+Reconcile only the pinned upstream desktop runtime against a disposable, target-matched environment (replace the placeholder with that environment's actual site-packages directory):
+
+```powershell
+py -3.13 .\scripts\audit_dependency_licenses.py --root . --scope upstream-desktop-runtime --python-scope upstream-desktop-runtime --python-site-packages <target-site-packages-path>
+```
+
+Do not point the scanner at a random global Python installation. Do not combine unrelated environments under one `--python-scope`. The command creates preliminary JSON/Markdown evidence under `artifacts/licence-audit`; it does not inspect wheel archives or certify licences.
+
 ## 7. Current gate decision
 
 **Windows packaging architecture: suitable as a reference.**  
