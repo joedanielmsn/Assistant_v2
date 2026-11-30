@@ -112,8 +112,8 @@ if (!$py) {
 # documented per-machine and per-user EdgeUpdate client locations.
 $webView2Client = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 $webView2Keys = @(
-    "HKLM:\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\$webView2Client",
-    "HKCU:\Software\\Microsoft\\EdgeUpdate\\Clients\\$webView2Client"
+    "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\$webView2Client",
+    "HKCU:\Software\Microsoft\EdgeUpdate\Clients\$webView2Client"
 )
 $webView2Version = $null
 foreach ($key in $webView2Keys) {
