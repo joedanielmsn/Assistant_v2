@@ -644,3 +644,40 @@ A focused inspection of the pinned React client confirms that the frontend is no
 ### Architecture consequence
 
 The thin-core recommendation now applies to both sides of the app: an HLNA-owned backend contract and an HLNA-owned small UI surface. Reusing the whole Row-Bot React client would pull in much of the same feature surface and API assumptions that the minimal backend is intended to avoid. This does not rule out adopting the full client later if HLNA deliberately adopts a sufficiently broad set of its backend contracts and the additional payload remains justified.
+
+
+## 18. Import-boundary matrix and HLNA extraction decisions (30 November 2026)
+
+This matrix consolidates the static source review into an implementation boundary. It is deliberately a **candidate map**, not proof that a module can be imported independently: the pinned submodule is a gitlink in this repository, so the detailed import graph must be generated against the checked-out submodule during the next local audit pass.
+
+| Capability / upstream area | Observed boundary and coupling | HLNA decision | Required extraction / proof |
+|---|---|---|---|
+| Desktop lifecycle and API host | `row_bot.app` is a composition root that imports provider/model, memory, dream-cycle, scheduler, channel, voice, access and integration systems | Do not use as the first HLNA composition root | Create an HLNA-owned lifecycle host; add services only through explicit registration; prove startup imports no optional capability |
+| Local Ollama chat | `providers/ollama.py` depends on the provider catalogue/model types and later reaches the broad models module | Reuse protocol ideas and targeted code only; not a drop-in adapter | Define a small provider interface and Ollama-compatible HTTP streaming adapter; test streaming, cancellation, timeouts and bounded shutdown without importing the broad model registry |
+| Model/provider catalogue | `models.py` is part of the wider provider and application model graph | Defer wholesale adoption | Extract only stable provider/model metadata contracts if they can be separated from hosted SDKs and application services |
+| Conversation threads/checkpoints | `threads.py` imports LangGraph SqliteSaver and reaches tasks, memory extraction, autonomy, designer and provider systems | Do not make LangGraph a default dependency | Use a small SQLite conversation/event schema for first slice; evaluate LangGraph later as an optional advanced-agent profile |
+| Agent runtime | `agent.py` is approximately 480 KB and has extensive prompt/provider/thread/tool coupling | Optional advanced profile; not part of minimum core | Extract behind a versioned agent service boundary; measure package/import/runtime cost and ensure broker checks every tool call |
+| Tool registry | `tools.__init__` registers 38 modules as upstream “core”; the list includes shell, communications, media, builders, orchestration and updater | Reject upstream core list as HLNA core | Start with a deliberately tiny allowlist; each tool declares capability, input/output schema, risk, required grants and audit events; dynamic optional packs register through broker |
+| Knowledge graph | Startup warm-up imports knowledge graph; graph module imports NetworkX and NumPy; FAISS is deferred to vector functions | Defer graph and vector memory from baseline | Start with SQLite conversation persistence; later evaluate graph memory as an optional pack with measured cost and explicit retention controls |
+| MCP runtime | Wrapper imports LangChain Core/Pydantic; MCP SDK itself is lazy-loaded | Defer until permission broker and tool provenance are stable | Build an HLNA MCP adapter that treats each server/tool as untrusted and routes every invocation through the broker; no ambient filesystem/shell grants |
+| Voice | Session coordinator is standard-library-only; speech runtime/model stack lives in optional voice extra | Keep voice out of default package; reuse lightweight session concepts only | Separate UI/session contracts from model runtimes; model/licence manifest and explicit download/enable flow required |
+| Tasks and scheduling | APScheduler is in base; `tasks.py` is approximately 214 KB and owns persistence/scheduling behavior | Defer autonomous schedules until permissions, approvals and journaling are implemented | Add bounded user-created tasks later; every scheduled action re-enters the same broker and expires/revalidates grants |
+| Browser/computer use | Browser stack and CUA Driver are separate; CUA Driver manifest includes PostHog endpoint and disclosure flow | Do not ship upstream CUA Driver; preserve capability goal via HLNA adapters | Windows UI Automation and Linux portal/Wayland adapters behind broker; screen observation separate from control and off by default |
+| React UI/API | React entry, workspace shell and large API controller are bound to Row-Bot client-platform contracts | Reuse isolated components/patterns, not full shell for first slice | Implement a compact HLNA API contract for health, provider config, conversations, streaming/cancel, approval and activity |
+| Installer/runtime | Upstream Windows installer installs locked all-extras Python environment | Reuse deterministic staging, embedded runtime and per-user install mechanics; reject all-extras default | Separate locked resolutions for core and optional feature profiles; prove the core lock from a clean environment, not manual package deletion |
+
+### First-slice dependency boundary
+
+The initial service graph should contain only: desktop host/lifecycle, authenticated local IPC, provider interface plus Ollama-compatible transport, SQLite conversation storage, permission broker/policy store/journal, and a small read-only tool registry. React UI should depend only on the compact HLNA API. No scheduler, channel registry, broad model catalogue, hosted-provider SDK set, vector database, graph store, browser runtime, voice model stack, media stack, learning engine, install counter or third-party CUA runtime should be imported at startup.
+
+### Import-graph verification to run before source adoption
+
+Against the pinned submodule checkout, generate a machine-readable direct-import graph and a transitive closure for these roots: `row_bot.app`, `row_bot.providers.ollama`, `row_bot.models`, `row_bot.threads`, `row_bot.agent`, `row_bot.tools`, `row_bot.knowledge_graph`, `row_bot.mcp_client.runtime`, and `row_bot.voice.coordinator`. Record internal modules and external distributions separately; mark conditional imports and function-local imports distinctly. Then run isolated import probes in a clean environment for the exact candidates. The result should identify the smallest extractable files, not just package-level dependencies. Do not infer a clean boundary from a successful import in the full upstream environment.
+
+### Payload manifest implementation contract
+
+Before adopting any upstream assets, add a deterministic staged-payload manifest generator with these fields per file: normalized relative path, byte size, SHA-256, payload profile, source project, immutable source commit or exact package version, source URL where available, licence identifier, notice path, modification status, and distribution decision (`include`, `exclude`, or `review`). The generator must fail release validation when a staged file has no provenance record or remains `review`; it must not infer legal permission from file extension, folder name or a package's root licence. Keep a separate asset/model record for downloaded weights and runtime-fetched assets, including terms and explicit user action. The first implementation should report only and validate a hand-reviewed allowlist; automatic licence guessing is explicitly out of scope.
+
+### Status and limits
+
+This section is based on the static findings already recorded in sections 11–17. No import graph, clean-environment probe, staged installer manifest, source build or runtime test has been run. The table is a concrete implementation plan, not a claim that upstream modules are already extracted or HLNA is buildable.
