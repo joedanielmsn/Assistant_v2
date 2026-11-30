@@ -17,8 +17,8 @@ Open: complete Python/native/frontend/assets/models licensing; prove Windows bas
 
 Work:
 - Complete exact Windows installer/payload and WebView2 investigation. The Windows preflight now statically includes WebView2, Python PATH and Tcl/Tk checks; run it on the actual Windows host.
-- Generate recursive payload inventory and hash manifest.
-- Reconcile all 306 pinned Python packages, frontend and nested Node locks, native libraries, fonts/icons/sounds/skills/docs and model/data assets.
+- A recursive pinned Git-tree inventory is recorded: static assets 33.0 MB; buddy packs 25.8 MB; fonts 86 WOFF2 files / 25 families / 3.06 MB; sounds, skills, tool guides and docs content are separately counted. Generate the actual staged-payload SHA-256 manifest next.
+- Reconcile all 306 pinned Python packages, frontend and nested Node locks, native libraries, fonts/icons/sounds/skills/docs and model/data assets. The scoped scanner is improved but has not yet been run against target environments.
 - Select a minimal core runtime profile rather than shipping all extras by default.
 - Prepare privacy/security patches and the HLNA-owned Windows automation adapter.
 - Run one compact Windows source build/launch/chat/persistence/approval smoke with local Ollama and outbound-network observation.
