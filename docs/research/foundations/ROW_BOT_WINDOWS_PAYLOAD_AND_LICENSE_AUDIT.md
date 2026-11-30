@@ -540,3 +540,45 @@ Keep the following out of the default startup/import graph: the 38-module upstre
 ### Evidence and limits
 
 This is static source inspection at Row-Bot commit `29f38e47f76e41ba86e866b5d91454f4fd4899c1`. It is not a Python import trace, clean-environment dependency resolution, built-payload audit, runtime measurement or proof that Strategy B's exact dependency set will work. The next validation artifact should be a minimal import probe and clean locked environment for the proposed capability list, followed by one Windows chat/persistence smoke test. Do not remove packages from the upstream lock by hand or call a profile minimal until that probe passes.
+
+
+## 15. Capability-to-module reuse map for the first HLNA slice (30 November 2026)
+
+The following is a planning map from the pinned source, not an approval to import each module. "Defer" means do not load or distribute in the default profile; it does not mean discard the product capability permanently.
+
+| HLNA capability | Pinned Row-Bot source candidates | First-slice decision | Dependency / coupling observation |
+|---|---|---|---|
+| Desktop shell and lifecycle | `server.py`, `app_port.py`, `application/lifecycle.py`, Tauri/client packaging patterns | Reuse lifecycle patterns and proven UI components selectively | Full `app.py` is a broad product composition root, not a thin server |
+| Local model chat | `providers/ollama.py`, `models.py`, provider model/catalog types | Reuse protocol behavior and edge-case tests; extract a small adapter rather than transplanting the entire provider catalogue | Ollama adapter imports catalog/model types and later imports `models.py`; the latter is 155 KB and includes broad provider configuration |
+| Streaming/cancellation | Agent stream/cancellation implementation and provider contracts | Keep cancellation as a first-class core contract; validate a small implementation before adopting full agent graph | Full stream path is coupled to LangGraph, checkpointing, prompt assembly and provider routing |
+| Conversation history | `threads.py`, checkpoint reader, thread cleanup and data-path patterns | Reuse schema/migration ideas and tests; consider a simple SQLite history layer for the first slice | `threads.py` is 128 KB, imports LangGraph SqliteSaver at module load and pulls tasks, memory extraction, autonomy, designer and provider subsystems |
+| Long-term memory / knowledge graph | `memory.py`, `knowledge_graph.py`, memory policy/evolution | Defer graph/vector memory; retain an interface so it can be added as an optional capability | Graph module imports NetworkX and NumPy; FAISS is deferred to vector operations; extraction also couples to threads/models/tools |
+| Read-only calculator | `calculator_tool.py` | Candidate for early reuse after permission-broker adaptation | Imports LangChain Core/Pydantic; `simpleeval` is currently a base dependency |
+| System information | `system_info_tool.py` | Candidate for early reuse with a strict read-only allowlist | Imports psutil and LangChain Core |
+| Filesystem access | `filesystem_tool.py`, `url_reader_tool.py` | Defer until scoped path grants and read/write policy exist; start with no ambient filesystem access | Filesystem module has internal attachment/media/workspace coupling; URL reader includes SSRF/address-safety logic worth preserving if adopted |
+| Shell / process execution | `shell_tool.py`, approval gate, process cancellation | Not in default first slice; later only through HLNA-owned broker | Powerful local authority; imports process/secret/policy machinery and requires robust broker enforcement |
+| Web search and URL reading | `web_search_tool.py`, `duckduckgo_tool.py`, `url_reader_tool.py` | Optional network capability with explicit provider/network policy | Tavily/DDGS/search packages and outbound requests are not needed for offline local chat |
+| Mail/calendar/social integrations | Gmail, Calendar, Outlook and X tools | Defer as separately enabled connectors | OAuth/account-token stores, Google APIs, Microsoft Graph and external service permissions |
+| Browser/computer use | browser/computer-use tools and browser service | Defer; rebuild platform interaction behind the HLNA broker | Playwright/browser binaries and CUA Driver must not become default; remove PostHog-bearing CUA Driver path |
+| Voice | `voice/coordinator.py`, browser voice service, TTS/STT modules | Defer model/audio runtimes; retain lightweight UI/state contract if useful | Coordinator is stdlib-only; voice extra includes heavyweight STT/TTS/ONNX/audio stacks |
+| MCP | `mcp_client/runtime.py`, MCP tool | Defer until broker and plugin provenance rules are in place | Runtime wrapper imports LangChain Core/Pydantic; MCP SDK/adapters are optional and SDK load is lazy |
+| Documents/media/design | document, chart, presentation, pages, media, video, image and sound tools | Defer to optional packs | Pandas, Plotly, Kaleido, OpenCV, AV, PDF/Office and model/provider dependencies |
+| Tasks/scheduling | `tasks.py`, task tool | Add only after core chat is stable and task permissions/confirmation model is defined | APScheduler is base; tasks module is 214 KB and owns substantial persistence/scheduling behavior |
+| Agents/delegation | `agent.py`, `agent_orchestrator.py`, agent tool | Advanced optional capability after baseline proof | Agent module ~480 KB; LangGraph and extensive prompt/provider/thread/tool coupling |
+| Updates | `updater.py`, updater tool | HLNA-owned update mechanism; do not inherit upstream update endpoint/telemetry assumptions | Requires signed artifacts, rollback, trust policy and platform-specific installer integration |
+
+### First-slice acceptance contract
+
+A minimal implementation is not accepted merely because the app window opens. It must demonstrate, on a clean Windows environment:
+
+- local Ollama connection and model selection without downloading a model automatically;
+- streamed response with visible cancellation and bounded shutdown;
+- conversation create/list/open/delete and persistence across restart;
+- permission broker starts deny-by-default and rejects an ungranted action;
+- one explicitly allowed read-only tool works, while a denied tool is blocked and journaled;
+- no install-count or analytics calls, and no outbound request while idle beyond a user-selected local provider health check;
+- no voice, browser, embedding, media or channel packages in the default locked environment unless the import probe proves a hard dependency.
+
+The same service contracts should remain portable to CachyOS/Linux; OS-specific automation, screen capture and packaging belong behind platform adapters rather than the core chat process.
+
+**Reuse principle:** prefer copying/adapting a well-tested, narrowly scoped implementation plus its tests over importing a large module with hidden global dependencies. If a candidate cannot be imported without initializing unrelated services, it is not a clean reusable unit yet; extract its interface or defer it.
