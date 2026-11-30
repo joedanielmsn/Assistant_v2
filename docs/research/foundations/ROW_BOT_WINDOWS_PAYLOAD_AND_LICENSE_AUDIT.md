@@ -288,3 +288,43 @@ Before source adoption, use a pinned-source search and a built-payload scan to s
 5. no `install_count.json` is created and no network request is emitted during idle startup.
 
 A static string search is only a locator; verify call paths and observe network behavior in the Windows proof run.
+
+
+## 10. Windows lockfile inventory — review of flagged records (30 November 2026)
+
+The first Windows lockfile-only report was reviewed by status and scope after generation. The user ran the report from the repository's pinned integration branch; the working tree was clean after generation.
+
+### Unknown licence metadata
+
+Three records are marked `unknown-license`:
+
+| Scope | Package | Locked version | Finding |
+|---|---|---:|---|
+| documentation-site | eval | 0.1.8 | No licence expression in the lock metadata |
+| documentation-site | format | 0.2.2 | No licence expression in the lock metadata |
+| documentation-site | require-like | 0.1.2 | No licence expression in the lock metadata |
+
+All three are classified under the documentation-site scope. They are not evidence of an unknown-licensed desktop dependency. Verify the scope mapping and keep the docs-site dependencies out of the desktop payload. If any are later reused by the app, resolve their exact package source and licence before inclusion.
+
+### Human-review records
+
+The report marks 73 package records as `human-review-required`. These are records, not necessarily 73 unique packages: platform-specific Sharp/libvips and Lightning CSS packages repeat across separate Node projects.
+
+| Scope | Flagged package families | Review reason / disposition |
+|---|---|---|
+| desktop-frontend | `@axe-core/playwright`, `axe-core` (MPL-2.0); `@fontsource-variable/geist`, `@fontsource-variable/geist-mono` (OFL-1.1); `caniuse-lite` (CC-BY-4.0) | Determine which are build/test-only versus retained in the production frontend. Preserve the exact MPL/OFL notices if distributed; review the CC-BY attribution requirement if the database is included in the shipped product. Do not infer production inclusion from the lockfile alone. |
+| optional-whatsapp-bridge | `libsignal` (GPL-3.0); Sharp/libvips platform packages (LGPL-3.0-or-later or compound expressions) | Keep the bridge excluded from the default HLNA desktop distribution. GPL/LGPL obligations and native-library redistribution details require separate review if this optional bridge is ever adopted. |
+| separate-install-count-service | Sharp/libvips platform packages (LGPL-3.0-or-later or compound expressions); Lightning CSS platform packages (MPL-2.0) | This is a separately deployed collector project slated for complete removal. Its lockfile must not be treated as part of the HLNA desktop dependency set. |
+| separate-railway-relay-service | Sharp/libvips platform packages (LGPL-3.0-or-later or compound expressions); Lightning CSS platform packages (MPL-2.0) | This is a separate relay service, not part of the local desktop payload. Keep excluded unless a separately reviewed remote-service feature is approved. |
+
+The mixed Sharp WASM expressions must be read from their exact package metadata and licence files; the abbreviated console output is not sufficient to interpret every conjunctive licence expression. Likewise, package-level MPL/LGPL identifiers are screening signals, not proof that a given package is copied into the installer.
+
+### Interpretation and next gate
+
+- The 2,062 `declared-license-needs-verification` records are metadata declarations requiring evidence review; this status does not mean the packages are incompatible or that 2,062 separate legal issues exist.
+- The 458 `locked-not-reconciled-to-environment` records are expected for this lockfile-only run. No installed Python site-packages environment was supplied, so this is not evidence of missing or broken packages.
+- The 1,289 documentation-site records and the separate service/bridge records must remain outside the desktop distribution boundary unless an explicit architecture decision changes that.
+- The immediate desktop review should focus on the production dependency graph and built frontend contents, then reconcile only the intended desktop profile against a clean staged environment. Preserve notices for every package and asset actually redistributed.
+- Do not remove a package merely because its licence is MPL, OFL, CC-BY or LGPL. First establish whether it is shipped, whether it is modified, and what exact notice/source obligations apply. Do not include GPL-3.0 `libsignal` in the default product without a deliberate architecture and legal review.
+
+**Gate remains unchanged:** the lockfile inventory is useful preliminary evidence, but it does not clear the upstream source or installer for adoption.
