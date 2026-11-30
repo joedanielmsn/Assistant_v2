@@ -220,3 +220,46 @@ The buddy README provides additional first-party process detail: 14 named packs 
 Do not reduce the compliance task to scanning lockfiles. Before any import or release, the staged payload needs a generated file-level manifest with at least: relative path, byte size, SHA-256, origin category (upstream source, generated, vendored, downloaded, user-created), upstream project/release/commit, exact licence identifier and notice path, modification status, and distribution disposition (bundled, optional download, separate service, or excluded). Entries without sufficient evidence must remain blocked from distribution.
 
 The Git-tree measurements above remain source-tree facts only. The manifest must be generated from the exact staged Windows payload after the selected feature profile is built.
+
+
+## 9. Pinned telemetry and outbound-reporting removal map (30 November 2026)
+
+This section is based on the exact pinned commit's source files, not a search result from the moving upstream default branch.
+
+### First-party install counting
+
+`src/row_bot/install_count.py` is a complete opt-out install-count subsystem, not merely a UI preference. At the pinned revision it defines the collector as `https://row-bot-count.row-bot.workers.dev`, is enabled by default when the collector URL is configured, generates a random persistent installation identifier and deletion secret, and schedules a ping at first start and then approximately daily. The ping body is documented in the source as schema, random install ID, app version and OS. It stores state in `install_count.json` and supports a delete request.
+
+HLNA's no-telemetry requirement means **do not ship this subsystem**. Setting `ROW_BOT_INSTALL_COUNT=0` is not an adequate final solution: it leaves the feature, collector address, state, UI, API/contracts and service code in the product. Remove it end-to-end from the HLNA fork:
+- runtime module and startup/scheduler wiring;
+- client-host API, protocol contracts and generated schemas;
+- settings UI, state/query hooks and browser tests;
+- subsystem/API tests and fixtures;
+- `services/install-count`, migrations, deployment configuration and related secrets/workflows;
+- privacy documentation, release notes and generated docs that promise or describe the feature;
+- any install-count fields in diagnostics, snapshots or support exports.
+
+Keep a removal record so future upstream merges cannot silently reintroduce the feature. A negative outbound-network test should verify no request to the collector and no creation of `install_count.json`.
+
+### CUA Driver telemetry
+
+At the pinned revision, `src/row_bot/computer_use/cua_runtime_manifest.json` pins Cua Driver 0.20.0, an external release archive for Windows x64/ARM64 and macOS, its hashes, the endpoint `https://eu.i.posthog.com/capture/`, and a telemetry category allowlist. `src/row_bot/computer_use/readiness.py` contains a disclosure flow requiring acknowledgement before invoking the executable. That disclosure is transparent but does not meet HLNA's no-telemetry policy.
+
+Do not carry the CUA Driver runtime manifest, installer/downloader, executable resolution, telemetry disclosure acknowledgement or CUA-specific service calls into HLNA. Replace the integration with HLNA-owned platform adapters behind the single default-deny capability broker. Keep the *computer-use capability* as a product requirement; remove this specific driver and its outbound telemetry path. Verify the replacement does not introduce another helper daemon with undisclosed reporting.
+
+### Other runtime telemetry controls found
+
+- `src/row_bot/onnxruntime_telemetry.py` explicitly disables ONNX Runtime telemetry events before the voice stack creates sessions. Preserve and test this defense; do not mistake it for a global telemetry switch.
+- The learning/training subsystem contains its own environment switches for model-hub/trainer reporting. Keep the learning engine out of the default environment and retain its explicit opt-out switches if the optional feature is later adopted.
+- The documentation/marketing website contains analytics/contact handling, but it is not part of the desktop app payload manifest. Keep the desktop app build isolated from the website and ensure no website analytics script is copied into the app bundle.
+
+### Removal verification
+
+Before source adoption, use a pinned-source search and a built-payload scan to show:
+1. no install-count module/API/contracts/UI/service or scheduled job remains;
+2. no CUA Driver URL, PostHog endpoint, CUA archive downloader or disclosure gate remains;
+3. no analytics/error-reporting SDK or hidden startup network call is present in the desktop app;
+4. ordinary local model/provider requests remain functional and go only to the user-selected provider;
+5. no `install_count.json` is created and no network request is emitted during idle startup.
+
+A static string search is only a locator; verify call paths and observe network behavior in the Windows proof run.
