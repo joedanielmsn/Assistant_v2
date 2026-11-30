@@ -52,7 +52,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\windows-preflight.ps1 -ForIns
 
 The second mode additionally checks for Visual Studio C++ Build Tools and Inno Setup.
 
-The script checks Git and initializes the pinned audit submodule, exact Node/npm/uv versions, Python via the Windows launcher, WebView2 Evergreen Runtime via both per-machine and per-user registry locations, and the `python` command on PATH. In installer mode it additionally checks MSVC C++ Build Tools, Inno Setup 6, exact Python 3.13.2 and Tcl/Tk importability. It deliberately fails on mismatched versions rather than silently changing the lockfile environment. Resolve the reported versions before running the build. Static review note: the current preflight does not verify WebView2, the `python` command expected by the installer builder, or Tcl/Tk importability; passing preflight is not proof that the full installer prerequisites are satisfied. These checks remain part of the next preflight improvement.
+The script checks Git and initializes the pinned audit submodule, exact Node/npm/uv versions, Python via the Windows launcher, WebView2 Evergreen Runtime via both per-machine and per-user registry locations, and the `python` command on PATH. In installer mode it additionally checks MSVC C++ Build Tools, Inno Setup 6, exact Python 3.13.2 and Tcl/Tk importability. It deliberately fails on mismatched versions rather than silently changing the lockfile environment. Resolve the reported versions before running the build. Passing preflight is not proof that the application builds or runs; it only checks the listed prerequisites.
 
 ## 3. Current source boundary
 
