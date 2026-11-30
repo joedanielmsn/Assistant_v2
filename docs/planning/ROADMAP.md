@@ -13,12 +13,12 @@ Completed: whole-app comparison, source/startup/resource static reviews, release
 Open: complete Python/native/frontend/assets/models licensing; prove Windows baseline; remove install-count telemetry; replace CUA Driver; prove permission-broker enforcement; measure real runtime behavior.
 
 ## Stage 2 — Windows proof of fit and compliance gates
-**Status: ACTIVE; Windows development prerequisite preflight PASSED on 30 November 2026. Licence, source-build, runtime and performance gates remain open.**
+**Status: ACTIVE; Windows development prerequisite preflight and first lockfile-only licence inventory PASSED on 30 November 2026. Licence reconciliation, source-build, runtime and performance gates remain open.**
 
 Work:
 - Complete exact Windows installer/payload and WebView2 investigation. The development preflight has passed on the user's Windows host: Git 2.56.1, Node 24.15.0, npm 11.12.1, Python 3.13.2, uv 0.13.8 and WebView2 157.0.4341.60. Installer-mode checks (MSVC, Inno Setup 6 and Tcl/Tk) have not been run.
 - A recursive pinned Git-tree inventory is recorded: static assets 33.0 MB; buddy packs 25.8 MB; fonts 86 WOFF2 files / 25 families / 3.06 MB; sounds, skills, tool guides and docs content are separately counted. Generate the actual staged-payload SHA-256 manifest next.
-- Reconcile all 306 pinned Python packages, frontend and nested Node locks, native libraries, fonts/icons/sounds/skills/docs and model/data assets. The scoped scanner is improved but has not yet been run against target environments.
+- A first lockfile-only scanner run generated 2,596 records across seven scopes: desktop frontend 414, docs site 1,289, optional learning engine 152, WhatsApp bridge 117, install-count service 159, Railway relay 159, upstream desktop runtime 306. Statuses: 2,062 declared licences needing verification, 73 human review, 458 not reconciled to an installed environment, 3 unknown. This is preliminary metadata inventory, not licence clearance; no installed environment or actual licence files were inspected. Next reconcile the selected minimal Python environment and inspect package files/native libraries/fonts/icons/sounds/skills/docs/models.
 - Select a minimal core runtime profile rather than shipping all extras by default.
 - Prepare privacy/security patches and the HLNA-owned Windows automation adapter.
 - Run one compact Windows source build/launch/chat/persistence/approval smoke with local Ollama and outbound-network observation.
@@ -32,7 +32,7 @@ The user cloned `integration/row-bot-v5.4.0` to `C:\Users\Daniel\Projects\Assist
 
 Python 3.13.2 was selected by temporarily prepending its install directory to the current PowerShell PATH because Python 3.15.2 is also installed and otherwise takes precedence. No permanent PATH change was made. PowerShell blocks the `npm.ps1` wrapper under the current execution policy; npm 11.12.1 is installed and the preflight detects it successfully. Use `npm.cmd` rather than weakening the execution policy.
 
-This is prerequisite evidence only. No app dependencies, frontend build, application build, installer build, runtime launch, outbound-network observation or resource benchmark has been executed. The dependency licence scanner remains unexecuted.
+This is prerequisite evidence only. No app dependencies, frontend build, application build, installer build, runtime launch, outbound-network observation or resource benchmark has been executed. The lockfile-only dependency licence scanner has since executed successfully; installed-environment reconciliation remains unexecuted.
 
 ## Stage 3 — Controlled source adoption
 **Status: BLOCKED ON STAGE 2 EXIT.**
@@ -80,3 +80,8 @@ The pinned Row-Bot source confirms two concrete desktop telemetry paths that HLN
 - CUA Driver 0.20.0 in `computer_use/readiness.py` and `cua_runtime_manifest.json`, including a third-party PostHog endpoint and disclosure gate.
 
 Keep computer-use as a capability, but replace CUA Driver with HLNA-owned Windows/Linux adapters behind the common broker. Preserve the explicit ONNX Runtime telemetry-off hook and inspect optional learning-engine reporting controls. The removal gate now requires source-level call-path review, a built-payload string/dependency scan, no install-count state file, and outbound-network observation during the Windows smoke test.
+
+
+### Executed preliminary licence inventory — 30 November 2026
+
+The user pulled `d65509c9136b587c1f3a9946e1d5aec3fa6b6e26` and ran `py -3.13 .\scripts\audit_dependency_licenses.py --root . --out .\artifacts\licence-audit` from the repository root. It wrote JSON and Markdown reports locally. Counts and scope breakdown are recorded in `docs/research/foundations/ROW_BOT_WINDOWS_PAYLOAD_AND_LICENSE_AUDIT.md` and `docs/planning/NEXT_SESSION_PLAN.md`. The report is not committed; it was a lockfile-only metadata pass, with no installed Python environment, package-file inspection, or compatibility verdict.
