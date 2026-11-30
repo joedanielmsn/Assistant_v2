@@ -63,3 +63,12 @@ Optimize startup, idle CPU/RAM, responsiveness, inference throughput and gaming 
 - Consolidate necessary terminal actions into a small number of batches.
 - Avoid broad test cycles; run essential targeted checks and accurately label what was executed.
 - Installer size is secondary to runtime performance.
+
+
+## Stage 2 addendum — exact pinned telemetry boundaries (30 November 2026)
+
+The pinned Row-Bot source confirms two concrete desktop telemetry paths that HLNA must remove rather than merely disable:
+- First-party install counting in `src/row_bot/install_count.py`, including the collector URL, default-enabled scheduler, persisted install ID/deletion secret, UI/API/contracts/tests and separate Cloudflare Worker.
+- CUA Driver 0.20.0 in `computer_use/readiness.py` and `cua_runtime_manifest.json`, including a third-party PostHog endpoint and disclosure gate.
+
+Keep computer-use as a capability, but replace CUA Driver with HLNA-owned Windows/Linux adapters behind the common broker. Preserve the explicit ONNX Runtime telemetry-off hook and inspect optional learning-engine reporting controls. The removal gate now requires source-level call-path review, a built-payload string/dependency scan, no install-count state file, and outbound-network observation during the Windows smoke test.
