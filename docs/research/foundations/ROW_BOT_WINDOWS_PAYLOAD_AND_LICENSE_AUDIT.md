@@ -136,15 +136,15 @@ This policy is a starting packaging boundary, not a feature cut list. Keep capab
 
 ## 6. Audit tooling caveats
 
-The current `scripts/audit_dependency_licenses.py` is useful as a preliminary inventory, but static review identifies limitations to resolve before relying on it:
+The current `scripts/audit_dependency_licenses.py` has been improved to label lockfiles by distribution scope, distinguish lock-only evidence from an explicitly selected installed Python environment, accept one or more `--python-site-packages` paths, optionally filter by `--scope`, and report locked/installed version mismatches. It remains an evidence collector, not a licence verifier. Remaining limitations:
 
-- It reads installed Python metadata from whichever interpreter runs it; it must be invoked using the staged embedded interpreter or a clean environment matching that runtime.
-- It scans every discovered `uv.lock` and `package-lock.json`, so nested learning/service/bridge projects must be labelled by distribution scope rather than merged into the desktop runtime list.
+- The scanner reads package metadata from site-packages paths explicitly supplied with `--python-site-packages`; without that option, Python lock entries are marked `locked-not-reconciled-to-environment`. Use a disposable clean environment matching the target payload, not the developer's unrelated global interpreter.
+- Scope labels are inferred from repository path names. Review them, especially for newly added nested projects; scope labels are not proof that a dependency is bundled.
 - Lockfile metadata is not the actual licence text. The tool does not currently retrieve or verify PyPI metadata, wheel contents, hashes, native DLLs, assets, fonts, model terms or NOTICE files.
-- It reports a generic declared licence status for most non-copyleft identifiers; this is not a legal compatibility decision.
-- It does not evaluate optional-extra selection or whether a package is actually imported/included by the staged payload.
+- It reports generic declared-metadata statuses for most non-copyleft identifiers; these are not verified SPDX expressions or legal compatibility decisions.
+- It does not evaluate uv optional-extra resolution, wheel hashes/contents, actual licence texts, native DLL dependencies, or whether a package is imported/included by the staged payload.
 
-Improve the report format to distinguish **locked**, **installed**, **bundled**, **downloaded-on-demand**, **separate service**, and **not shipped**. Keep raw evidence and human-review disposition. Do not present an aggregate “all clear” result based on metadata alone.
+Next improvement: reconcile lock entries to the actual uv resolution for the selected extra profile, capture wheel hashes and package licence-file contents, and join that evidence to the final payload manifest. Keep **bundled**, **downloaded-on-demand**, **separate service**, and **not shipped** as a separate distribution disposition rather than inferring them from lock scope. Do not present an aggregate “all clear” result based on metadata alone.
 
 ## 7. Current gate decision
 
