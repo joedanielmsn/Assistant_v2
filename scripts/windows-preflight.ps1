@@ -107,6 +107,58 @@ if (!$py) {
     }
 }
 
+
+# WebView2 Evergreen Runtime is required to host the desktop UI. Check both
+# documented per-machine and per-user EdgeUpdate client locations.
+$webView2Client = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+$webView2Keys = @(
+    "HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\$webView2Client",
+    "HKCU:\\Software\\Microsoft\\EdgeUpdate\\Clients\\$webView2Client"
+)
+$webView2Version = $null
+foreach ($key in $webView2Keys) {
+    try {
+        $value = (Get-ItemProperty -Path $key -Name "pv" -ErrorAction Stop).pv
+        if ($value -and $value -ne "0.0.0.0") {
+            $webView2Version = [string]$value
+            break
+        }
+    } catch {
+        # A missing registry key simply means this installation scope is absent.
+    }
+}
+$hasWebView2 = !!$webView2Version
+$webView2Detail = if ($hasWebView2) { "Evergreen Runtime $webView2Version detected." } else { "WebView2 Evergreen Runtime not detected. Install Microsoft's Evergreen Bootstrapper (per-user install is supported), then rerun." }
+Write-Check "WebView2" $hasWebView2 $webView2Detail
+if (!$hasWebView2) { $failed++ }
+
+# The upstream installer builder invokes 'python' from PATH and imports Tcl/Tk
+# to construct the embedded runtime. The py launcher check above alone is not
+# sufficient evidence that this command and its Tk files are available.
+$pythonCmd = Get-CommandPath "python"
+if (!$pythonCmd) {
+    Write-Check "python PATH" $false "The installer builder requires python.exe on PATH in addition to the Windows py launcher."
+    $failed++
+} else {
+    $pythonProbe = & python -c "import sys; print('.'.join(map(str, sys.version_info[:3])))" 2>$null
+    $pythonProbeExit = $LASTEXITCODE
+    $pythonPathVersion = ($pythonProbe | Out-String).Trim()
+    if ($ForInstaller) {
+        $pythonPathOk = ($pythonProbeExit -eq 0 -and $pythonPathVersion -eq "3.13.2")
+    } else {
+        $pythonPathOk = ($pythonProbeExit -eq 0 -and $pythonPathVersion -match "^3\\.(12|13)\\.")
+    }
+    Write-Check "python PATH" $pythonPathOk "Found Python $pythonPathVersion at $pythonCmd."
+    if (!$pythonPathOk) { $failed++ }
+
+    if ($ForInstaller -and $pythonPathOk) {
+        & python -c "import tkinter; tkinter.Tcl().eval('info patchlevel')" *> $null
+        $tkOk = ($LASTEXITCODE -eq 0)
+        Write-Check "Tcl/Tk" $tkOk "The installer builder needs Tcl/Tk matching the embedded Python patch version."
+        if (!$tkOk) { $failed++ }
+    }
+}
+
 $uv = Get-CommandPath "uv"
 if (!$uv) {
     Write-Check "uv" $false "Install Astral uv; CI pins version $ExpectedUv."
