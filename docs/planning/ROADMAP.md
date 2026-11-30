@@ -85,3 +85,14 @@ Keep computer-use as a capability, but replace CUA Driver with HLNA-owned Window
 ### Executed preliminary licence inventory — 30 November 2026
 
 The user pulled `d65509c9136b587c1f3a9946e1d5aec3fa6b6e26` and ran `py -3.13 .\scripts\audit_dependency_licenses.py --root . --out .\artifacts\licence-audit` from the repository root. It wrote JSON and Markdown reports locally. Counts and scope breakdown are recorded in `docs/research/foundations/ROW_BOT_WINDOWS_PAYLOAD_AND_LICENSE_AUDIT.md` and `docs/planning/NEXT_SESSION_PLAN.md`. The report is not committed; it was a lockfile-only metadata pass, with no installed Python environment, package-file inspection, or compatibility verdict.
+
+
+### Stage 2 addendum — runtime profile and source-reuse boundary (30 November 2026)
+
+Static inspection now confirms the standard upstream Windows installer exports and installs **all** optional Python extras. Do not use that profile as HLNA's default. The upstream payload manifest also copies the entire `static/` directory, including the 20 Buddy packs, 86 WOFF2 files across 25 font families and bundled vendor scripts. Font/Buddy provenance and Mermaid's exact licence remain unresolved; a reviewed per-file asset allowlist is required.
+
+The source architecture is more coupled than a simple core/optional split suggests: the startup warm-up imports knowledge graph, MCP runtime and tools; the tool package registers 38 modules; the agent module directly depends on LangChain/LangGraph, provider routing, persistence and tool registration. The small FastAPI server shell is reusable, but the full `app.py`/agent path is not a minimal core transplant.
+
+**Updated proof-of-fit direction:** retain Row-Bot as a candidate source of proven subsystems and packaging patterns, but establish a thin HLNA-owned host/provider contract and prove Ollama chat, persistence, cancellation and a read-only tool first. Narrow startup imports and tool registration; add optional capabilities as separately locked packs. No source adoption until asset, dependency, privacy and permission gates pass.
+
+Latest repository audit commit: `b5864e893eb5715d55e247cafc2a3a98493ed667` (planning update follows the detailed audit commit). Main branch synchronization is pending this commit.
