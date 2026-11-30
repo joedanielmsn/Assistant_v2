@@ -90,7 +90,7 @@ def scan_uv_lock(
     for package in data.get("package", []):
         name = str(package.get("name", ""))
         version = str(package.get("version", ""))
-        candidates = installed.get(norm(name), [])
+        candidates = installed.get(norm(name), []) if has_target_environment else []
         matching = [m for m in candidates if m.get("Version", "") == version]
         meta = matching[0] if matching else (candidates[0] if candidates else None)
         installed_version = meta.get("Version", "") if meta else ""
