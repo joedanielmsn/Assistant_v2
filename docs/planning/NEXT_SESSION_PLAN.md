@@ -4,14 +4,14 @@
 **Environment:** Windows only. The previous CachyOS machine is unavailable.  
 **Current foundation direction:** Row-Bot v5.4.0, pinned for audit only; no upstream application source has been imported.
 
-## Verified repository state — 30 November 2026
+## Verified repository state — 30 November 2026 (continued)
 
 - `main` and `integration/row-bot-v5.4.0` were both checked through GitHub and point to `5b35a5ab183880ddbc917592c111f00f56020cab`.
 - The repository tree is organized and contains the planning, research, architecture, governance, scripts, packaging, integration, tests, artifacts and source placeholders.
 - `upstream/row-bot` is an audit-only gitlink pinned at `29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
 - No Row-Bot application source has been imported.
 - The exact upstream Windows installer builder, Inno Setup script, payload manifest, payload trimming rules, root dependency groups, lockfiles and asset manifests have been inspected statically.
-- No Windows build, installed-app launch, runtime benchmark or licence scanner execution has been performed in this session.
+- No Windows build, installed-app launch, runtime benchmark or licence scanner execution has been performed in this session. The scanner and preflight have since received static code updates; neither has been executed on the user's Windows machine.
 
 ## Session objective
 
@@ -27,7 +27,7 @@ Close the remaining Row-Bot proof-of-fit and compliance gaps without importing a
 
 2. **Complete dependency licensing**
    - Create a clean Windows environment matching the exact lock and intended feature profile.
-   - Run the licence scanner using that environment's interpreter; first improve its scope labels and output to distinguish root app, learning engine, collector, relay and WhatsApp bridge.
+   - Use the updated `scripts/audit_dependency_licenses.py` with explicit `--python-site-packages` paths from a clean, target-matched environment. Its scope labels separate desktop frontend, learning engine, collector, relay, WhatsApp bridge and upstream runtime; review inferred labels.
    - Reconcile all 306 Python lock entries to pinned PyPI metadata and actual wheel/sdist licence texts.
    - Inventory native DLL/PYD dependencies, frontend packages, optional npm projects, model/voice assets and font/media/skill provenance.
    - Keep GPL/LGPL/MPL/custom/model terms in explicit human review; do not mark the audit clear from lockfile declarations alone.
@@ -46,7 +46,7 @@ Close the remaining Row-Bot proof-of-fit and compliance gaps without importing a
    - Audit remaining outbound requests and ensure ordinary shell/MCP/plugin processes cannot bypass the broker or be misrepresented as sandboxed.
 
 5. **Establish the minimal Windows proof**
-   - Confirm available toolchain and WebView2 runtime using the preflight script.
+   - Run the updated `scripts/windows-preflight.ps1` and record its results. It now checks WebView2 in per-user/per-machine registry locations and validates the `python` PATH command; installer mode also checks Tcl/Tk.
    - Prefer the smallest locked dependency profile that still exercises core chat and one read-only tool.
    - Build frontend and launch from source before attempting the full installer.
    - Connect an existing local Ollama instance; do not download a model automatically.
@@ -61,6 +61,11 @@ Close the remaining Row-Bot proof-of-fit and compliance gaps without importing a
 7. **Update roadmap and source reuse register**
    - Record exact commands, commit IDs, generated manifests, licence evidence and executed checks.
    - Keep `main` updated only with reviewed, verified milestones.
+
+## Tooling changes in this work session
+
+- `scripts/audit_dependency_licenses.py` now labels lockfiles by distribution scope, distinguishes lock-only inventory from selected installed Python metadata, supports repeated `--python-site-packages` and `--scope`, and flags version mismatches. It does not verify licence texts or bundled files.
+- `scripts/windows-preflight.ps1` now checks WebView2 Evergreen Runtime, the `python` command expected by the installer, and Tcl/Tk in installer mode. This was a static script edit only; execution on Windows remains pending.
 
 ## Decisions already settled
 
