@@ -27,7 +27,7 @@ Close the remaining Row-Bot proof-of-fit and compliance gaps without importing a
 
 2. **Complete dependency licensing**
    - Create a clean Windows environment matching the exact lock and intended feature profile.
-   - Use the updated `scripts/audit_dependency_licenses.py` with explicit `--python-site-packages` paths from a clean, target-matched environment. Its scope labels separate desktop frontend, learning engine, collector, relay, WhatsApp bridge and upstream runtime; review inferred labels.
+   - Use the updated `scripts/audit_dependency_licenses.py` with `--python-site-packages` and the matching `--python-scope` from a clean, target-matched environment; only that scope is reconciled against the selected interpreter. Its scope labels separate desktop frontend, learning engine, collector, relay, WhatsApp bridge and upstream runtime; review inferred labels.
    - Reconcile all 306 Python lock entries to pinned PyPI metadata and actual wheel/sdist licence texts.
    - Inventory native DLL/PYD dependencies, frontend packages, optional npm projects, model/voice assets and font/media/skill provenance.
    - Keep GPL/LGPL/MPL/custom/model terms in explicit human review; do not mark the audit clear from lockfile declarations alone.
@@ -64,7 +64,7 @@ Close the remaining Row-Bot proof-of-fit and compliance gaps without importing a
 
 ## Tooling changes in this work session
 
-- `scripts/audit_dependency_licenses.py` now labels lockfiles by distribution scope, distinguishes lock-only inventory from selected installed Python metadata, supports repeated `--python-site-packages` and `--scope`, and flags version mismatches. It does not verify licence texts or bundled files.
+- `scripts/audit_dependency_licenses.py` now labels lockfiles by distribution scope, distinguishes lock-only inventory from selected installed Python metadata, supports repeated `--python-site-packages`, an explicit `--python-scope`, lockfile `--scope` filters, and version-mismatch reporting. It does not verify licence texts or bundled files.
 - `scripts/windows-preflight.ps1` now checks WebView2 Evergreen Runtime, the `python` command expected by the installer, and Tcl/Tk in installer mode. This was a static script edit only; execution on Windows remains pending.
 
 ## Decisions already settled
