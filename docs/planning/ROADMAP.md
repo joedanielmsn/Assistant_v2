@@ -114,3 +114,10 @@ Audit section 15 now maps the pinned tool modules to HLNA capabilities and ident
 The font acquisition script confirms Google Fonts CSS2 was used without retaining immutable source URLs or per-family notices; the font resolver also has a Google Fonts CDN fallback. HLNA should use a small documented local/system font set and avoid remote font fallback by default. Voice NOTICE evidence includes model-specific terms (including NVIDIA Open Model License for optional Nemotron weights), so model assets need their own manifest and terms review. Reveal.js 5.1.0 is version-pinned in the download script; retain its MIT notice and hash. Mermaid remains unresolved and excluded.
 
 Detailed evidence: audit sections 15 and the asset provenance follow-up in `ROW_BOT_WINDOWS_PAYLOAD_AND_LICENSE_AUDIT.md`. Latest planning record: `e158e93c81168d04a96bae84f89402844c19894d`.
+
+
+### Stage 2 addendum — skills, guides and sound payload (30 November 2026)
+
+The pinned source includes 18 bundled skills, 27 tool-guide directories and two WAV sound effects. Sampled skills identify Row-Bot as author but contain Row-Bot-specific tool and memory instructions; adapt only the workflows HLNA supports and preserve provenance. Include only matching tool guides. The WAV files have no established creator/licence evidence and should be excluded or replaced with original HLNA assets. This joins the existing decision not to wholesale-copy fonts, Buddy packs or unresolved Mermaid assets.
+
+Detailed evidence: section 16 of `ROW_BOT_WINDOWS_PAYLOAD_AND_LICENSE_AUDIT.md`. Latest plan record: `3609c86bada367298d8362509c13e154d79a0d2e`.
