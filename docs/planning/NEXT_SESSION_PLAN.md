@@ -1,54 +1,82 @@
 # Next work session — HLNA
 
-**Working branch:** integration/row-bot-v5.4.0  
+**Working branch:** `integration/row-bot-v5.4.0`  
 **Environment:** Windows only. The previous CachyOS machine is unavailable.  
 **Current foundation direction:** Row-Bot v5.4.0, pinned for audit only; no upstream application source has been imported.
 
+## Verified repository state — 30 November 2026
+
+- `main` and `integration/row-bot-v5.4.0` were both checked through GitHub and point to `5b35a5ab183880ddbc917592c111f00f56020cab`.
+- The repository tree is organized and contains the planning, research, architecture, governance, scripts, packaging, integration, tests, artifacts and source placeholders.
+- `upstream/row-bot` is an audit-only gitlink pinned at `29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
+- No Row-Bot application source has been imported.
+- The exact upstream Windows installer builder, Inno Setup script, payload manifest, payload trimming rules, root dependency groups, lockfiles and asset manifests have been inspected statically.
+- No Windows build, installed-app launch, runtime benchmark or licence scanner execution has been performed in this session.
+
 ## Session objective
 
-Finish repository organization and close the remaining pre-import audit gaps, then make a clear go/no-go decision for converting the pinned upstream source into an in-repository Git subtree. Do not start broad feature implementation until provenance, licensing, payload and Windows baseline gates are understood.
+Close the remaining Row-Bot proof-of-fit and compliance gaps without importing a broad all-extras runtime or weakening HLNA's privacy/security requirements. Use the smallest useful Windows baseline first.
 
-## Planned sequence
+## Ordered work
 
-1. **Confirm repository organization**
-   - Check that the folder layout and moved documents are correct.
-   - Review README links and remove stale root-level paths.
-   - Keep the root uncluttered; create empty implementation directories only when the first real files are ready.
+1. **Finish the exact payload inventory**
+   - Reconcile `installer/row_bot_setup.iss`, `installer/build_installer.ps1`, `scripts/app_payload_manifest.py` and `payload_trim.json`.
+   - Generate a recursive path/size/hash manifest for the payload and identify every font, icon, sound, image, bundled skill, guide and model asset.
+   - Separate files bundled in the installer from assets fetched after install, separately deployed services, and user-installed tools.
+   - Confirm WebView2 detection/bootstrap requirements and clean-install/offline behavior.
 
-2. **Validate audit tooling**
-   - Static-review scripts/windows-preflight.ps1 and scripts/audit_dependency_licenses.py.
-   - Run what can be run in the available Windows environment once its prerequisites are present.
-   - Record executed checks separately from static inspection; never label an unrun script or build as tested.
+2. **Complete dependency licensing**
+   - Create a clean Windows environment matching the exact lock and intended feature profile.
+   - Run the licence scanner using that environment's interpreter; first improve its scope labels and output to distinguish root app, learning engine, collector, relay and WhatsApp bridge.
+   - Reconcile all 306 Python lock entries to pinned PyPI metadata and actual wheel/sdist licence texts.
+   - Inventory native DLL/PYD dependencies, frontend packages, optional npm projects, model/voice assets and font/media/skill provenance.
+   - Keep GPL/LGPL/MPL/custom/model terms in explicit human review; do not mark the audit clear from lockfile declarations alone.
 
-3. **Close upstream payload and licensing questions**
-   - Inspect the exact Windows installer build script and payload manifest.
-   - Determine what optional WhatsApp bridge files are shipped, how GPL/LGPL components are installed, and how opt-in isolation will work.
-   - Complete the Python dependency, native-library, model and bundled-asset licence inventory against the exact pinned release.
-   - Verify removal boundaries for install-count telemetry and CUA Driver without removing unrelated capabilities.
+3. **Lock the HLNA default payload profile**
+   - Keep core chat, local provider support, memory, agent orchestration and safe read-only tools.
+   - Keep browser, voice, embeddings, messaging, developer/designer and media capabilities modular and lazily activated.
+   - Exclude install-count reporting/collector and the CUA Driver/telemetry path.
+   - Exclude WhatsApp bridge from the default distribution pending separate GPL/LGPL review.
+   - No surprise model/runtime downloads; show size, licence and explicit install action.
 
-4. **Prepare controlled source adoption**
-   - Confirm the exact upstream tag and commit again.
-   - Define the subtree import command, provenance record, preserved notices and repeatable upstream update procedure.
-   - Import only after the licence/payload gate is sufficiently closed. Keep all production source and changes inside Assistant_v2.
+4. **Prepare and execute privacy/security replacement patches in a proof branch**
+   - Remove install-count reporting end-to-end (scheduler, API, contracts, UI, tests, service and deployment).
+   - Replace CUA Driver with HLNA-owned Windows adapters behind the common default-deny permission broker.
+   - Preserve computer-use capability; do not remove the feature concept.
+   - Audit remaining outbound requests and ensure ordinary shell/MCP/plugin processes cannot bypass the broker or be misrepresented as sandboxed.
 
-5. **Establish a Windows baseline**
-   - Check the available Windows toolchain and WebView2 runtime.
-   - Attempt the smallest reproducible upstream launch/build path first.
-   - Capture startup, idle CPU/RAM/process count and first-chat behavior before optimization.
-   - Avoid an unnecessarily large test matrix; prioritize high-value checks and clearly report blockers.
+5. **Establish the minimal Windows proof**
+   - Confirm available toolchain and WebView2 runtime using the preflight script.
+   - Prefer the smallest locked dependency profile that still exercises core chat and one read-only tool.
+   - Build frontend and launch from source before attempting the full installer.
+   - Connect an existing local Ollama instance; do not download a model automatically.
+   - Complete one chat, persistence/reopen, one harmless read-only tool, approval/denial/cancellation, and outbound-network observation.
+   - Capture startup, idle CPU/RAM/process count and active behavior. Do not claim resource fit without measurements.
 
-6. **Update the project plan**
-   - Record decisions, blockers, exact commands and test evidence.
-   - Update the roadmap and adoption checklist so the next session starts from verified state.
+6. **Controlled source adoption**
+   - Use `ROW_BOT_SOURCE_ADOPTION_RUNBOOK.md` only after all mandatory gates pass.
+   - Import as a Git subtree under one canonical path, preserve upstream history where practical, retain LICENSE/NOTICE, create provenance/SBOM and record local patches.
+   - Do not import yet.
+
+7. **Update roadmap and source reuse register**
+   - Record exact commands, commit IDs, generated manifests, licence evidence and executed checks.
+   - Keep `main` updated only with reviewed, verified milestones.
 
 ## Decisions already settled
 
-- Apache-2.0 is HLNA's intended project licence; third-party licences still require independent compliance review.
-- Row-Bot v5.4.0 is the approved foundation direction subject to proof-of-fit; LaRuche v1.7.0 remains the fallback if a blocker is found.
+- HLNA project licence: Apache-2.0; third-party licences remain independent.
+- Row-Bot v5.4.0 is the approved foundation direction subject to proof-of-fit; LaRuche v1.7.0 remains fallback.
 - Windows is the only currently available development/test platform. CachyOS/Linux remains a required future target.
 - Runtime efficiency and responsiveness matter more than minimizing installer size.
-- Local-first, no telemetry, explicit permissions, and a Low Power mode are non-negotiable product requirements.
+- Local-first, no telemetry, explicit permissions, and Low Power mode are non-negotiable.
+- No user decision is currently required.
 
-## User input expected
+## Important status labels
 
-No decisions are currently required before work can continue. Ask only if a material licensing, product-scope or platform trade-off cannot be resolved from evidence.
+- **Static audit:** source/configuration reviewed; not executed.
+- **Executed check:** command ran and its result is recorded.
+- **Build:** successful artifact generation, not proof of runtime correctness.
+- **Runtime test:** app launched and behavior observed on the stated OS.
+- **Performance measurement:** actual process/resource metrics captured on stated hardware.
+
+Do not collapse these into a generic “tested” status.

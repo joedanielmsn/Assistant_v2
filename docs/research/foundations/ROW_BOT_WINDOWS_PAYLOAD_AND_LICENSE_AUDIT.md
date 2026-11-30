@@ -1,0 +1,157 @@
+# Row-Bot v5.4.0 — Windows Payload and Distribution Audit
+
+**Pinned source:** `siddsachar/row-bot@29f38e47f76e41ba86e866b5d91454f4fd4899c1`  
+**Audit date:** 30 November 2026  
+**Status:** Static inspection of installer scripts, package metadata, payload manifest and asset declarations. No Windows build, package installation, runtime launch, binary inspection or executed licence scanner has been performed in this session. This document is not a legal opinion.
+
+## 1. Executive result
+
+The upstream Windows installer is a strong packaging pattern for HLNA: a per-user Inno Setup installer carries an embedded Python runtime, the application payload and a pre-installed dependency environment. It does not require Python, Node.js or Rust on the end-user machine. The source-build toolchain is separate and materially heavier.
+
+The installer is **not yet cleared for HLNA adoption or redistribution**. The pinned release's all-extras Python export, separately deployed services, optional bridge, native wheels, downloaded browser/model assets and bundled static assets need an exact package-by-package and file-by-file compliance inventory. The upstream `LICENSE` and `NOTICE` alone are not enough.
+
+## 2. Windows installer and payload facts
+
+Inspected at the pinned commit:
+
+- `installer/build_installer.ps1`
+- `installer/row_bot_setup.iss`
+- `installer/README.md`
+- `scripts/app_payload_manifest.py`
+- `src/row_bot/payload_trim.json`
+- `pyproject.toml`
+- `uv.lock`
+- `requirements.txt`
+- `src/row_bot/computer_use/cua_runtime_manifest.json`
+
+### Build-machine requirements
+
+- Windows x64 with Visual Studio Build Tools and the MSVC C++ x64 tools; the script compiles both the launcher and server host from C.
+- Inno Setup 6 / `ISCC.exe`.
+- Node.js **24.15.0** and an already-built frontend (`npm ci --ignore-scripts`, then `npm run build` in `frontend`).
+- Python **3.13.2** on PATH with Tcl/Tk. The Tcl/Tk source interpreter must match the embedded Python patch version exactly.
+- Network access during build to obtain the Python embeddable archive and `get-pip.py`, unless the build cache is already populated.
+
+These are maintainer prerequisites, not end-user prerequisites.
+
+### End-user install behavior
+
+- Per-user install under `%LOCALAPPDATA%\Programs\Row-Bot`; no elevation is normally required.
+- The installer contains the embedded Python runtime, application source, built React client, locked Python packages, launcher/server executables and version metadata.
+- Python, Node and Rust are not required on a clean end-user machine.
+- Ollama is optional; cloud providers are also supported upstream.
+- WebView2 is a separate Windows runtime prerequisite and must be checked by HLNA's installer/preflight. The current upstream installer evidence does not remove that HLNA responsibility.
+- Playwright Chromium is not in the standard installer. It is installed only after the user explicitly requests the browser runtime; optional local bundling adds roughly 735 MB.
+- Kokoro TTS model/voice assets download on first use (upstream documentation estimates roughly 170 MB).
+- SenseVoice Small is a separate explicit download (upstream documentation estimates roughly 940 MB).
+- The CUA Driver is not bundled; upstream fetches a pinned platform archive only after its disclosure and explicit consent. HLNA must replace this path, not carry it forward.
+- User data is outside the versioned install tree and is retained by uninstall. HLNA should preserve this separation and make data removal an explicit user choice.
+
+### Payload construction
+
+`scripts/app_payload_manifest.py` copies the `src/row_bot` package plus the `static`, `sounds`, `bundled_skills`, `tool_guides`, and `docs-site/docs` asset trees. It also includes root metadata/lockfiles and a runtime verification script. The built frontend is staged separately. Test directories, bytecode caches, Node modules and selected test/backup files are excluded.
+
+`src/row_bot/payload_trim.json` removes package test suites, selected PyTorch build headers/share data, linker/debug files, unused Google API discovery documents and pip console launchers. It explicitly retains `.dist-info` metadata so package RECORD/METADATA and licence files remain available. The trim process also compiles deterministic bytecode for runtime imports.
+
+The package payload is therefore broader than a minimal chat client: it carries providers, agents, channels, MCP, plugins, skills, developer/designer functions, learning code, document ingestion, local embeddings and voice integration code. Feature richness is valuable, but packaging every optional wheel is not automatically optimal for HLNA's install profile or compliance burden.
+
+## 3. Dependency scope and licence status
+
+### Python
+
+- `pyproject.toml` declares Python `>=3.12,<3.14`.
+- The root dependency list includes FastAPI/Starlette/Uvicorn, LangChain/LangGraph, provider SDKs, search integrations, scheduling, keyring, desktop UI support and general utility packages.
+- Optional groups include `voice`, `designer`, `browser`, `channels`, `mcp`, `developer`, `local-embeddings`, `media`, and `all`.
+- The Windows installer installs generated `requirements.txt`; the release audit identifies this as an export from `uv.lock` using `uv export --locked --all-extras`. Therefore the Windows bundle is an all-extras environment, not just the base dependency set.
+- `uv.lock` contains 306 pinned Python package records. It does not itself provide complete per-package licence expressions and licence texts.
+- The Inno Setup preprocessor explicitly requires packages including `torch`, `sentence_transformers`, `transformers`, `langchain_huggingface`, multiple cloud provider SDKs, MCP and YouTube packages. This confirms that the standard Windows payload includes substantial optional capability families.
+- Exact licence status for all 306 pinned Python distributions, their wheels, bundled native libraries and licence files remains **OPEN**. The existing scanner has not been run against the exact staged Windows runtime and is preliminary only.
+
+### Native libraries and binary wheels
+
+The Windows payload includes native Python extensions and platform libraries through packages such as PyTorch/torchaudio, ONNX Runtime, FAISS, Pillow, OpenCV, PyAV, sherpa-onnx, tokenizers and other transitive wheels. A Python package's top-level licence is not enough: the actual wheel contents, bundled DLLs, third-party notices and redistribution terms must be inventoried. Retain upstream `.dist-info` metadata, then independently inspect wheel notices and native binary dependency reports from the staged Windows environment.
+
+### Frontend
+
+The pinned frontend lockfile contains 414 dependency records, each with a declared lockfile licence. Recorded declarations include MIT, Apache-2.0, ISC, BSD-2-Clause/3-Clause, BlueOak-1.0.0, MIT-0, MPL-2.0, OFL-1.1 and CC-BY/CC0. The earlier source audit identifies the MPL packages as accessibility/test tooling, the CC-BY package as `caniuse-lite`, and OFL packages as Geist fonts. These declarations still need reconciliation against actual package licence files and the built frontend's retained assets.
+
+### Separate Node projects
+
+- `services/install-count/package-lock.json`: collector service; remove the feature and service rather than shipping it.
+- `services/railway-relay/package-lock.json`: separate relay service; not presumed part of the local desktop payload. Keep excluded unless a deliberate, separately reviewed remote-service feature is approved.
+- `src/row_bot/channels/whatsapp_bridge/package-lock.json`: optional WhatsApp bridge. Its lock includes GPL-3.0 `libsignal` and LGPL-3.0-or-later Sharp/libvips components. Keep it out of the default desktop distribution. If HLNA ever offers it, make it an explicitly separate optional component with its own notices and legal review, or replace/remove it.
+
+### Models, datasets and downloaded assets
+
+The upstream NOTICE declares or references, among other items:
+
+- MIT: Moonshine Base model, Silero VAD weights, Chart.js and related packages.
+- BSD-2-Clause: Smart Turn weights, Pipecat resampler and related voice components.
+- Apache-2.0: sherpa-onnx, Kokoro v1.0, wake-word model/code and related components.
+- NVIDIA Open Model License: Nemotron Speech Streaming 0.6B.
+- CC BY 4.0: LibriTTS-R and LibriSpeech training data.
+- CC0: Freesound clips in MS-SNSD.
+- LGPL-2.1: num2words.
+- Optional FFmpeg download: GPL-3.0-or-later on Windows/Linux.
+
+The NOTICE is an upstream declaration, not proof that every model file, voice, dataset-derived file or current download endpoint has been independently verified. Do not bundle or automatically fetch FFmpeg, NVIDIA-licensed model weights, dataset-derived assets or any other model until the exact asset, version, source, licence and use/distribution conditions are recorded. Model access/download must be an explicit user action with a clear size and terms notice.
+
+### Fonts, icons, sounds, skills and static content
+
+The payload includes a large font manifest (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Raleway, Nunito, Source Sans, Work Sans, DM Sans, Plus Jakarta Sans, Merriweather, Playfair Display, Lora, PT Serif, Libre Baskerville, Orbitron, Bebas Neue, Oswald, Anton, Space Grotesk, Fira Code, JetBrains Mono and IBM Plex Mono), plus icons, sounds, bundled skills, tool guides, screenshots and docs-site assets.
+
+The manifest lists filenames but is not a licence manifest. The individual font families/weights, icon sets, sounds, screenshots, bundled skills and documentation images must be mapped to their source and licence/attribution. Do not assume a font's common upstream licence from its family name. Keep the payload inventory as a required pre-import task.
+
+## 4. HLNA inclusion policy proposed from the evidence
+
+| Component | HLNA disposition |
+|---|---|
+| Core app, UI, local chat, agent orchestration, memory, task system | Retain for proof-of-fit; review exact dependencies |
+| Local Ollama/provider support | Retain; local-first default and no automatic model download |
+| MCP/plugins/skills | Retain behind default-deny capability broker, exact package review and explicit activation |
+| Browser automation | Retain as optional, user-installed browser runtime; explicit browser permission |
+| Voice | Keep optional and lazy-loaded; model downloads separately consented |
+| Local embeddings | Keep optional or progressive install; disclose model size and terms |
+| Designer/media features | Keep modular; include only if dependencies/asset licences clear |
+| Messaging channels | Off by default; require separate setup and permission; no background activation |
+| WhatsApp bridge | Exclude from default distribution pending GPL/LGPL isolation and compliance review |
+| Install-count service/feature | Remove completely, including API, UI, tests, CI/deployment and collector |
+| CUA Driver | Remove runtime manifest/download/client/telemetry/disclosure path; replace with HLNA-owned OS adapters |
+| FFmpeg | Exclude from default bundle; no automatic GPL download |
+| Learning training engine | Keep out of default runtime; optional developer/advanced feature with separate dependency environment |
+
+This policy is a starting packaging boundary, not a feature cut list. Keep capability code where its licence is acceptable, but make expensive or network-using services lazy and consent-based.
+
+## 5. Remaining evidence required before licence clearance
+
+1. Build a clean Windows dependency environment from the exact lock and intended HLNA feature profile; export installed package names, versions, METADATA, licence expressions, classifiers and licence files.
+2. Reconcile all 306 root Python lock records to exact PyPI release metadata and wheel/sdist contents. Resolve missing, custom, ambiguous and copyleft entries manually.
+3. Enumerate every native DLL/PYD and map it to its wheel and third-party notices. Generate a binary dependency report from the staged Windows payload.
+4. Audit all frontend and nested Node lockfiles against installed package licence files; explicitly exclude unrelated services from the desktop payload.
+5. Generate a recursive payload file inventory and SHA-256 manifest. Map fonts, icons, images, sounds, skills, guides and docs assets to provenance/licence.
+6. Create a separate model/voice/data inventory with exact model revision, download URL, checksum, licence, attribution, use restrictions and redistribution status.
+7. Confirm the Inno Setup file list and release artifact contents against the staged payload; no unexpected runtime, service or model may enter the installer.
+8. Preserve Row-Bot LICENSE/NOTICE and all applicable component notices in source and binary packages. Mark every modified upstream file and provide corresponding source/offer information where a licence requires it.
+9. Run the scanner in the exact staged environment and review all non-clear statuses. The current scanner is a first-pass aid, not a release gate by itself.
+
+## 6. Audit tooling caveats
+
+The current `scripts/audit_dependency_licenses.py` is useful as a preliminary inventory, but static review identifies limitations to resolve before relying on it:
+
+- It reads installed Python metadata from whichever interpreter runs it; it must be invoked using the staged embedded interpreter or a clean environment matching that runtime.
+- It scans every discovered `uv.lock` and `package-lock.json`, so nested learning/service/bridge projects must be labelled by distribution scope rather than merged into the desktop runtime list.
+- Lockfile metadata is not the actual licence text. The tool does not currently retrieve or verify PyPI metadata, wheel contents, hashes, native DLLs, assets, fonts, model terms or NOTICE files.
+- It reports a generic declared licence status for most non-copyleft identifiers; this is not a legal compatibility decision.
+- It does not evaluate optional-extra selection or whether a package is actually imported/included by the staged payload.
+
+Improve the report format to distinguish **locked**, **installed**, **bundled**, **downloaded-on-demand**, **separate service**, and **not shipped**. Keep raw evidence and human-review disposition. Do not present an aggregate “all clear” result based on metadata alone.
+
+## 7. Current gate decision
+
+**Windows packaging architecture: suitable as a reference.**  
+**HLNA payload scope: must be deliberately reduced/partitioned.**  
+**Third-party licence audit: NOT COMPLETE.**  
+**Source adoption: NOT CLEARED.**  
+**Windows build/runtime baseline: NOT EXECUTED in this session.**
+
+The next safe step is to finish the payload/asset register and prepare a clean, minimal Windows proof environment. Do not run the upstream all-extras installer or import the full source into the HLNA app tree merely to see whether it builds.

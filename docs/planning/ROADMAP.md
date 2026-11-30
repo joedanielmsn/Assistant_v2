@@ -1,56 +1,65 @@
 # HLNA — Execution Roadmap and Exit Criteria
 
-**Repository:** `joedanielmsn/Assistant_v2` is the single complete HLNA repository. Every plan, source component, integration, build, installer, test, release and future update stays here. No separate application repository.
+**Repository:** `joedanielmsn/Assistant_v2` is the single complete HLNA repository. Every plan, source component, integration, build, installer, test, release and future update stays here.
 
-## Stage 0 — Consolidate the product baseline
-**Work:** Keep the master plan, source-reuse register, architecture decisions, security requirements, platform plan and research aligned with the user's latest direction.  
-**Exit:** One authoritative product direction; no stale repo split or conflicting platform priority.
+## Stage 0 — Product baseline and repository consolidation
+**Status: COMPLETE.** The master plan, architecture, source reuse register, security requirements, platform plan and research are consolidated in one repository. Windows is the current platform; CachyOS/Linux remains a required future target.
 
-## Stage 1 — Foundation recommendation prepared; await approval
-**Work completed:** Consolidate the whole-app comparison, exact source/license review, Windows-first packaging, adaptive learning, resource profiles, model candidates, security replacements, privacy changes and Linux/Wayland path in [FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md](FINAL_FOUNDATION_AND_IMPLEMENTATION_BLUEPRINT.md). Row-Bot v5.4.0 is the user-approved foundation direction; LaRuche v1.7.0 is the fallback. The exact Row-Bot commit is pinned as an audit-only submodule; no application code has been copied. The user currently has only Windows available, so all immediate work is Windows-only; Linux validation is deferred.  
-**Remaining decision:** User approval of the foundation and HLNA's distribution license. Do not import source before both decisions.
+## Stage 1 — Foundation direction and static source review
+**Status: USER-APPROVED DIRECTION; STATIC REVIEW COMPLETE.** Row-Bot v5.4.0 at `29f38e47f76e41ba86e866b5d91454f4fd4899c1` is the approved foundation direction, subject to proof-of-fit, licensing and privacy/security gates. LaRuche v1.7.0 is fallback. The exact Row-Bot source remains pinned as an audit-only submodule; no application source has been imported.
 
-## Stage 2 — Focused Windows proof of fit (approved; current active stage)
-**Work:** On Windows, build the smallest proof using the selected upstream foundation: launch, connect Ollama, complete a chat, run one harmless read-only tool, prove broker-mediated exact approval, prove denial, cancel an operation, persist/reopen a session, and produce a development build. Validate 32K Agent Mode and model tool quality, and compare the selected Qwen/Toolcall/BotPsy route without running models concurrently. Reuse upstream tests; avoid broad test cycles.  
-**Exit:** Highest-risk assumptions are proven and the integration route is viable. Do not expand scope during this stage.
+Completed: whole-app comparison, source/startup/resource static reviews, release LICENSE/NOTICE check, initial telemetry/CUA findings, Windows packaging workflow and payload-manifest inspection.
 
-## Stage 3 — Monorepo application foundation
-**Work:** Establish the app directory structure inside this repository; pin upstream source/submodules or vendored components; add HLNA identity, app lifecycle, local data paths, provider abstraction, settings, process supervision, error handling and update strategy.  
-**Exit:** A branded, launchable Windows HLNA app exists from this repository with reproducible build instructions.
+Open: complete Python/native/frontend/assets/models licensing; prove Windows baseline; remove install-count telemetry; replace CUA Driver; prove permission-broker enforcement; measure real runtime behavior.
 
-## Stage 4 — Security and capability broker
-**Work:** Implement the HLNA-owned default-deny broker, exact-action grants, permission center, activity journal, tool provenance, authenticated local IPC, secret handling and fail-closed behavior. Route chat, MCP, integrations, agents, tasks, schedules and desktop actions through it.  
-**Exit:** No supported execution route can bypass policy; denied or unavailable authorization never becomes implicit consent.
+## Stage 2 — Windows proof of fit and compliance gates
+**Status: ACTIVE; NOT YET EXECUTED.**
 
-## Stage 5 — Core assistant experience
-**Work:** Chat, Ollama-first model setup, optional llama.cpp-compatible provider, conversation persistence, memory controls, skills, task/missions, bounded specialist delegation and recovery.  
-**Exit:** Reliable local-first assistant with visible, recoverable work and no permission escalation.
+Work:
+- Complete exact Windows installer/payload and WebView2 investigation.
+- Generate recursive payload inventory and hash manifest.
+- Reconcile all 306 pinned Python packages, frontend and nested Node locks, native libraries, fonts/icons/sounds/skills/docs and model/data assets.
+- Select a minimal core runtime profile rather than shipping all extras by default.
+- Prepare privacy/security patches and the HLNA-owned Windows automation adapter.
+- Run one compact Windows source build/launch/chat/persistence/approval smoke with local Ollama and outbound-network observation.
+- Capture idle/startup/active resource baseline.
 
-## Stage 6 — Tools, browser and computer use
-**Work:** Add one selected browser engine; implement typed action contracts and Windows UI Automation/Windows Graphics Capture adapters. Keep screen awareness off by default and separate from computer control.  
-**Exit:** Supported Windows actions work with clear consent, target constraints and stop controls.
+Exit: mandatory license and security gates have evidence; app runs on Windows with the required core workflow; no product telemetry; permissions fail closed; runtime/resource measurements recorded.
 
-## Stage 7 — Optional voice and screen context
-**Work:** Add optional push-to-talk voice and independently evaluated screen context.  
-**Exit:** Features are optional, lazy-loaded, visible, pausable and disabled cleanly.
+## Stage 3 — Controlled source adoption
+**Status: BLOCKED ON STAGE 2 EXIT.**
 
-## Stage 8 — CachyOS/Linux port and native Wayland (deferred until Linux access returns)
-**Work:** Add CachyOS/Linux build and packaging; implement KDE Wayland XDG Desktop Portal/RemoteDesktop/ScreenCast adapters. Validate fresh install, permissions, process sandbox prerequisites and performance when CachyOS is accessible.  
-**Exit:** Linux users can install and use the supported feature set without manually installing developer prerequisites.
+Import the reviewed immutable upstream commit as a Git subtree under one canonical path. Preserve upstream history where practical, retain exact LICENSE/NOTICE and third-party notices, generate provenance and SBOM, and record every modified/removed/replaced upstream path. See [ROW_BOT_SOURCE_ADOPTION_RUNBOOK.md](../research/foundations/ROW_BOT_SOURCE_ADOPTION_RUNBOOK.md).
 
-## Stage 9 — Installers and release hardening
-**Work:** Produce Windows and CachyOS installers; bundle/provision runtime dependencies; validate fresh install, upgrade, uninstall, data retention, recovery, signing/provenance and release artifacts.  
-**Exit:** Non-developers can install on a fresh supported OS.
+## Stage 4 — HLNA identity, lifecycle and data ownership
+Apply product identity, user data paths, local-first defaults, provider abstraction, lifecycle supervision, recovery and update strategy. Exit: reproducible HLNA Windows development build.
 
-## Stage 10 — Refinement and ongoing maintenance
-**Work:** Design, accessibility, responsiveness, idle-resource use, gaming impact, provider quality, upstream security updates and evidence-based component replacement.  
-**Exit:** Agreed product requirements are met and the maintenance process is repeatable.
+## Stage 5 — Security and capability broker
+Implement the default-deny broker, exact-action grants, permission center, activity journal, tool provenance, authenticated IPC, secret handling and fail-closed behavior. Ensure chat, MCP, plugins, agents, tasks, schedules and desktop actions cannot bypass policy.
+
+## Stage 6 — Core assistant experience
+Integrate local chat, Ollama-first model setup, optional OpenAI-compatible/local backends, persistence, memory controls, skills, tasks/missions, bounded delegation and recovery.
+
+## Stage 7 — Browser, tools and computer use
+Add optional browser automation and HLNA-owned Windows UI Automation/consented Windows Graphics Capture adapters behind the common permission broker. Screen awareness remains off by default and separate from control.
+
+## Stage 8 — Optional voice, learning and screen context
+Keep voice, model downloads, local embeddings, learning/training and screen context modular, lazy-loaded, visible and user-controlled. No surprise background downloads or training.
+
+## Stage 9 — CachyOS/Linux and native Wayland
+Deferred until Linux access returns. Implement and validate KDE Wayland portals/PipeWire, Linux packaging and the supported capability set on real CachyOS.
+
+## Stage 10 — Installers and release hardening
+Produce Windows and CachyOS installers for fresh OS installs; verify runtime prerequisites, offline/recovery behavior, upgrade/uninstall/data retention, signing, notices and SBOM.
+
+## Stage 11 — Refinement and maintenance
+Optimize startup, idle CPU/RAM, responsiveness, inference throughput and gaming impact. Review upstream updates and replace components when evidence shows a substantial improvement.
 
 ## User-effort constraints
 - Assistant should do most research, planning and implementation.
 - Use VS Code and a guided workflow.
-- Prefer free development tools and services.
-- Minimize progress pings; report at major decisions or completed deliverables.
-- Consolidate any required terminal actions into one understandable batch.
-- Avoid repeated manual testing when upstream automation and focused integration checks can establish confidence.
-- App/installer size is secondary to runtime performance.
+- Prefer free development tools/services.
+- Minimize progress pings; report at meaningful milestones or decisions.
+- Consolidate necessary terminal actions into a small number of batches.
+- Avoid broad test cycles; run essential targeted checks and accurately label what was executed.
+- Installer size is secondary to runtime performance.
