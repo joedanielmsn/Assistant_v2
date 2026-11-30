@@ -91,6 +91,10 @@ if (!$py) {
 } else {
     $pythonInfo = & py -3.13 -c "import sys; print('.'.join(map(str, sys.version_info[:3])))" 2>$null
     $pythonExit = $LASTEXITCODE
+    if ($pythonExit -ne 0 -and !$ForInstaller) {
+        $pythonInfo = & py -3.12 -c "import sys; print('.'.join(map(str, sys.version_info[:3])))" 2>$null
+        $pythonExit = $LASTEXITCODE
+    }
     if ($pythonExit -eq 0) {
         $pythonInfo = ($pythonInfo | Out-String).Trim()
         if ($ForInstaller) {
