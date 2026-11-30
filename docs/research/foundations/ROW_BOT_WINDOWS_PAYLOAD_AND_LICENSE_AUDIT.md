@@ -447,3 +447,37 @@ The exact pinned `scripts/app_payload_manifest.py` resolves an important uncerta
 The upstream manifest's broad `static/` inclusion is convenient but too coarse for HLNA's provenance gate. Build an explicit HLNA asset allowlist with one record per retained file (or a rigorously grouped set of identical provenance): path, SHA-256, byte size, source project and exact version/commit, licence, copyright/attribution, notice file, modification status, and distribution decision. CI should fail if a packaged file is absent from the register or if its digest changes without review.
 
 **Decision:** reuse the manifest-driven staging mechanism, but replace the wholesale static-directory copy with a reviewed allowlist. Until the font and Buddy provenance gaps and Mermaid's licence are resolved, do not import these assets into HLNA's distributable payload. Replacing them with a smaller, properly documented HLNA-owned asset set is preferable to inheriting an unnecessary 3 MB font catalogue and 20 character packs.
+
+
+## 13. Core chat dependency seam: findings from server, model and agent modules (30 November 2026)
+
+A further pass over the pinned runtime shows both a useful seam and a significant extraction cost:
+
+- `src/row_bot/server.py` is a very small ASGI host: it imports FastAPI, constructs one app with a lifespan, and exposes startup/shutdown registration. This is a clean reusable pattern for an HLNA-owned service shell.
+- The actual executable entry point is not that small host. `row_bot.app` performs broad wiring and startup, and `row_bot.models` is a 155 KB provider/model catalogue module with extensive support for cloud providers, model discovery and authentication alongside Ollama.
+- `row_bot.agent.py` is approximately 480 KB and directly imports LangChain message abstractions, LangGraph types, provider routing, thread/checkpoint storage, learning gates, tool registration and many other product subsystems. The tool registry is imported as a registration side effect.
+- `row_bot.threads` and `row_bot.memory_extraction` tie conversation state, checkpointing, extraction and embedding/knowledge-graph behavior into the broader application. These are valuable capabilities but are not a drop-in minimal chat engine.
+- The agent code's direct imports mean simply hiding UI features or not exposing a route will not reliably remove the associated dependency or authority. The import graph and registration model need explicit modular boundaries.
+
+### What is reusable with comparatively low coupling
+
+1. The FastAPI lifespan/startup/shutdown pattern from `server.py`.
+2. The general provider adapter concept and Ollama transport implementation, after isolating HLNA's chosen provider contract and reviewing all dependencies.
+3. Selected conversation/thread persistence and migration patterns, after defining HLNA-owned storage paths and data ownership.
+4. Permission/approval concepts and the UI flows, only after the underlying action execution is moved behind an HLNA-owned broker.
+5. Individual tools or frontend components that pass the asset, licence, permission and dependency gates.
+
+### What should not be treated as a low-effort transplant
+
+- `app.py` plus `agent.py` as a supposedly small "core" without the surrounding startup, provider, storage and tool systems.
+- The complete `models.py` provider catalogue if HLNA's default is a local Ollama endpoint.
+- The full tool package import side effects, or the full LangGraph runtime, until a capability-by-capability decision establishes they are worth their dependency and security footprint.
+- The upstream data directory and settings conventions without an HLNA-owned migration and privacy boundary.
+
+### Architecture implication
+
+The best route is likely a **selective reuse of Row-Bot's proven product subsystems behind an HLNA-owned thin host**, not an unmodified application fork and not an immediate rewrite of every feature.
+
+For the first usable slice, define a small HLNA service contract: health/readiness, provider configuration, streaming chat, conversation CRUD, cancellation, and explicit tool invocation through a deny-by-default permission broker. Implement the Ollama path first. Add durable chat storage and settings next. Then bring over selected mature Row-Bot modules one at a time, retaining their tests and provenance where possible. LangGraph or the upstream agent may still be adopted for advanced orchestration, but only after a clean core chat slice demonstrates that the extra graph/tool dependencies are justified.
+
+This is a proposed proof-of-fit sequence, not a final foundation rejection. The adoption decision remains gated on a minimal runnable slice and the remaining asset/licence evidence.
