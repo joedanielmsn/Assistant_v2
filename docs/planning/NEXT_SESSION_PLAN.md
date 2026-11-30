@@ -11,7 +11,7 @@
 - `upstream/row-bot` is an audit-only gitlink pinned at `29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
 - No Row-Bot application source has been imported.
 - The exact upstream Windows installer builder, Inno Setup script, payload manifest, payload trimming rules, root dependency groups, lockfiles and asset manifests have been inspected statically.
-- No Windows application build, installed-app launch or runtime benchmark has been performed. The updated licence scanner has not yet been executed. The Windows prerequisite preflight has now been executed successfully on the user's Windows machine (see the 30 November verification addendum below).
+- No Windows application build, installed-app launch or runtime benchmark has been performed. The Windows development prerequisite preflight has passed, and the lockfile-only licence inventory has now executed successfully (see the 30 November verification addenda below).
 
 ## Session objective
 
@@ -27,8 +27,9 @@ Close the remaining Row-Bot proof-of-fit and compliance gaps without importing a
    - Confirm WebView2 detection/bootstrap requirements and clean-install/offline behavior.
 
 2. **Complete dependency licensing**
-   - Create a clean Windows environment matching the exact lock and intended feature profile.
-   - Use the updated `scripts/audit_dependency_licenses.py` with `--python-site-packages` and the matching `--python-scope` from a clean, target-matched environment; only that scope is reconciled against the selected interpreter. Its scope labels separate desktop frontend, learning engine, collector, relay, WhatsApp bridge and upstream runtime; review inferred labels.
+   - A first lockfile-only inventory has been generated successfully on Windows: 2,596 records across seven scopes (desktop frontend 414, documentation site 1,289, optional learning engine 152, optional WhatsApp bridge 117, install-count service 159, Railway relay 159, upstream desktop runtime 306). Statuses: 2,062 declared licences needing verification, 73 human-review-required, 458 locked packages not reconciled to an installed environment, and 3 unknown licences.
+   - This run did not inspect an installed environment; the 458 records are expected lock-only status, not proof that packages are missing. It is also not a licence compatibility verdict. Scope classification is path-based and must be reviewed.
+   - Next create a clean Windows environment matching the intended minimal feature profile, then run the scanner with `--python-site-packages` and the matching `--python-scope`. Reconcile exact package versions and inspect actual wheel/sdist licence texts.
    - Reconcile all 306 Python lock entries to pinned PyPI metadata and actual wheel/sdist licence texts.
    - Inventory native DLL/PYD dependencies, frontend packages, optional npm projects, model/voice assets and font/media/skill provenance.
    - Keep GPL/LGPL/MPL/custom/model terms in explicit human review; do not mark the audit clear from lockfile declarations alone.
@@ -65,7 +66,7 @@ Close the remaining Row-Bot proof-of-fit and compliance gaps without importing a
 
 ## Tooling changes in this work session
 
-- `scripts/audit_dependency_licenses.py` now labels lockfiles by distribution scope, distinguishes lock-only inventory from selected installed Python metadata, supports repeated `--python-site-packages`, an explicit `--python-scope`, lockfile `--scope` filters, and version-mismatch reporting. It does not verify licence texts or bundled files.
+- `scripts/audit_dependency_licenses.py` now labels lockfiles by distribution scope, distinguishes lock-only inventory from selected installed Python metadata, supports repeated `--python-site-packages`, an explicit `--python-scope`, lockfile `--scope` filters, and version-mismatch reporting. Its first Windows lockfile-only run produced 2,596 records with 2,062 declared-license-needs-verification, 73 human-review-required, 458 locked-not-reconciled-to-environment, and 3 unknown-license statuses. It does not verify licence texts or bundled files.
 - `scripts/windows-preflight.ps1` checks WebView2 Evergreen Runtime, the `python` command expected by the installer, and Tcl/Tk in installer mode; development mode accepts Python 3.12 or 3.13. It has now passed on the user's Windows machine in development mode.
 - Static tree inventory at the pinned upstream commit quantified bundled assets; fonts and vendor scripts still need exact licence-file mapping. No installer payload hashes or native binary inspection have been produced.
 
@@ -137,3 +138,16 @@ Executed Windows development preflight passed:
 Python note: the Python launcher also has Python 3.15.2 installed and selected as its default. Python 3.13.2 is installed at `%LOCALAPPDATA%\Programs\Python\Python313`. The user prepended that directory and its Scripts directory to the current PowerShell process PATH; this temporary session-only adjustment made `python --version` resolve to 3.13.2 and the preflight pass. No permanent PATH change or uninstall was made.
 
 **Verification boundary:** this was a prerequisite check only. It did not install project dependencies, run the licence scanner, build the frontend/application/installer, launch HLNA, verify runtime behavior, or measure resources. The temporary PATH adjustment must be repeated in a new PowerShell session if a command requires `python` to resolve to 3.13.2.
+
+
+## Licence inventory execution — 30 November 2026
+
+The user pulled commit `d65509c9136b587c1f3a9946e1d5aec3fa6b6e26` successfully and ran:
+
+```powershell
+py -3.13 .\scripts\audit_dependency_licenses.py --root . --out .\artifacts\licence-audit
+```
+
+The command completed and wrote `artifacts/licence-audit/dependency-licenses.json` and `dependency-licenses.md`. The Markdown report recorded 2,596 package records across seven scopes: desktop frontend 414; documentation site 1,289; optional learning engine 152; optional WhatsApp bridge 117; separate install-count service 159; separate Railway relay service 159; upstream desktop runtime 306. Status counts: 2,062 `declared-license-needs-verification`; 73 `human-review-required`; 458 `locked-not-reconciled-to-environment`; 3 `unknown-license`.
+
+This was a lockfile-only inventory: no `--python-site-packages` or `--python-scope` was supplied. Therefore 458 means “not reconciled against an explicitly selected installed Python environment,” not missing packages. The scanner classifies npm package-lock metadata only and does not inspect package licence files. All results remain preliminary evidence, not a legal compatibility determination. The generated report is machine-local output; it has not been committed.
