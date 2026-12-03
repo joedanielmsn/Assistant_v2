@@ -273,9 +273,9 @@ Current-state and copyable continuation notes are in [HLNA_CURRENT_STATE.md](../
 ## Immediate continuation — source-adoption proof-of-fit
 
 1. Finish CI and review [PR #10 — Row-Bot capability search](https://github.com/joedanielmsn/Assistant_v2/pull/10). It is a narrow, direct code-reuse batch; do not merge until all Windows/Linux checks are green.
-2. Prototype the independently maintained `@assistant-ui/react` runtime in the Tauri renderer, retaining the current backend/SQLite history and keeping the current UI as the fallback until the prototype proves streaming, cancellation, history and packaged resource use.
+2. Keep the interface HLNA-owned. Do not prototype or adopt assistant-ui as the primary UI; use its pinned source only as an interaction/accessibility reference. Continue backend and non-UI source-adoption research without replacing HLNA's navigation, visual system or product surfaces.
 3. Complete a module-level Row-Bot Learning extraction map (capture, redaction, store, proposal, evaluation and sandbox boundaries) and identify which modules can be reused without importing the full agent runtime.
 4. Inspect Hermes skill-manager, skill-create and curator execution paths for model-call costs, script handling, security scans, reversible changes and Windows filesystem behaviour.
-5. Produce one consolidated adopt/vendor/adapt/reject decision for the agent runtime, skill library, learning engine, memory and UI. Do not start system-info, memory or automation feature implementation until the reuse choices are settled.
+5. Produce one consolidated adopt/vendor/adapt/reject decision for the agent runtime, skill library, learning engine and memory; record the HLNA-owned UI boundary separately. Do not start system-info, memory or automation feature implementation until the reuse choices are settled.
 
 No user-side command is currently required. Ask for a product decision only if the proof-of-fit indicates a meaningful architecture trade-off, such as migrating the renderer from vanilla TypeScript to React.
