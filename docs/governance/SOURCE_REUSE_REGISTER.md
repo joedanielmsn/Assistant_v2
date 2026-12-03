@@ -466,3 +466,25 @@ The final reuse boundaries, exact replacements, no-telemetry requirements, Low P
 - Developer setup: [WINDOWS_DEVELOPMENT_SETUP.md](WINDOWS_DEVELOPMENT_SETUP.md).
 - Exact Row-Bot frontend versions: Node v24.15.0 and npm 11.x. Full source installer build additionally needs Python 3.13.2, Visual Studio C++ Build Tools and Inno Setup 6.
 - No application source imported yet; current upstream submodule is audit-only.
+
+
+## 10. Reuse-first foundation re-evaluation — 3 December 2026
+
+A new audit at [REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md) supersedes the earlier assumption that the current HLNA-owned implementation should continue expanding before another whole-application comparison.
+
+### Hermes Agent + Desktop — priority whole-app proof-of-fit
+- Upstream: https://github.com/NousResearch/hermes-agent
+- Inspected immutable release: v0.23.6, commit `a6d60eda2aa6d0bf59189a79647ca8e35600a141`, published 2 December 2026.
+- Repository licence: MIT; exact files, assets, skills and transitive dependencies still require individual checks.
+- Current desktop: `apps/desktop`, Electron + React; README states it shares the agent, skills, memory and history with CLI/gateway. Windows package contract is MSIX. Desktop source build requires Node >=26.
+- Root Python package: Python >=3.11,<3.15; direct core dependencies are exact-pinned and optional integrations are split into extras.
+- Scale snapshot: about 268k stars, 61k forks, 1.59 GB repository size and 30,638 tree entries. These are popularity/size signals, not proof of quality or resource efficiency.
+- Security finding: `SECURITY.md` explicitly treats OS-level isolation as the only security boundary against an adversarial LLM; in-process approval gates/scanners are heuristics. The default terminal backend runs on the host. Any HLNA adoption must validate whole-process or terminal-backend isolation and default tool exposure.
+- Status: strongest maturity/breadth candidate; proof-of-fit only. No source copied or approved.
+
+### Reconfirm other candidates
+- Row-Bot v5.4.0 remains a priority candidate at pinned commit `29f38e47f76e41ba86e866b5d91454f4fd4899c1`; Apache-2.0 verified in its source audit. Its Windows installer is about 433.8 MB and its source/dependency footprint remains a key constraint.
+- LaRuche v1.7.0's checked LICENSE file is MPL-2.0, while GitHub API licence metadata returned NOASSERTION. Its small public adoption footprint and last observed push on 21 September mean it is not an automatic fallback.
+- Sentient v3 is AGPL-3.0 and alpha; Conduit is AGPL-3.0 and release-candidate; Interpreter Workstation's latest observed Windows installer is about 831.5 MB. Keep these as references unless their respective constraints change.
+
+No code adoption is authorized by this register entry. Pin exact files, inspect the full execution/security path and preserve provenance before copying or vendoring.
