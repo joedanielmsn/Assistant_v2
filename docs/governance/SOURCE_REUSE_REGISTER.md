@@ -512,3 +512,17 @@ No code adoption is authorized by this register entry. Pin exact files, inspect 
 - The larger Row-Bot discovery adapters depend on LangChain/Pydantic and Row-Bot agent-budget/profile contracts; do not import them wholesale.
 
 See [the detailed focused source audit](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#11-focused-source-inspection--adaptive-learning-skills-tools-and-memory).
+
+
+## 14. Agentic UI candidate — assistant-ui
+
+- Upstream: https://github.com/assistant-ui/assistant-ui
+- Pinned revision inspected: `48afd2edc1a0dbb63996755a48ebd26fa8fb1614`.
+- Package: `@assistant-ui/react@0.15.38`; MIT; React 18/19 peer support.
+- Hermes Desktop itself uses `@assistant-ui/react` (pinned Hermes desktop version 0.14.29), confirming this is an independently reusable component/runtime rather than a Hermes-only implementation.
+- Runtime adapters: LocalRuntime, ExternalStoreRuntime and AssistantTransport. HLNA's SQLite history and host IPC make ExternalStoreRuntime the first prototype candidate; richer agent/task state can later use AssistantTransport.
+- Tauri can remain the native host. Adopting this library requires a controlled renderer migration from vanilla TypeScript to React; it does not require Electron, Hermes' gateway or Hermes' full UI dependency stack.
+- Resource overhead is UI-side and must be measured in a packaged build. The library's approval components are UI only; HLNA's host/broker remains the actual policy authority.
+- Disposition: priority proof-of-fit for replacing bespoke chat/thread/streaming UI. No source or package imported yet; test a small Tauri renderer integration before migrating the full UI.
+
+Detailed comparison: [REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#14-agentic-interface-component-candidate--assistant-ui).
