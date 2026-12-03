@@ -12,9 +12,11 @@ import math
 import re
 import time
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import Enum, IntEnum
-from typing import Any, Mapping
+from types import MappingProxyType
+from typing import Any
 
 
 class Effect(str, Enum):
@@ -43,11 +45,11 @@ def _validate_json_value(value: Any, path: str = "arguments") -> None:
         if not math.isfinite(value):
             raise ValueError(f"{path} contains a non-finite number")
         return
-    if isinstance(value, list):
+    if isinstance(value, (list, tuple)):
         for index, item in enumerate(value):
             _validate_json_value(item, f"{path}[{index}]")
         return
-    if isinstance(value, dict):
+    if isinstance(value, Mapping):
         for key, item in value.items():
             if not isinstance(key, str):
                 raise ValueError(f"{path} contains a non-string object key")
@@ -56,11 +58,27 @@ def _validate_json_value(value: Any, path: str = "arguments") -> None:
     raise ValueError(f"{path} contains a non-JSON value: {type(value).__name__}")
 
 
+def _freeze(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze(item) for item in value)
+    return value
+
+
+def _to_plain_json(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return {key: _to_plain_json(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_to_plain_json(item) for item in value]
+    return value
+
+
 def canonical_json(value: Any) -> str:
     """Serialize JSON data in a stable form suitable for hashing."""
     _validate_json_value(value)
     return json.dumps(
-        value,
+        _to_plain_json(value),
         sort_keys=True,
         separators=(",", ":"),
         ensure_ascii=False,
@@ -95,9 +113,9 @@ class ActionRequest:
             raise ValueError("interactive must be supplied by the trusted host")
         if not isinstance(self.arguments, Mapping):
             raise ValueError("arguments must be a mapping")
-        copied = dict(self.arguments)
+        copied = _freeze(dict(self.arguments))
         _validate_json_value(copied)
-        # Freeze the top-level mapping so a caller cannot mutate it after review.
+        # Freeze nested objects too: the reviewed arguments cannot drift later.
         object.__setattr__(self, "arguments", copied)
         if not self.request_id:
             raise ValueError("request_id cannot be empty")
@@ -106,7 +124,7 @@ class ActionRequest:
         """Bind approval to the exact action, arguments, target and context."""
         payload = {
             "agent_id": self.agent_id,
-            "arguments": dict(self.arguments),
+            "arguments": self.arguments,
             "interactive": self.interactive,
             "mission_id": self.mission_id,
             "operation": self.operation,

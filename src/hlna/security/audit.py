@@ -57,6 +57,16 @@ class SQLiteAuditSink:
             )
             """
         )
+        self._connection.executescript(
+            """
+            CREATE TRIGGER IF NOT EXISTS capability_events_no_update
+            BEFORE UPDATE ON capability_events
+            BEGIN SELECT RAISE(ABORT, 'capability audit events are immutable'); END;
+            CREATE TRIGGER IF NOT EXISTS capability_events_no_delete
+            BEFORE DELETE ON capability_events
+            BEGIN SELECT RAISE(ABORT, 'capability audit events are immutable'); END;
+            """
+        )
         self._connection.commit()
 
     def append(self, event: AuditEvent) -> None:

@@ -100,6 +100,14 @@ class CapabilityBrokerTests(unittest.TestCase):
         result = self.broker.authorize(changed, token)
         self.assertEqual(result.effect, Effect.BLOCK)
 
+    def test_request_arguments_are_deeply_immutable_snapshots(self) -> None:
+        original = {"nested": {"items": ["one"]}}
+        proposed = request(arguments=original)
+        original["nested"]["items"].append("two")
+        self.assertEqual(proposed.arguments["nested"]["items"], ("one",))
+        with self.assertRaises(TypeError):
+            proposed.arguments["nested"]["new"] = "value"
+
     def test_non_json_arguments_are_rejected(self) -> None:
         with self.assertRaises(ValueError):
             request(arguments={"bad": object()})

@@ -25,8 +25,8 @@ class PolicyRule:
             raise ValueError("Wildcard policy rules are not supported")
         if self.effect not in (Effect.ALLOW, Effect.LOG, Effect.ASK, Effect.BLOCK):
             raise ValueError("Invalid policy effect")
-        if not isinstance(self.max_risk, Risk):
-            raise ValueError("max_risk must be a Risk value")
+        if not isinstance(self.max_risk, Risk) or self.max_risk is Risk.UNKNOWN:
+            raise ValueError("max_risk must be a known, bounded Risk value")
         if not self.reason.strip():
             raise ValueError("Policy rules require an explanation")
 
