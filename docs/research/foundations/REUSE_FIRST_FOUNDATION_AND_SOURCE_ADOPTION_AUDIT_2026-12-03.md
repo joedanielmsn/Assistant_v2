@@ -391,3 +391,28 @@ The standalone Row-Bot capability-search module identified in §11.3 has now bee
 - CI is running; do not treat this as merged or released until all checks pass and the PR is reviewed.
 
 This is the intended reuse-first workflow: take a small, proven upstream component with a clean dependency boundary, preserve its licence/provenance, and integrate it into HLNA instead of rewriting the same algorithm.
+
+
+### 13.1 Learning package coupling: additional import-path evidence
+
+A focused import review of the pinned Row-Bot Learning tree found **79 Python modules** under `src/row_bot/learning/`, before counting the surrounding agent, evolution, task and provider modules it calls into. This is not a 79-module eager import closure; it is the size of the Learning source subsystem.
+
+Representative coupling:
+- `capture.py` depends on the Learning contracts, redaction, picture handling and SQLite/blob store; it also has a LangChain message conversion path.
+- `changes.py` depends on Row-Bot's evolution proposal system, hidden evaluation and skill/behaviour release application.
+- `evaluation.py` depends on hidden task packs, the real runtime, audit vault, spending meter and the sandbox.
+- `sandbox.py` owns child-process execution, network/process guards and platform-specific limits.
+- `store.py` depends on Row-Bot data paths, contracts and sealing; it is not an independent database module.
+- `runner.py` connects Learning to the personal-model training supervisor, even though personal-model training can be disabled.
+
+The feature therefore cannot be honestly described as a lightweight, drop-in learning library. A safe extraction needs a module-by-module dependency map and tests against HLNA's existing conversation, broker and storage contracts. The likely first reusable slice is the data/proposal/evaluation *design*, with carefully chosen source modules vendored only where their dependencies are genuinely separable. Do not transplant the 79-file subsystem wholesale.
+
+### 13.2 Revised adaptive-learning extraction order
+
+1. Reuse Row-Bot's learning record contracts, provenance/lineage model and redaction concepts only after verifying which modules can be isolated from Row-Bot's data paths and secrets.
+2. Reuse its correction-signal taxonomy (Teach, retry, stop, failure, denied action) but only capture explicitly opted-in HLNA activity.
+3. Reuse the lesson/way-of-working/skill proposal lifecycle and user review/undo UX.
+4. Reuse the held-out evaluation approach, but initially evaluate static declarative changes with bounded local test cases; do not execute generated scripts as part of learning.
+5. Defer its process sandbox, practice-task generation, experimental strategy comparisons, external Hugging Face workflow and personal-model training until each has an independent need, resource budget and OS-isolation proof.
+
+This preserves the most valuable adaptive behaviour without adopting the expensive and deeply integrated training/evaluation infrastructure before it is justified.
