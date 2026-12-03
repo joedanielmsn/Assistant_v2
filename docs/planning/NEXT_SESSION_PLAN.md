@@ -189,3 +189,10 @@ The first CI run caught two pre-existing chat-service assertions that expected t
 ## Active engineering utility — reproducible Ollama benchmark
 
 Added scripts/benchmark_ollama_model.ps1 for later Windows model comparisons. It uses the same Ollama chat endpoint as HLNA, accepts an already-installed model, verifies the local loopback Ollama endpoint, never pulls or modifies models, and reports generated tokens, prompt tokens, chat generation tokens/second from Ollama eval_count/eval_duration, load time, total time and wall time. It also displays the provider's current /api/ps snapshot where available. The script explicitly avoids treating VRAM allocation as a complete GPU-utilisation measurement. Use the same prompt and run count for each candidate; the first run may include loading overhead.
+
+
+## Ollama context-window measurement utility
+
+Added `scripts/test_ollama_context_windows.ps1` to compare temporary Ollama `options.num_ctx` settings for an already-installed model. Defaults sweep 8K, 16K, 24K and 32K with one short-prompt run each, capped at 64 generated tokens. The script is loopback-only, does not pull models or edit Modelfiles, and records `/api/ps` context length, model/VRAM allocation, generation throughput and timing. A matching `/api/ps` context length is required to consider a requested setting confirmed.
+
+**Measurement boundary:** this first pass checks context allocation and short-prompt throughput; it does not fill the context window, establish long-context quality, or guarantee stable operation at near-capacity. After selecting a stable allocation range, add a separate controlled long-prompt/capacity test. Do not infer total GPU utilization or total system memory from `/api/ps size_vram`.
