@@ -144,3 +144,27 @@ If these gates fail, revisit a Rust-native host or a deliberately secured local 
 - Tauri external binaries / sidecar packaging and Rust spawn/write example: https://v2.tauri.app/develop/sidecar/
 - Microsoft named-pipe security descriptors, default ACL and logon SID guidance: https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-security-and-access-rights
 - Microsoft named pipes and remote accessibility warning: https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipes
+
+
+## Addendum — two independent desktop surfaces over one shared core (3 December 2026)
+
+The desktop shell must host **two distinct Tauri windows/surfaces**, not one window with an embedded overlay panel:
+
+- `main`: HLNA Desktop, the full workspace.
+- `helena-overlay`: the compact always-on-top Helena companion.
+
+Each window has its own visibility, focus, z-order, size and position state and an independently managed close/hide lifecycle. Closing either window does not terminate the Rust host or Python sidecar while the other surface or a background task still needs them. An explicit app-wide quit coordinates shutdown of both windows and then the shared backend.
+
+Both surfaces call the same Rust host and the same Python `HostRuntime`/sidecar instance. They therefore share model/provider sessions, conversations, memory, tools, settings and permission decisions. Do not spawn one sidecar or model runtime per window. Rust remains the authority for caller-window identity, command allowlists, permissions and lifecycle; overlay presence must not confer extra authority. If the chosen Tauri architecture cannot safely keep the host alive with either window closed, use a small Rust-owned tray/background host or equivalent lifecycle owner rather than coupling backend lifetime to the main window.
+
+The first Tauri proof should establish:
+1. Both windows can be created and independently shown/hidden/closed/reopened.
+2. Closing the main window leaves the overlay and shared core usable; closing the overlay leaves the main app usable.
+3. A conversation/model state change made through one surface is observable through the other.
+4. The sidecar is started once, reused, and shut down only after explicit app exit or no remaining owner/work.
+5. Each window receives only its declared Tauri capabilities and typed commands; no generic shell or process-spawn API is exposed to either WebView.
+6. App-wide shutdown closes both windows and gracefully stops/reaps the sidecar with bounded forced cleanup.
+
+The overlay's always-on-top, drag, resize, click-through, position persistence and animation are presentation behaviors; they do not create a separate assistant backend. Microphone/listening and screen awareness remain independently permissioned, visibly indicated and off by default. Reduced-motion and high-contrast/low-transparency fallbacks are mandatory.
+
+The detailed product requirements and staged proof are in [DUAL_SURFACE_DESKTOP_AND_HELENA_OVERLAY.md](DUAL_SURFACE_DESKTOP_AND_HELENA_OVERLAY.md).

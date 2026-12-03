@@ -1,32 +1,55 @@
 # HLNA — next engineering batch
 
 **Repository:** joedanielmsn/Assistant_v2  
-**Branches:** main and integration/row-bot-v5.4.0 remain synchronized.  
-**Latest verified CI:** Python 3.13 72/72 and Rust 8/8 passed on both Windows and Linux.
+**Branches:** main and integration/row-bot-v5.4.0 must remain synchronized.  
+**Latest verified CI before this planning update:** Python 3.13 unit suite 72/72 and Rust process bridge integration suite 8/8 passed on Windows and Linux (GitHub Actions run 47047786616).
 
-## Completed
+## Completed foundation work
 
 - Default-deny capability broker and append-only audit sink.
 - Loopback-only Ollama adapter, SQLite persistence and chat orchestration.
 - Bounded background chat, cooperative cancellation and safe deferred shutdown.
 - Persistent non-secret host settings with schema migration and atomic writes.
 - Strict versioned IPC command router and bounded stream registry.
-- Provisional desktop process-boundary ADR: Tauri v2 + React/TypeScript + bundled Python sidecar, private stdio.
+- Provisional Tauri v2 + React/TypeScript + bundled Python sidecar process-boundary decision.
 - Python sidecar entry point with readiness handshake, bounded JSONL framing, malformed-input recovery and EOF-driven host cleanup.
-- Tauri-independent Rust process bridge: fixed-argument child launch, bounded stdout reader, handshake and request-ID validation, timeout fail-closed behavior, graceful/forced shutdown and process-level integration fixture.
+- Tauri-independent Rust process bridge with fixed-argument child launch, bounded stdout reader, handshake/request-ID validation, timeout fail-closed behavior, graceful/forced shutdown and process-level integration fixture.
+- Windows and Linux GitHub Actions validation for the Python and Rust suites as recorded above.
 
-## Current validation state
+## Product/UI direction now recorded
 
-- Python unit suite: 72/72 passed on Windows and Linux.
-- Rust process bridge integration suite: 8/8 passed on Windows and Linux.
-- Both branches are synchronized at commit 0e315cc0de083e284094c0e7922208f8a599db4b.
-- No frozen Python sidecar, Tauri UI, installer, live Ollama test or resource benchmark is claimed yet.
+HLNA has two separate desktop surfaces sharing one backend:
 
-## Next proof milestone
+1. **HLNA Desktop** — full chat/workspace application.
+2. **Helena Overlay** — a compact, movable, resizable, always-on-top companion with independent visibility and lifecycle.
 
-1. Add the Tauri v2 host shell with fixed sidecar resource resolution, a narrow command allowlist and main-window-only capabilities.
-2. Package the Python sidecar with PyInstaller and compare one-folder vs one-file startup, size, reliability and licence obligations.
-3. Test child crash, pending-call failure, graceful shutdown and forced cleanup end-to-end.
-4. Build only the first chat/conversation desktop slice after the transport and capability boundaries pass review.
+Both surfaces share one HLNA Core: model/provider sessions, conversations, memory, tools, settings, permissions and the same Rust-owned Python sidecar. Closing either surface must not implicitly close the other. A deliberate app-wide exit shuts down both and the core.
 
-Linux/CachyOS remains a future target; Windows is the active development platform.
+The approved visual direction is a semi-transparent liquid-glass desktop UI with a dark cosmic background and ARK-inspired metallic neon accents. The overlay uses Helena's intended “The One Who Waits” holographic appearance, compact by default, with natural idle and speech-synchronised animations. Include position persistence, adjustable size/intensity, hide/pause, click-through and explicit microphone/listening indicators. Listening and screen awareness remain off by default; reduced-motion and high-contrast/low-transparency fallbacks are required.
+
+Detailed requirements: `docs/architecture/DUAL_SURFACE_DESKTOP_AND_HELENA_OVERLAY.md`.
+
+## Next proof milestone — dual-surface Tauri host shell
+
+Build a small vertical proof, not the full polished UI:
+
+1. Add a Tauri v2 host shell with two separately identified windows: the main desktop window and the Helena overlay window.
+2. Give each window its own visibility, focus, size/position and close behavior. Closing one window must not terminate the other or the shared core.
+3. Keep one Rust-owned sidecar/backend instance and prove both windows can read/write the same conversation/model state without spawning duplicate runtimes.
+4. Define a narrow typed command/event allowlist. Validate caller window identity and arguments in Rust; grant the overlay only the capabilities it needs. Do not expose shell/process execution to either WebView.
+5. Resolve the packaged Python sidecar through fixed Tauri resource paths; do not depend on PATH or a system Python installation.
+6. Add lifecycle tests for closing/hiding/reopening each window, app-wide shutdown, sidecar crash and cleanup. Add a shared-state integration check.
+7. Freeze the existing Python sidecar with PyInstaller and compare one-folder vs one-file startup, size, reliability and licence obligations. Do not select a packaging mode without measurements.
+8. Only after the dual-window/backend boundary passes review, implement the first usable chat surface and compact overlay interaction shell. Defer high-fidelity avatar animation until lifecycle, accessibility and resource impact are measured.
+
+## Validation and delivery rules
+
+- Run the smallest complete set of relevant automated checks for this milestone, plus CI on Windows/Linux where supported.
+- Do not claim local Windows validation until the user supplies actual output or a real Windows execution environment was used. Label GitHub Actions as CI.
+- Review window lifecycle, IPC permissions, shared state, failure recovery, accessibility, privacy and resource behavior before committing.
+- Commit a cohesive milestone, then synchronize `main` and `integration/row-bot-v5.4.0` with fast-forward-only updates and verify both SHAs.
+- At milestone end, give the user one grouped PowerShell validation command rather than repeated small commands.
+
+## Current limitations
+
+No Tauri host shell, two-window UI, frozen Python sidecar, installer, live Ollama end-to-end test or resource benchmark has been completed yet. Linux/CachyOS remains a future target; Windows is the active development platform.
