@@ -53,6 +53,8 @@ class ChatService:
         remains in history, but an interrupted/failed partial assistant reply
         is not committed as a completed message.
         """
+        if not isinstance(conversation_id, str) or not conversation_id.strip():
+            raise ValueError("conversation_id must be a non-empty string")
         if not isinstance(user_content, str) or not user_content.strip():
             raise ValueError("user_content must be a non-empty string")
         if not isinstance(model, str) or not model.strip():
@@ -61,6 +63,7 @@ class ChatService:
             raise TypeError("system_prompt must be a string or None")
 
         lock = self._turn_locks[hash(conversation_id) % len(self._turn_locks)]
+        final_event: ChatEvent | None = None
         with lock:
             self._conversations.append_message(
                 conversation_id, "user", user_content
@@ -93,8 +96,8 @@ class ChatService:
                                 conversation_id, "assistant", "".join(response_parts)
                             )
                         completed = True
-                        yield event
-                        return
+                        final_event = event
+                        break
                     yield event
                 if not completed:
                     raise ChatServiceError(
@@ -102,3 +105,8 @@ class ChatService:
                     )
             finally:
                 stream.close()
+
+        # Deliver completion only after the stream is closed and the per-turn
+        # lock is released, so a consumer stopping at done cannot strand either.
+        if final_event is not None:
+            yield final_event
