@@ -631,6 +631,9 @@ This is not a clean drop-in for HLNA's current Python sidecar:
 
 The reusable capability is therefore the **package contract and lifecycle semantics**, not the complete module.
 
+The inspected parser also reads each discovered `SKILL.md` fully before parsing, and the shown parser/discovery path does not impose explicit per-file byte, total-skill-count or aggregate instruction-token limits. HLNA should add these limits regardless of which parser is selected. YAML safe-loading is preferable to unsafe object construction, but it does not replace input-size limits, schema validation, path confinement or review of untrusted instruction content.
+
+
 ### HLNA existing implementation comparison
 
 The current HLNA skill catalog is intentionally much smaller:
