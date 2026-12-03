@@ -1,0 +1,56 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "HLNA",
+  "version": "0.1.0",
+  "identifier": "com.hlna.desktop",
+  "build": { "frontendDist": "../ui/dist" },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "HLNA",
+        "url": "index.html",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 900,
+        "minHeight": 600,
+        "center": true,
+        "visible": true,
+        "resizable": true
+      },
+      {
+        "label": "helena-overlay",
+        "title": "Helena",
+        "url": "overlay.html",
+        "width": 280,
+        "height": 360,
+        "minWidth": 190,
+        "minHeight": 220,
+        "center": true,
+        "visible": false,
+        "resizable": true,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' asset: data:; connect-src ipc: http://ipc.localhost",
+      "capabilities": ["hlna-desktop", "helena-overlay"]
+    },
+    "trayIcon": {
+      "id": "hlna-tray",
+      "iconPath": "icons/hlna-tray.png",
+      "iconIsTemplate": false,
+      "tooltip": "HLNA",
+      "showMenuOnLeftClick": true
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "icon": ["icons/hlna-tray.png", "icons/hlna.ico"]
+  }
+}

@@ -32,3 +32,6 @@ artifacts/*
 Thumbs.db
 .vscode/
 .idea/
+
+# Rust build output
+target/

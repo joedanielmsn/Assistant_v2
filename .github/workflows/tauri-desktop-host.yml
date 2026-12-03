@@ -1,0 +1,42 @@
+name: Tauri desktop host validation
+
+on:
+  push:
+    branches: [main, integration/row-bot-v5.4.0]
+  pull_request:
+    branches: [main, integration/row-bot-v5.4.0]
+
+permissions:
+  contents: read
+
+jobs:
+  tauri-host:
+    name: Tauri host / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux WebKit and GTK development libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl wget file libayatana-appindicator3-dev librsvg2-dev libssl-dev libgtk-3-dev libwebkit2gtk-4.1-dev
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install frontend dependencies
+        working-directory: desktop/ui
+        run: npm install --no-audit --no-fund
+      - name: Build static UI
+        working-directory: desktop/ui
+        run: npm run build
+      - name: Run host policy tests
+        run: cargo test --manifest-path desktop/app/Cargo.toml
+      - name: Check Tauri application
+        run: cargo check --manifest-path desktop/app/Cargo.toml

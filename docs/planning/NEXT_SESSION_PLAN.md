@@ -53,3 +53,18 @@ Build a small vertical proof, not the full polished UI:
 ## Current limitations
 
 No Tauri host shell, two-window UI, frozen Python sidecar, installer, live Ollama end-to-end test or resource benchmark has been completed yet. Linux/CachyOS remains a future target; Windows is the active development platform.
+
+## Active implementation milestone — Tauri dual-surface host
+
+Initial host implementation is now in `desktop/app` with a static Vite frontend in `desktop/ui`:
+
+- Two separately configured Tauri windows: `main` and `helena-overlay`.
+- Helena starts hidden, compact, transparent and always-on-top; both windows have independent close-to-hide behavior.
+- Native tray actions reopen either surface or explicitly quit HLNA.
+- One Rust-managed `SidecarClient` is created from a fixed resource path when the packaged sidecar is present. No frontend-supplied executable path or shell API exists.
+- Tauri commands derive caller identity from the injected `WebviewWindow`; the overlay has a narrower command allowlist.
+- The Rust pipe request is dispatched on Tauri's blocking pool; a broken bridge is dropped and its shared offline status updated.
+- Minimal desktop and overlay frontends exercise status and shared conversation-list calls when the sidecar is packaged.
+- CI workflow added for Windows and Ubuntu to build the frontend, test host policy and check the Tauri crate.
+
+**Known incomplete gate:** the frozen Python sidecar is not yet bundled. Until that packaging/licensing gate is completed, the app deliberately reports backend-offline instead of silently falling back to system Python. This implementation has not yet passed CI or a local Windows build.
