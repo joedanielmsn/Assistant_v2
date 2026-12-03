@@ -194,3 +194,66 @@ This audit is considered complete when:
 - Interpreter Workstation: https://github.com/openinterpreter/interpreter-workstation
 - Conduit: https://github.com/runningpixels/conduit
 - PersonalAI: https://github.com/lucianhanga/personal-ai
+
+
+## 10. User's clarified product target — Hermes-inspired, laptop-efficient HLNA
+
+The user has now confirmed that they have personally evaluated Hermes, strongly like its adaptive systems, agentic interface, learning approach, skills and tool libraries, but consider its overall resource demands too high for their ordinary laptop. The target is therefore **not a blind Hermes replacement or a pixel-for-pixel clone**. It is an HLNA product that adopts the strongest Hermes interaction and capability patterns while keeping execution and background resource use practical on mainstream laptop hardware.
+
+### 10.1 Product principle
+
+**Hermes-like capability and experience; substantially more selective resource use.**
+
+Do not equate feature count with simultaneously running subsystems. Prefer:
+- One primary agent/model session by default.
+- Skills and tool definitions discovered progressively; load full instructions and references only when relevant.
+- Local, structured memory with selective retrieval rather than injecting all history into every prompt.
+- Learning from user-approved corrections, preferences and successful workflows; do not require continual model-weight training.
+- Event-driven background work, bounded queues and explicit schedules rather than always-on polling or always-running agents.
+- Sequential subtask execution by default; parallel agents are opt-in and concurrency-limited.
+- Small, explicit tool schemas; only expose tools relevant to the current task.
+- Hardware-aware profiles controlling model, context, concurrency and optional subsystems.
+- Optional heavyweight capabilities installed separately and disabled until requested.
+- Clear resource visibility and user control over background work.
+
+### 10.2 Hermes source patterns worth adapting
+
+Inspection at immutable Hermes commit `a6d60eda2aa6d0bf59189a79647ca8e35600a141` found several concrete patterns more valuable than copying its entire runtime:
+
+1. **Progressive skill disclosure** — `tools/skills_tool.py` documents a directory-based skill contract: a `SKILL.md` with metadata/instructions plus optional references, templates, assets and scripts. `skills_list` returns only name/description; `skill_view` supplies full content and linked files. It also has bounded discovery caching. This is a strong design pattern for keeping prompt/context cost low.
+2. **Skill trust/provenance** — `hermes_cli/skills_hub.py` distinguishes builtin, trusted, community and local sources and exposes source metadata such as repository/detail/index URLs. HLNA should reuse the concept of source-aware discovery and trust labels, not automatically import remote skills or trust their scripts.
+3. **Memory provider abstraction** — `agent/memory_manager.py` fans memory hooks out to providers, restricts external provider registration, bounds background calls and prefetch timeouts, and has explicit stuck-provider admission controls. Reuse the provider contract and bounded-failure patterns if licence and dependency checks pass; do not copy a large subsystem wholesale without tracing its call graph.
+4. **Security boundary caveat** — Hermes' own security policy says in-process approval/scanning is not isolation. Any adopted skill scripts, terminal tools, plugins, MCP tools or computer-use actions need a real OS isolation boundary appropriate to their authority. Skill provenance alone does not make code safe.
+
+### 10.3 HLNA target architecture implications
+
+| Area | Target design | Resource strategy |
+|---|---|---|
+| Agent | One capable primary agent with durable task state | No always-on agent swarm |
+| Skills | Standard, modular skill packages with metadata, instructions and references | Progressive disclosure and on-demand loading |
+| Tools | Reusable, typed tool providers with provenance and policy | Per-task tool exposure; bounded calls/timeouts |
+| Memory | Pluggable local memory provider and retrieval | Small relevant context, not entire history |
+| Learning | Approval-aware preference/workflow learning with review and rollback | Store compact structured learnings; no mandatory fine-tuning |
+| Tasks | Durable task queue with checkpoints and cancellation | Event-driven execution; sequential by default |
+| Adaptive profiles | Hardware-aware model/context/concurrency profiles | One primary model; optional features remain unloaded |
+| Interface | Agentic task/mission view, tool activity, approvals and intervention | Reuse mature UI patterns; avoid background animation/process overhead |
+
+### 10.4 Acceptance criteria for a Hermes-inspired HLNA
+
+A foundation or subsystem is a good fit only if it can support:
+- Local Ollama operation without mandatory cloud accounts or paid APIs.
+- Progressive skill loading and source/trust metadata.
+- User-approved learning and inspectable/editable memory.
+- Structured tool calls, visible activity and durable task state.
+- Explicit pause/cancel/recovery and permission enforcement.
+- Optional rather than mandatory multi-agent, browser, voice and knowledge subsystems.
+- Practical idle and active memory/CPU/GPU use on the user's reported 16 GB RAM / 4 GB VRAM laptop class.
+- No silent telemetry or outbound data egress; any update checks and optional network features must be documented and controllable.
+
+The resource budget must be measured from real Windows builds; do not promise a numeric idle or active budget before measurement. Do not restart broad model benchmarking. Use a small fixed functional proof after static review.
+
+### 10.5 Updated foundation decision
+
+Hermes remains the **reference product and priority source-pattern donor**, but its complete Electron + agent stack is not the default adoption choice. The next comparison should test whether its agent/skill/memory components can be reused independently, and whether Row-Bot provides a more efficient host foundation. Also consider focused mature libraries where they avoid importing an entire large subsystem.
+
+The preferred result may be a thin HLNA desktop shell plus one established agent runtime and selected Hermes-style skill/memory components. This is a hypothesis to test, not a preselected architecture. Do not begin feature implementation until the source-level and resource proof supports it.
