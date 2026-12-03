@@ -465,3 +465,62 @@ The pinned assistant-ui inspection is retained as a reference only:
 - Its composable runtime, streaming and approval patterns may inform design research, but its package is **not approved for adoption**.
 
 This is a product boundary, not a temporary technical limitation: HLNA's interface is a first-party differentiator and will be built as HLNA.
+
+
+## 15. Pinned source comparison — skills, memory and learning boundaries
+
+This comparison uses the pinned donor revisions, not moving default branches:
+- Row-Bot: `siddsachar/row-bot` at `29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
+- Hermes: `NousResearch/hermes-agent` at `a6d60eda2aa6d0bf59189a79647ca8e35600a141`.
+
+### Skill packaging and progressive disclosure
+
+**Hermes source findings**
+- `tools/skills_tool.py` defines the skill package as a directory with `SKILL.md` (YAML frontmatter plus instructions) and optional `references/`, `templates/`, `assets/`, and `scripts/`.
+- Discovery/listing returns name and description metadata; a separate view operation returns the full skill content and linked files. This is the important token-saving boundary: catalog discovery does not inject every skill body.
+- The catalog uses a bounded per-session discovery cache with a short TTL and directory signatures.
+- `hermes_cli/skills_hub.py` preserves source/trust distinctions (built-in, trusted, community, local) and source metadata for discovery/install surfaces.
+
+**Row-Bot source findings**
+- `src/row_bot/skills.py` uses `SKILL.md` packages with YAML frontmatter, bundled read-only skills and user-writable skills; user skills can override bundled skills with the same name.
+- Its pinned architecture describes progressive skill search/load, metadata-only search, exact canonical skill activation, strict skill-root path confinement for linked files, per-task activation persistence, and a cap on automatically selected skills.
+- Row-Bot's broader Skills Hub adds source adapters, import detection, installation, provenance and catalog indexing. That is a substantially larger subsystem than HLNA needs for its first user-managed skill library.
+
+**HLNA disposition**
+- Reuse the open skill-package convention and progressive-disclosure contract rather than inventing a proprietary format.
+- Do not copy the entire Hermes or Row-Bot Skills Hub. Start with metadata-only catalog/search, explicit user enablement, one-skill-at-a-time instruction loading, optional read-only references, provenance, versioning and path confinement.
+- Treat executable scripts as a separate future capability requiring review, explicit permissions and OS-level isolation. A skill document must never grant tools or permissions by declaring them in its own text.
+- Keep skill discovery and activation separate: search must not install, enable or execute anything.
+- Before importing parser/installer code, calculate its exact dependency closure. Row-Bot's current skill parser imports YAML; this is not a zero-dependency drop-in for HLNA's current Python standard-library discovery slice.
+
+### Memory and adaptation
+
+**Hermes source findings**
+- `agent/memory_manager.py` is a provider fan-out/adapter layer around a defined `MemoryProvider` contract. It includes bounded external-provider prefetch, timeouts, stuck-call admission controls, caller scoping and context sanitization. It is not a self-contained memory database module.
+- This is a useful architectural pattern: separate the memory contract from storage providers, and keep external provider calls bounded and optional.
+
+**Row-Bot source findings**
+- The pinned architecture describes a richer knowledge graph and bounded recall pipeline: local SQLite entities/relations, lexical and semantic candidate retrieval, optional FAISS vectors, graph expansion, confidence/evidence/recency scoring, and context-budgeted injection.
+- It also describes automatic background extraction and a periodic dream/refinement cycle. These capabilities can be valuable, but the graph/vector stack and background model calls add storage, dependency, compute and maintenance costs; they should not be made mandatory in HLNA's default laptop profile.
+- The existing HLNA SQLite store is a suitable initial durable authority. Do not introduce a second mandatory graph database or embedding model before a measured need is demonstrated.
+
+**HLNA disposition**
+- Adopt a small provider interface and bounded recall policy as design patterns, not wholesale memory subsystem imports.
+- Begin with local structured facts/preferences/workflow outcomes in the existing SQLite store; attach provenance, confidence, timestamps and user correction state.
+- Retrieve only relevant records under a strict context budget. Keep semantic embeddings optional and lazily available; lexical/local retrieval must continue to work without downloading a model.
+- Make background consolidation event-driven and low-priority, with pause/disable controls. No always-running model-based dream cycle in the default profile.
+- Learning should first mean user-approved adaptation: capture explicit corrections, confirmed preferences and successful reusable workflows; propose a skill/update for review rather than silently rewriting its own instructions or changing permissions.
+- Keep raw conversation retention, memory extraction and skill creation as distinct user-controllable policies.
+
+### Source adoption conclusion
+
+| Capability | Reuse decision | Reason |
+|---|---|---|
+| Skill package convention | Adapt | Both pinned projects use a simple `SKILL.md` package with metadata and instructions. |
+| Progressive disclosure | Adopt the pattern; adapt implementation | Clear metadata/search versus full instruction loading boundary; low prompt overhead. |
+| Skill Hub / remote marketplace | Defer | Larger trust, provenance, dependency and install surface; not needed for first local library. |
+| Hermes memory provider contract | Adapt the interface pattern | Useful separation and bounded calls, but manager is coupled to Hermes internals. |
+| Row-Bot knowledge graph + FAISS | Defer optional components | More powerful recall, but not justified as mandatory baseline on target hardware. |
+| Autonomous self-modifying learning | Do not enable by default | User-approved corrections and reviewed proposals are safer, more predictable and cheaper. |
+
+This is a source-level direction, not a claim that the listed subsystems have been imported. No skill package parser, memory provider, graph store, embedding model or autonomous learning loop is added by this research update.
