@@ -268,3 +268,14 @@ The source feature set now includes a bounded Ollama tool loop (three rounds, up
 Before adding another tool, inspect the current broker and roadmap, then define a minimal read-only system-information schema. Exclude usernames, hostnames, serial numbers, network identifiers, environment variables, process lists and filesystem paths. Do not query via PowerShell, shell, subprocess or arbitrary file reads. Add one typed host-owned capability with an exact default-deny policy rule, bounded output and audit coverage; keep it unavailable unless the policy explicitly allows it. Add focused tests for allowed fields, denied actions, malformed requests and data minimization. Revisit UI visibility only if the schema and policy are sound.
 
 Current-state and copyable continuation notes are in [HLNA_CURRENT_STATE.md](../handoff/HLNA_CURRENT_STATE.md) and [STRONGER_AI_AGENT_PROMPT.md](../handoff/STRONGER_AI_AGENT_PROMPT.md).
+
+
+## Immediate continuation — source-adoption proof-of-fit
+
+1. Finish CI and review [PR #10 — Row-Bot capability search](https://github.com/joedanielmsn/Assistant_v2/pull/10). It is a narrow, direct code-reuse batch; do not merge until all Windows/Linux checks are green.
+2. Prototype the independently maintained `@assistant-ui/react` runtime in the Tauri renderer, retaining the current backend/SQLite history and keeping the current UI as the fallback until the prototype proves streaming, cancellation, history and packaged resource use.
+3. Complete a module-level Row-Bot Learning extraction map (capture, redaction, store, proposal, evaluation and sandbox boundaries) and identify which modules can be reused without importing the full agent runtime.
+4. Inspect Hermes skill-manager, skill-create and curator execution paths for model-call costs, script handling, security scans, reversible changes and Windows filesystem behaviour.
+5. Produce one consolidated adopt/vendor/adapt/reject decision for the agent runtime, skill library, learning engine, memory and UI. Do not start system-info, memory or automation feature implementation until the reuse choices are settled.
+
+No user-side command is currently required. Ask for a product decision only if the proof-of-fit indicates a meaningful architecture trade-off, such as migrating the renderer from vanilla TypeScript to React.
