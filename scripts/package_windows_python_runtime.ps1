@@ -189,7 +189,7 @@ if ($manifest.runtime_payload_bytes -le 0) {
 }
 $manifest.microsoft_runtime_dlls = @(
     $stagedFiles |
-        Where-Object { $_.Name -match "^(vcruntime|msvcp).*\\.dll$" } |
+        Where-Object { $_.Name -match "^(vcruntime|msvcp).*\.dll$" } |
         ForEach-Object { $_.Name }
 )
 $manifest.cold_start_to_ready_ms = [math]::Round($startupTimer.Elapsed.TotalMilliseconds, 2)
