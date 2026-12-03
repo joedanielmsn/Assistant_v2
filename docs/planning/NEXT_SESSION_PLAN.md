@@ -316,3 +316,12 @@ No user-side command is currently required. Ask for a product decision only if t
 
 - Align the file-backed skill package with the Agent Skills `SKILL.md` convention (name/description frontmatter, Markdown body, optional references/assets/scripts) while keeping tool permissions host-owned and scripts disabled by default.
 - Evaluate SQLite FTS5 as a local, no-separate-model retrieval index before embeddings. First verify feature support in the exact embedded SQLite runtime, then benchmark and test migrations/backup/deletion/fallback. Do not modify production schema until those checks pass.
+
+
+## SQLite memory proof-of-fit update
+
+- Existing `SQLiteConversationStore` stores conversation metadata/messages only; it is not a user-memory implementation. Preserve the current database as canonical authority.
+- Evaluate FTS5 by actually creating a temporary virtual table in a disposable connection in the exact packaged Windows embedded CPython runtime. Do not rely solely on compile-option reporting.
+- If supported, design a typed `memory_records` table and transactionally maintained FTS index; do not index raw conversations by default. Keep a deterministic lexical fallback.
+- No production schema migration until packaged-runtime probe, transactional migration, backup/restore, delete/expiry consistency, and representative resource benchmarks pass.
+- Track PR #10's Row-Bot capability-search donor separately; it is a narrow metadata-search integration proposal, not the whole foundation decision.
