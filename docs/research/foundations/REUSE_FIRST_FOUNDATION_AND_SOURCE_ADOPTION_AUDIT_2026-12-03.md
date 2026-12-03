@@ -679,3 +679,27 @@ A future HLNA package should separate descriptive metadata from executable capab
 7. Consider scripts only after a separately reviewed isolation design.
 
 No parser, YAML dependency, marketplace, external skill installer or executable-skill support is imported by this research update.
+
+
+## 18. Controlled evolution — implementation and test proof-of-fit
+
+The Row-Bot proposal-driven learning direction was checked against its pinned implementation tests, not just the architecture overview:
+- Source test: `tests/subsystem/dream_cycle/test_controlled_self_evolution.py` at `29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
+- The tests cover durable proposal creation and status transitions; mapping insight categories to proposal types; investigation drafts; duplicate prevention after terminal actions; rejecting obsolete/unsafe skill proposals; and preventing system-maintenance observations from becoming user workflow skills.
+- A skill proposal test verifies the skill is absent before the proposal is applied and present after an explicitly approved apply action.
+- Tests also cover recording an action run with `approved_by_user` and a successful result, plus rejecting or preserving proposals that are review-only and cannot actually be applied.
+
+### HLNA adoption boundary
+
+This supports adopting the **proposal lifecycle** as a product pattern, not copying the implementation. Row-Bot's engine depends on its own insight store, thread store, skills engine, data paths, tool schemas and runtime status tooling.
+
+For HLNA, the first learning release should remain narrow:
+1. Record an explicit correction or confirmed preference with provenance.
+2. Detect a repeated workflow only when evidence is strong enough; do not infer a durable preference from a single request.
+3. Create a reviewable proposal containing rationale, source evidence, confidence, exact proposed change and verification criteria.
+4. Show a human-readable diff/preview before any write.
+5. Apply only after a direct user approval, recording actor, time, prior value and new value.
+6. Verify the result; retain rejected/applied history and provide rollback for supported mutations.
+7. Keep skill proposals disabled until file-backed skill packages, trust/provenance and tool-authority separation are implemented.
+
+This makes adaptation useful without an unrestricted self-editing agent. It also gives HLNA a concrete acceptance test: **a proposal can be generated without changing memory, settings or skills; only an approved, validated action may mutate them.**
