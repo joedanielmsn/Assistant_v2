@@ -1,0 +1,38 @@
+name: Python unit tests
+
+on:
+  push:
+    branches:
+      - main
+      - integration/row-bot-v5.4.0
+  pull_request:
+    branches:
+      - main
+      - integration/row-bot-v5.4.0
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Python 3.13 / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run complete unit suite
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests/unit -v
