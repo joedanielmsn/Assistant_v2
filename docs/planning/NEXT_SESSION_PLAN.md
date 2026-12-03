@@ -310,3 +310,9 @@ No user-side command is currently required. Ask for a product decision only if t
 - The pinned Row-Bot tests confirm its proposal lifecycle, including that a skill proposal does not mutate the skill library until explicitly approved and applied.
 - HLNA's first learning implementation should be evidence-backed and proposal-only: correction/preference/workflow evidence → reviewable proposal → preview/diff → direct approval → validated apply → verification/audit/rollback.
 - Generating a proposal must never mutate durable state. Skill proposals remain deferred until file-backed skill packages and trust/tool authority separation are implemented.
+
+
+## Standards and memory-search follow-up
+
+- Align the file-backed skill package with the Agent Skills `SKILL.md` convention (name/description frontmatter, Markdown body, optional references/assets/scripts) while keeping tool permissions host-owned and scripts disabled by default.
+- Evaluate SQLite FTS5 as a local, no-separate-model retrieval index before embeddings. First verify feature support in the exact embedded SQLite runtime, then benchmark and test migrations/backup/deletion/fallback. Do not modify production schema until those checks pass.
