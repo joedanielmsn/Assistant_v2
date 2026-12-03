@@ -360,3 +360,34 @@ HLNA's current interface is a small custom Tauri/TypeScript surface, not a matur
 3. Audit the standalone Row-Bot capability search module and its tests for direct vendoring; if imported, preserve its Apache-2.0 license and upstream commit/path provenance.
 4. Compare the minimal task/mission state machines and approval activity models from Row-Bot against Hermes Desktop's task UI, without importing a whole shell.
 5. Produce a subsystem-by-subsystem adopt/vendor/adapt/reject map and a staged migration plan. Only then begin the first source import batch.
+
+
+## 13. Additional cost and safety checks
+
+### Hermes Curator cost and defaults
+
+The pinned `agent/curator.py` sets:
+- 7-day default interval and 2-hour minimum idle period.
+- Deterministic stale/archive transitions (14/30 days) with no model call.
+- LLM consolidation disabled by default (`DEFAULT_CONSOLIDATE = False`).
+- Curator archives rather than deleting, and pinned/cron-referenced skills are protected.
+
+The pinned Curator documentation says a full LLM consolidation sweep typically takes **50–100 API calls**. That makes the LLM curator unsuitable as a frequent background task on a budget-constrained setup. HLNA should start with deterministic usage tracking, duplicate detection and recoverable archive; any model-driven consolidation should be explicit, user-triggered or very infrequent, use the selected local model when available, have a strict call budget and show a preview before applying changes.
+
+The Hermes skill-manager source also shows that foreground security scanning of agent-created skills is configuration-gated (`skills.guard_agent_created`, default false in the inspected implementation), while the background-review path is stricter. Therefore we must not assume every Hermes-created or installed skill has passed a mandatory scan. HLNA must enforce its own review/provenance boundary, and skill instructions must never grant execution permissions.
+
+Pinned references:
+- [Curator implementation](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/agent/curator.py)
+- [Skill manager implementation](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/tools/skill_manager_tool.py)
+- [Curator documentation and call-cost note](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/website/docs/user-guide/features/curator.md)
+
+### First direct code reuse is now in progress
+
+The standalone Row-Bot capability-search module identified in §11.3 has now been vendored into a separate HLNA feature branch:
+- [PR #10 — lightweight capability search](https://github.com/joedanielmsn/Assistant_v2/pull/10)
+- Exact source revision and Apache-2.0 license are retained in the branch.
+- The HLNA Skills panel can search local skill metadata through a strict IPC command.
+- Search does not enable or execute skills and does not change tool permissions.
+- CI is running; do not treat this as merged or released until all checks pass and the PR is reviewed.
+
+This is the intended reuse-first workflow: take a small, proven upstream component with a clean dependency boundary, preserve its licence/provenance, and integrate it into HLNA instead of rewriting the same algorithm.
