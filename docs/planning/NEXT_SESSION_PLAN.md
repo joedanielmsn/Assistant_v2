@@ -1,29 +1,34 @@
 # HLNA — next engineering batch
 
 **Repository:** `joedanielmsn/Assistant_v2`  
-**Working branch:** `integration/row-bot-v5.4.0`  
-**Latest milestone commit:** persistent settings and IPC command boundary (CI validation in progress).
+**Branches:** `main` and `integration/row-bot-v5.4.0` are synchronized.  
+**Latest verified commit:** `549d4f7daade94d41c8cf6da97968bd934547010`
 
-## Implemented; awaiting final CI rerun
+## Completed and CI-validated
 
-- Default-deny capability broker and audit sink.
+- Default-deny capability broker and append-only audit sink.
 - Loopback-only Ollama REST adapter, SQLite conversation persistence and chat orchestration.
 - Host composition root, bounded background streaming, cooperative cancellation and safe deferred shutdown.
 - Versioned request/event contracts.
-- Persistent non-secret host preferences with schema versioning, schema-0 migration, strict validation and atomic replacement.
-- Strict transport-neutral IPC command router with explicit allowlist, envelope/version checks, duplicate-key rejection, request and text limits, bounded stream registry and structured errors.
-- Mocked tests for settings round trips/migration, malformed settings, IPC validation, command behavior, event polling, timeouts and invalid Unicode.
+- Persistent non-secret host preferences with schema versioning, migration and atomic replacement.
+- Strict transport-neutral IPC command router with explicit command allowlist, payload limits, bounded stream registry and structured errors.
 
-## Current validation
+**Latest CI:** 68/68 unit tests passed on Windows and Linux with Python 3.13.
 
-The prior run passed 66/66 tests on Windows and Linux. Final review added one settings numeric-boundary test and one invalid-Unicode IPC test; the next CI run should execute **68 tests** on each platform.
+## Architecture decision recorded
 
-## Next milestone
+Provisional Windows desktop direction: Tauri v2 + React/TypeScript + a bundled Python sidecar, with Rust as the trusted process and private stdio as the first local transport. This reuses the tested host without exposing an unauthenticated TCP listener or requiring system Python. It remains a proof-of-fit recommendation, not a production implementation decision.
 
-1. Design the Windows desktop shell around the IPC contract without exposing the router as an unauthenticated network service.
-2. Establish the desktop process boundary and authenticated local IPC transport before wiring UI actions.
-3. Add a Windows-only launch/close/chat/persistence smoke test with local Ollama when the user's machine is needed.
-4. Continue Row-Bot evidence gates in parallel: staged payload hashes/provenance, dependency-license reconciliation, install telemetry removal and Windows automation replacement.
-5. Keep optional agents, MCP, voice, browser/computer use and broad integrations disabled until dependency and permission boundaries are proven.
+See `docs/architecture/DESKTOP_PROCESS_BOUNDARY_AND_LOCAL_IPC_DECISION.md`.
 
-No desktop UI, authenticated IPC transport, OS sandbox, live Ollama test, installer or resource benchmark is claimed in this milestone. CachyOS/Linux native integration remains deferred.
+## Next proof milestone
+
+1. Verify Rust/Cargo, MSVC build tools and Tauri prerequisites on the Windows development host. Do not ask for this until the architecture proof is ready to run as one grouped check.
+2. Build a minimal Python sidecar entry point around `HostRuntime.from_settings` and the existing JSON command router.
+3. Add bounded newline framing, startup handshake, request-ID validation, stderr-only diagnostics and graceful shutdown.
+4. Create a minimal Rust/Tauri host spike that launches the frozen sidecar, exchanges requests and maps chat events to the frontend.
+5. Compare PyInstaller packaging modes for size, cold start, reliability and license obligations.
+6. Keep the WebView limited to explicit Tauri commands/capabilities; no direct shell execution, generic filesystem or process access.
+7. Continue Row-Bot adoption gates in parallel: payload hashes/provenance, dependency-license reconciliation, install telemetry removal and Windows automation replacement.
+
+No desktop UI, authenticated local transport, frozen Python binary, installer, live Ollama test or resource benchmark is claimed yet. Linux/CachyOS remains a later target.
