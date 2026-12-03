@@ -619,3 +619,14 @@ Detailed mapping: [Tauri host parser integration boundary](../research/foundatio
 - Do not import either full registry/executor or add MCP/plugin runtimes until isolation and permission mediation have passed separate proof-of-fit.
 
 Detailed source-level comparison: [Tool ecosystem proof-of-fit](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#23-tool-ecosystem-proof-of-fit--registry-catalog-discovery-and-execution).
+
+
+## 24. MCP protocol SDK candidate
+
+- Preferred future protocol implementation: official Rust SDK `modelcontextprotocol/rust-sdk`, crate `rmcp`, inspected at `eae4a0f275ac4ec5feaca2f06604c96d2808ff61` (3 Dec 2026), workspace MSRV 1.88.
+- Feature-gated transports allow a client-only/minimal build; disable default features and select only the needed transport/auth options if adopted.
+- Licensing is transitioning: new code Apache-2.0 while some non-relicensed contributions remain MIT. Verify exact crate and dependency license closure before shipping.
+- **Not adopted now:** no concrete HLNA MCP integration need; local stdio servers require OS-level isolation and remote servers require explicit trust/credential controls.
+- When needed, use the official SDK rather than implementing MCP protocol/transport ourselves, but route every tool call through HLNA's registry and capability broker. MCP annotations never grant authorization.
+
+Detailed assessment: [Official MCP Rust SDK](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#24-mcp-protocol-integration-candidate--official-rust-sdk).
