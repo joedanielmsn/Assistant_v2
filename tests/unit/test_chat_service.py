@@ -56,10 +56,10 @@ class ChatServiceTests(unittest.TestCase):
         self.client.chat_stream.assert_called_once()
         args, kwargs = self.client.chat_stream.call_args
         self.assertEqual(args[0], "test-model")
-        self.assertEqual(
-            args[1],
-            [ChatMessage("system", "Be helpful"), ChatMessage("user", "Hi")],
-        )
+        self.assertEqual(args[1][0].role, "system")
+        self.assertIn("You are HLNA", args[1][0].content)
+        self.assertIn("Be helpful", args[1][0].content)
+        self.assertEqual(args[1][1], ChatMessage("user", "Hi"))
         self.assertTrue(stream.closed)
 
     def test_grounded_hlna_system_policy_is_always_sent_with_exact_model_label(self):
@@ -125,7 +125,8 @@ class ChatServiceTests(unittest.TestCase):
         self.assertEqual(kwargs["options"], {"temperature": 0.2})
         self.assertEqual(kwargs["keep_alive"], "5m")
         sent = self.client.chat_stream.call_args.args[1]
-        self.assertEqual([item.content for item in sent], ["Earlier", "Current"])
+        self.assertIn("You are HLNA", sent[0].content)
+        self.assertEqual([item.content for item in sent[1:]], ["Earlier", "Current"])
 
 
 if __name__ == "__main__":
