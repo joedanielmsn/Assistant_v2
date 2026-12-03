@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import Mock
@@ -23,6 +24,23 @@ class FakeStream:
 
     def close(self):
         self.closed = True
+
+
+class BlockingStream:
+    def __init__(self):
+        self.entered = threading.Event()
+        self.release = threading.Event()
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        self.entered.set()
+        self.release.wait(2)
+        raise StopIteration
+
+    def close(self):
+        self.release.set()
 
 
 class HostRuntimeTests(unittest.TestCase):
@@ -64,6 +82,29 @@ class HostRuntimeTests(unittest.TestCase):
             [(item.role, item.content) for item in self.host.get_messages(conversation.id)],
             [("user", "Question"), ("assistant", "Reply")],
         )
+
+    def test_active_profile_supplies_validated_inference_defaults(self):
+        conversation = self.host.create_conversation()
+        stream = FakeStream([ChatEvent(done=True)])
+        self.client.chat_stream.return_value = stream
+        handle = self.host.start_chat(ChatStartRequest(conversation.id, "Question", "installed-model"))
+        list(handle)
+        options = self.client.chat_stream.call_args.kwargs["options"]
+        self.assertEqual(options, {"num_ctx": 32768, "num_predict": 1024, "temperature": 0.7})
+
+    def test_profile_switch_is_rejected_while_a_chat_is_active(self):
+        conversation = self.host.create_conversation()
+        stream = BlockingStream()
+        self.client.chat_stream.return_value = stream
+        handle = self.host.start_chat(ChatStartRequest(conversation.id, "Question", "installed-model"))
+        self.assertTrue(stream.entered.wait(1))
+        with self.assertRaisesRegex(RuntimeError, "while chat streams are active"):
+            self.host.select_model_profile("gaming")
+        stream.release.set()
+        list(handle)
+        selected = self.host.select_model_profile("gaming")
+        self.assertEqual(selected["profile_id"], "gaming")
+        self.assertTrue(selected["active"])
 
     def test_explicit_policy_replaces_default_and_still_fails_closed(self):
         self.host.close()
