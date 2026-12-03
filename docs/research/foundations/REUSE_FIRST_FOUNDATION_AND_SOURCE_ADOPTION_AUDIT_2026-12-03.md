@@ -444,7 +444,7 @@ A general-purpose visual primitive may be considered only if it does not dictate
 
 ### Implementation boundary
 
-Keep Tauri as the native host and retain the existing backend/SQLite authority. Build the interface as HLNA-owned React/TypeScript components and state flows; avoid a wholesale UI rewrite merely to match another assistant. Reuse existing HLNA IPC and host-enforced broker policy.
+Keep Tauri as the native host and retain the existing backend/SQLite authority. Build the interface as HLNA-owned TypeScript components and state flows. The current renderer is imperative TypeScript; do not preselect a React migration or wholesale rewrite merely to match another assistant. Choose any framework change only if HLNA's own requirements justify it. Reuse existing HLNA IPC and host-enforced broker policy.
 
 The interface must render authoritative backend state rather than invent agent progress. Approvals are requested and enforced by the host/broker; UI controls are not security boundaries.
 
