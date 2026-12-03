@@ -55,6 +55,7 @@ function setSending(value: boolean) {
   sending = value;
   input.disabled = value || !activeConversation;
   modelSelect.disabled = value;
+  profileSelect.disabled = value;
   modelSelect.title = value ? "Model selection is locked until this response finishes or is stopped." : "Model changes apply to the next response.";
   sendButton.disabled = value || !activeConversation || !modelSelect.value;
   cancelButton.hidden = !value;
