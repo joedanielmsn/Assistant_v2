@@ -669,3 +669,12 @@ Detailed assessment: [Official MCP Rust SDK](../research/foundations/REUSE_FIRST
 - Row-Bot `memory.py` / `memory_evolution.py`: donor concepts for evidence, provenance, confidence, tiers, lifecycle/review and bounded evolution journal; graph/vector pipeline not adopted.
 - HLNA direction: local structured approved preferences and episodic workflows first; FTS5 before embeddings; reviewable adaptation without mandatory model-weight training.
 - Full source assessment in audit section 28.
+
+
+## 29. Agent loop and tool-registry donor findings
+
+- Hermes `agent/conversation_loop.py`: mature retry/tool-round/context/finalization lifecycle, but deeply coupled to Hermes sessions, prompt, provider, compaction and plugin systems. Reuse isolated algorithms only; do not transplant loop.
+- Hermes `tools/registry.py`: useful ToolEntry metadata (schema, handler, availability, timeout, result cap), centralized discovery and bounded errors. Avoid import-time registration; HLNA should explicitly register reviewed built-ins.
+- Row-Bot `src/row_bot/tools/registry.py`: useful fail-closed unreadable config, atomic revision-checked persistence and passive catalog snapshots; host-specific coupling prevents drop-in reuse.
+- Row-Bot `agent_orchestrator.py`: durable SQLite lifecycle/events/steering/recovery patterns; defer multi-agent orchestration until single-agent sequential execution is robust.
+- Detailed source assessment in research audit section 29.
