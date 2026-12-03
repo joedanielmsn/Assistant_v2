@@ -53,3 +53,13 @@ The PowerShell runtime packager is subject to the machine's script execution pol
 - Govcraft `agent-skills` depends on `serde_yml 0.0.12`; Cersei's parser depends on deprecated `serde_yaml 0.9`; neither is selected.
 - PR #10 separately proposes the narrow Row-Bot capability-search donor. Its Windows/Linux Python/Rust and Tauri host checks have completed successfully; it remains a separate draft PR and is not merged into `main`.
 - PR #9 remains a draft research-only PR. Its latest documentation commits have no check runs reported; no application code, dependency, runtime or installer was changed by this research batch.
+
+
+## Research progress — tool ecosystem and MCP integration (3 December 2026)
+
+- Compared pinned Hermes and Row-Bot tool registry/catalog implementations against HLNA's actual brokered calculator and single built-in skill.
+- HLNA currently has no general capability registry, external plugin runtime, MCP client or marketplace. The current broker is a default-deny policy boundary and must remain the sole authorization authority.
+- Adopted design direction (research only): separate immutable registry definitions, passive bounded catalog/search, policy/broker, and dispatcher; expose full schemas on demand; keep execution sequential by default; show source/provenance/enablement/availability separately.
+- Do not import Hermes/Row-Bot full registries or executors; their application coupling is too deep. Reuse catalog, passive metadata, bounded search and deferred-schema patterns only.
+- Assessed official Rust MCP SDK `rmcp` at `eae4a0f275ac4ec5feaca2f06604c96d2808ff61`. It is the preferred future protocol implementation if a concrete integration is needed, but not adopted now. Disable default features if used; license provenance is mixed during the project's MIT-to-Apache transition. Local stdio servers remain disabled until OS-level isolation is validated.
+- PR #9 remains draft/research-only; no application runtime, UI, dependency, installer or database schema changes have been made in this batch.
