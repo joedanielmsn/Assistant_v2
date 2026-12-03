@@ -8,7 +8,7 @@ use std::{ffi::OsString, path::PathBuf, sync::{Arc, Mutex}, time::Duration};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
-    AppHandle, Manager, State, WebviewWindow, WindowEvent,
+    AppHandle, Emitter, Manager, State, WebviewWindow, WindowEvent,
 };
 
 struct HostState {
@@ -69,6 +69,7 @@ fn backend_status(window: WebviewWindow, state: State<'_, HostState>) -> Result<
 #[tauri::command]
 async fn host_request(
     window: WebviewWindow,
+    app: AppHandle,
     state: State<'_, HostState>,
     command: String,
     payload: Value,
@@ -81,6 +82,8 @@ async fn host_request(
     }
     let sidecar_state = Arc::clone(&state.sidecar);
     let status_state = Arc::clone(&state.detail);
+    let event_app = app.clone();
+    let event_command = command.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let mut guard = sidecar_state.lock()
             .map_err(|_| "backend state is unavailable".to_string())?;
@@ -108,8 +111,12 @@ async fn host_request(
                 .and_then(Value::as_str)
                 .unwrap_or("HLNA backend rejected the request").to_string());
         }
-        response.get("result").cloned()
-            .ok_or_else(|| "HLNA backend returned no result".into())
+        let result = response.get("result").cloned()
+            .ok_or_else(|| "HLNA backend returned no result".to_string())?;
+        if event_command == "chat.next_event" {
+            let _ = event_app.emit("hlna://chat-event", result.clone());
+        }
+        Ok(result)
     })
     .await
     .map_err(|error| format!("backend worker failed: {error}"))?

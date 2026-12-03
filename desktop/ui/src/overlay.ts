@@ -1,28 +1,51 @@
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import "./style.css";
 
 type BackendStatus = { available: boolean; detail: string };
+type StreamEvent = { kind: "delta" | "completed" | "cancelled" | "error"; content: string; error_message?: string | null };
+
 const root = document.querySelector<HTMLDivElement>("#overlay")!;
 root.innerHTML = `
   <main class="helena-card glass">
-    <div class="orbital"><div class="orbital-core"><span>H</span></div></div>
+    <header class="overlay-drag" data-tauri-drag-region aria-label="Move Helena overlay">
+      <span class="overlay-grip" data-tauri-drag-region></span><span class="overlay-caption" data-tauri-drag-region>HELENA · COMPANION</span>
+      <button id="hide" class="icon-button" aria-label="Hide overlay" title="Hide">×</button>
+    </header>
+    <div class="orbital" id="orbital" aria-hidden="true"><div class="orbital-core"><span>H</span></div><i class="orbit orbit-one"></i><i class="orbit orbit-two"></i></div>
     <div class="helena-name">HELENA</div>
     <div class="helena-subtitle">The One Who Waits</div>
-    <div id="overlay-status" class="overlay-status">Connecting to HLNA Core…</div>
-    <div class="overlay-actions"><button id="desktop" class="quiet">Open HLNA</button><button id="hide" class="quiet">Hide</button></div>
-    <small class="privacy">Microphone inactive · Listening off</small>
+    <div id="overlay-status" class="overlay-status" role="status" aria-live="polite">Connecting to HLNA Core…</div>
+    <div id="overlay-caption" class="overlay-response">Here when you need me.</div>
+    <div class="overlay-actions"><button id="desktop" class="quiet">Open HLNA</button></div>
+    <small class="privacy">Microphone off · Listening inactive</small>
   </main>`;
 
+const statusNode = document.querySelector<HTMLDivElement>("#overlay-status")!;
+const responseNode = document.querySelector<HTMLDivElement>("#overlay-caption")!;
+const orbital = document.querySelector<HTMLDivElement>("#orbital")!;
+
 async function refresh() {
-  const node = document.querySelector<HTMLDivElement>("#overlay-status")!;
   try {
     const status = await invoke<BackendStatus>("backend_status");
-    node.textContent = status.available ? "Present · Shared core connected" : "Present · Backend offline";
-    node.classList.toggle("online", status.available);
+    statusNode.textContent = status.available ? "Present · Shared core connected" : "Present · Backend offline";
+    statusNode.classList.toggle("online", status.available);
   } catch {
-    node.textContent = "HLNA Core unavailable";
+    statusNode.textContent = "HLNA Core unavailable";
   }
 }
+void listen<StreamEvent>("hlna://chat-event", event => {
+  const update = event.payload;
+  if (update.kind === "delta") {
+    orbital.classList.add("speaking");
+    statusNode.textContent = "Speaking";
+    responseNode.textContent += update.content;
+  } else {
+    orbital.classList.remove("speaking");
+    statusNode.textContent = update.kind === "completed" ? "Present · Ready" : update.kind === "cancelled" ? "Response stopped" : "Something went wrong";
+  }
+}).catch(() => { statusNode.textContent = "Live updates unavailable"; });
+
 document.querySelector("#desktop")?.addEventListener("click", () => {
   void invoke("show_surface", { target: "main" });
 });

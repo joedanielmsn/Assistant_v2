@@ -3,6 +3,9 @@ import "./style.css";
 
 type BackendStatus = { available: boolean; detail: string };
 type Conversation = { id: string; title: string | null; created_at: string; updated_at: string };
+type Model = { name: string; modified_at?: string | null; size?: number | null };
+type Message = { id: string; conversation_id: string; role: string; content: string; created_at: string };
+type StreamEvent = { stream_id: string; conversation_id: string; kind: "delta" | "completed" | "cancelled" | "error"; content: string; error_message?: string | null };
 
 const root = document.querySelector<HTMLDivElement>("#app")!;
 root.innerHTML = `
@@ -10,56 +13,217 @@ root.innerHTML = `
     <aside class="sidebar glass">
       <div class="brand"><span class="brand-mark">H</span><div><strong>HLNA</strong><small>Personal intelligence</small></div></div>
       <nav><button class="nav active">◈ &nbsp; Chat</button><button class="nav" disabled>◇ &nbsp; Memory</button><button class="nav" disabled>✧ &nbsp; Skills</button><button class="nav" disabled>◷ &nbsp; Activity</button><button class="nav" disabled>⚙ &nbsp; Settings</button></nav>
-      <div class="sidebar-foot"><span class="pulse"></span><span id="backend-state">Checking shared core…</span></div>
+      <div class="sidebar-foot"><span class="pulse"></span><span id="backend-state">Connecting to shared core…</span></div>
     </aside>
     <main class="workspace">
-      <header class="topbar"><div><span class="eyebrow">PERSONAL ASSISTANT</span><h1>Good to have you back.</h1></div><button id="open-overlay" class="quiet">Open Helena Overlay</button></header>
+      <header class="topbar"><div><span class="eyebrow">PERSONAL ASSISTANT</span><h1>Good to have you back.</h1><p class="muted">A quiet space to think, create and get things done.</p></div><button id="open-overlay" class="quiet">Open Helena Overlay</button></header>
       <section class="chat glass">
-        <div class="chat-heading"><div><span class="eyebrow">WORKSPACE</span><h2>Conversations</h2></div><button id="new-chat" class="primary">New conversation</button></div>
-        <div id="status" class="status">Connecting to the shared HLNA backend…</div>
-        <div id="conversation-list" class="conversation-list"><p class="muted">Conversation history will appear here when the sidecar is packaged.</p></div>
-        <div class="composer"><textarea id="message" rows="2" placeholder="Chat composition will be connected in the next UI milestone." disabled></textarea><button disabled>Send</button></div>
+        <div class="chat-heading"><div><span class="eyebrow">WORKSPACE</span><h2>Conversation</h2></div><div class="chat-tools"><label class="model-picker">Model <select id="model" aria-label="Model"><option value="">Checking models…</option></select></label><button id="new-chat" class="primary">New conversation</button></div></div>
+        <div id="status" class="status" role="status" aria-live="polite">Connecting to the shared HLNA backend…</div>
+        <div id="messages" class="messages" aria-live="polite"><p class="muted empty">Create a conversation to begin.</p></div>
+        <form id="composer" class="composer">
+          <textarea id="message" rows="2" maxlength="64000" placeholder="Message HLNA…" aria-label="Message" disabled></textarea>
+          <div class="composer-actions"><span class="muted">Enter to send · Shift+Enter for a new line</span><button id="cancel" type="button" class="quiet" hidden>Stop</button><button id="send" class="primary" type="submit" disabled>Send</button></div>
+        </form>
       </section>
     </main>
   </div>`;
 
 const statusNode = document.querySelector<HTMLDivElement>("#status")!;
 const backendNode = document.querySelector<HTMLSpanElement>("#backend-state")!;
-const listNode = document.querySelector<HTMLDivElement>("#conversation-list")!;
+const messagesNode = document.querySelector<HTMLDivElement>("#messages")!;
+const composer = document.querySelector<HTMLFormElement>("#composer")!;
+const input = document.querySelector<HTMLTextAreaElement>("#message")!;
+const sendButton = document.querySelector<HTMLButtonElement>("#send")!;
+const cancelButton = document.querySelector<HTMLButtonElement>("#cancel")!;
+const modelSelect = document.querySelector<HTMLSelectElement>("#model")!;
+let activeConversation: string | null = null;
+let activeStream: string | null = null;
+let sending = false;
 
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]!));
+function status(message: string) { statusNode.textContent = message; }
+function setSending(value: boolean) {
+  sending = value;
+  input.disabled = value || !activeConversation;
+  sendButton.disabled = value || !activeConversation || !modelSelect.value;
+  cancelButton.hidden = !value;
 }
-
-async function refresh() {
+function addMessage(role: string, content: string) {
+  const article = document.createElement("article");
+  article.className = `message ${role === "user" ? "user-message" : "assistant-message"}`;
+  const label = document.createElement("span");
+  label.className = "message-label";
+  label.textContent = role === "user" ? "YOU" : "HELENA";
+  const body = document.createElement("p");
+  body.className = "message-content";
+  body.textContent = content;
+  article.append(label, body);
+  messagesNode.append(article);
+  messagesNode.scrollTop = messagesNode.scrollHeight;
+  return body;
+}
+function renderMessages(items: Message[]) {
+  messagesNode.replaceChildren();
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted empty";
+    empty.textContent = "This conversation is ready. What would you like to work on?";
+    messagesNode.append(empty);
+    return;
+  }
+  for (const item of items) addMessage(item.role, item.content);
+}
+async function loadMessages() {
+  if (!activeConversation) return;
+  const items = await invoke<Message[]>("host_request", {
+    command: "conversations.messages",
+    payload: { conversation_id: activeConversation, limit: 500 }
+  });
+  renderMessages(items);
+}
+async function loadConversations() {
+  const items = await invoke<Conversation[]>("host_request", {
+    command: "conversations.list", payload: { limit: 30 }
+  });
+  const list = document.querySelector<HTMLDivElement>("#conversation-list");
+  if (list) list.replaceChildren();
+  return items;
+}
+async function createConversation() {
+  const item = await invoke<Conversation>("host_request", {
+    command: "conversations.create", payload: { title: "New conversation" }
+  });
+  activeConversation = item.id;
+  await loadMessages();
+  input.disabled = false;
+  input.focus();
+  return item;
+}
+async function loadModels() {
   try {
-    const status = await invoke<BackendStatus>("backend_status");
-    statusNode.textContent = status.detail;
-    backendNode.textContent = status.available ? "Shared core online" : "Backend offline";
-    backendNode.classList.toggle("online", status.available);
-    if (!status.available) return;
-    const conversations = await invoke<Conversation[]>("host_request", {
-      command: "conversations.list",
-      payload: { limit: 30 }
-    });
-    listNode.innerHTML = conversations.length
-      ? conversations.map(item => `<article class="conversation"><strong>${escapeHtml(item.title || "New conversation")}</strong><small>${escapeHtml(item.id)}</small></article>`).join("")
-      : '<p class="muted">No conversations yet. Create one to get started.</p>';
+    const models = await invoke<Model[]>("host_request", { command: "models.list", payload: {} });
+    modelSelect.replaceChildren();
+    for (const model of models) {
+      const option = document.createElement("option");
+      option.value = model.name;
+      option.textContent = model.name;
+      modelSelect.append(option);
+    }
+    if (!models.length) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "No local models found";
+      modelSelect.append(option);
+    }
+    sendButton.disabled = !activeConversation || !modelSelect.value;
   } catch (error) {
-    statusNode.textContent = String(error);
-    backendNode.textContent = "Backend unavailable";
+    modelSelect.replaceChildren(new Option("Ollama unavailable", ""));
+    status(`Core connected, but models could not be loaded: ${String(error)}`);
+  }
+}
+async function pollStream(streamId: string) {
+  const assistantBody = addMessage("assistant", "");
+  while (activeStream === streamId) {
+    let event: StreamEvent;
+    try {
+      event = await invoke<StreamEvent>("host_request", {
+        command: "chat.next_event",
+        payload: { stream_id: streamId, timeout: 1 }
+      });
+    } catch (error) {
+      const message = String(error);
+      if (message.toLowerCase().includes("timeout")) continue;
+      status(`The response stream ended unexpectedly: ${message}`);
+      break;
+    }
+    if (event.kind === "delta") {
+      assistantBody.textContent += event.content;
+      messagesNode.scrollTop = messagesNode.scrollHeight;
+      continue;
+    }
+    if (event.kind === "completed") status("Response complete.");
+    else if (event.kind === "cancelled") status("Response stopped.");
+    else status(event.error_message || "The response could not be completed.");
+    break;
+  }
+  activeStream = null;
+  setSending(false);
+  try { await loadMessages(); } catch (error) { status(String(error)); }
+}
+async function sendMessage(content: string) {
+  if (sending || !content.trim()) return;
+  try {
+    if (!activeConversation) await createConversation();
+    const model = modelSelect.value;
+    if (!model) { status("Select an available local model before sending."); return; }
+    setSending(true);
+    status("Helena is thinking…");
+    const result = await invoke<{ stream_id: string }>("host_request", {
+      command: "chat.start",
+      payload: { conversation_id: activeConversation, content: content.trim(), model }
+    });
+    activeStream = result.stream_id;
+    await loadMessages();
+    void pollStream(result.stream_id);
+  } catch (error) {
+    activeStream = null;
+    setSending(false);
+    status(`Unable to send message: ${String(error)}`);
   }
 }
 
 document.querySelector("#new-chat")?.addEventListener("click", async () => {
-  try {
-    await invoke("host_request", { command: "conversations.create", payload: { title: "New conversation" } });
-    await refresh();
-  } catch (error) {
-    statusNode.textContent = String(error);
-  }
+  if (sending) return;
+  try { await createConversation(); status("New conversation ready."); }
+  catch (error) { status(String(error)); }
 });
 document.querySelector("#open-overlay")?.addEventListener("click", () => {
   void invoke("show_surface", { target: "helena-overlay" });
 });
-void refresh();
+modelSelect.addEventListener("change", () => { sendButton.disabled = sending || !activeConversation || !modelSelect.value; });
+composer.addEventListener("submit", event => {
+  event.preventDefault();
+  const content = input.value;
+  if (!content.trim()) return;
+  input.value = "";
+  void sendMessage(content);
+});
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    composer.requestSubmit();
+  }
+});
+cancelButton.addEventListener("click", async () => {
+  if (!activeStream) return;
+  cancelButton.disabled = true;
+  try {
+    await invoke("host_request", { command: "chat.cancel", payload: { stream_id: activeStream } });
+    status("Stopping response…");
+  } catch (error) { status(String(error)); }
+  finally { cancelButton.disabled = false; }
+});
+
+async function start() {
+  try {
+    const backend = await invoke<BackendStatus>("backend_status");
+    backendNode.textContent = backend.available ? "Shared core online" : "Backend offline";
+    backendNode.classList.toggle("online", backend.available);
+    status(backend.detail);
+    if (!backend.available) return;
+    await loadModels();
+    const conversations = await loadConversations();
+    if (conversations.length) {
+      activeConversation = conversations[0].id;
+      await loadMessages();
+    } else {
+      await createConversation();
+    }
+    input.disabled = !activeConversation;
+    sendButton.disabled = !activeConversation || !modelSelect.value;
+  } catch (error) {
+    status(`HLNA Core unavailable: ${String(error)}`);
+    backendNode.textContent = "Backend offline";
+  }
+}
+void start();

@@ -49,3 +49,14 @@ jobs:
         working-directory: desktop/app
         shell: pwsh
         run: npx --yes --package @tauri-apps/cli@2.12.1 tauri build --bundles nsis,msi
+      - name: Upload Windows installers and runtime manifest
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hlna-windows-installers
+          path: |
+            desktop/app/target/release/bundle/nsis/*.exe
+            desktop/app/target/release/bundle/msi/*.msi
+            desktop/app/resources/python/runtime-manifest.json
+          if-no-files-found: error
+          retention-days: 7
