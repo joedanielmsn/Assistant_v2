@@ -129,10 +129,13 @@ class CapabilityBrokerTests(unittest.TestCase):
             sink.close()
             import sqlite3
 
-            with sqlite3.connect(path) as connection:
-                count = connection.execute(
-                    "SELECT COUNT(*) FROM capability_events"
-                ).fetchone()[0]
+            from contextlib import closing
+
+            with closing(sqlite3.connect(path)) as connection:
+                with connection:
+                    count = connection.execute(
+                        "SELECT COUNT(*) FROM capability_events"
+                    ).fetchone()[0]
             self.assertEqual(count, 1)
 
 
