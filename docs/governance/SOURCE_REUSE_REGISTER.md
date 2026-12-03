@@ -597,3 +597,14 @@ Detailed current-source mapping and migration gates: [SQLite memory proof-of-fit
 - Keep `serde-saphyr` as a general parser alternative, but it still requires HLNA-specific schema, path and lifecycle code.
 
 Detailed pinned source review: [Rust Agent Skills parser candidate](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#21-rust-agent-skills-parser-candidate--pinned-source-review).
+
+
+## 22. Tauri host integration boundary
+
+- If the Rust skill parser prototype is adopted, place it at the trusted Tauri host boundary, not inside the isolated Python sidecar. The sidecar remains launched with `-I -S -B`.
+- Prefer a small host-side domain crate/module that accepts only host-configured roots, applies file/count/path limits, returns typed metadata/diagnostics, and loads activation content only by canonical package ID.
+- The WebView must not provide arbitrary filesystem paths. The parser cannot grant tools; `allowed-tools` remains inert and the host/broker allowlist remains authoritative.
+- Activation content must be bounded before crossing the existing 1 MiB JSONL IPC frame limit. Scripts remain disabled.
+- This is a proposed boundary only; no IPC or runtime code has changed.
+
+Detailed mapping: [Tauri host parser integration boundary](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#22-skill-parser-integration-boundary-in-the-current-tauripython-architecture).
