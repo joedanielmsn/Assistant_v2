@@ -703,3 +703,36 @@ For HLNA, the first learning release should remain narrow:
 7. Keep skill proposals disabled until file-backed skill packages, trust/provenance and tool-authority separation are implemented.
 
 This makes adaptation useful without an unrestricted self-editing agent. It also gives HLNA a concrete acceptance test: **a proposal can be generated without changing memory, settings or skills; only an approved, validated action may mutate them.**
+
+
+## 19. External standards and a low-dependency memory retrieval baseline
+
+### Agent Skills format
+
+The current Agent Skills specification confirms the package convention already observed in Hermes and Row-Bot:
+- a directory with a required `SKILL.md`;
+- YAML frontmatter requiring `name` and `description`;
+- Markdown instruction body;
+- optional `scripts/`, `references/` and `assets/`;
+- metadata-first progressive disclosure, with the complete instructions loaded only when a skill is activated and supporting resources loaded only when needed.
+
+Primary specification: https://agentskills.io/specification
+
+**HLNA decision:** target compatibility with the standard package shape, but apply stricter HLNA policy than the format itself. The specification's optional `allowed-tools` field is described as experimental and implementation-dependent; HLNA must not treat it as a permission grant. The host's allowlist and broker remain authoritative. Skill scripts remain non-executable by default.
+
+### Memory retrieval baseline: SQLite FTS5
+
+SQLite's official FTS5 module provides local full-text indexing, phrase/prefix queries and relevance ordering without a separate vector database or embedding model. FTS5 is part of the SQLite amalgamation, but builds can vary; HLNA must feature-detect actual runtime support rather than assume it.
+
+Primary documentation: https://www.sqlite.org/fts5.html
+
+**HLNA decision:** before introducing embeddings, evaluate FTS5 against the current SQLite store for local structured memory and skill/reference metadata. If available, use it as an optional index over records already owned by SQLite; retain a deterministic lexical fallback when FTS5 is unavailable. Do not duplicate source records in a separate search database.
+
+A first implementation should index only approved memory records and metadata, not indiscriminately index every raw conversation. Retrieval should filter by provenance, confidence, recency and user-approved status, then enforce a strict context budget. Search ranking is a retrieval aid, not permission to inject sensitive or unapproved records.
+
+### Verification still required
+
+- Confirm whether the exact SQLite library bundled with HLNA's embedded Python has FTS5 enabled on Windows.
+- Benchmark index size, insert/update cost and query latency with representative local data.
+- Verify migrations, backup/restore, deletion propagation and fallback behaviour.
+- Do not add FTS5 virtual tables to production schema until the runtime probe and migration tests pass.
