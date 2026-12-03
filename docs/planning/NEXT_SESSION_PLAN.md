@@ -341,3 +341,12 @@ No user-side command is currently required. Ask for a product decision only if t
 - Do not expose arbitrary filesystem paths through WebView IPC. Host-configured roots and canonical package IDs only.
 - Host validates file/count/byte/path limits, returns typed metadata, and loads selected activation text under separate bounded requests. Tool permissions remain host-owned; `allowed-tools` is inert; scripts remain disabled.
 - Bound activation payloads below the existing 1 MiB JSONL IPC frame limit. Keep parser behind an interface for replaceability.
+
+
+## Tool ecosystem proof-of-fit update
+
+- HLNA currently has one brokered calculator, one built-in skill, and no general registry/MCP/plugin runtime.
+- Do not import Hermes/Row-Bot full registries or executors. Reuse patterns: central immutable definitions, passive catalog projection, persisted enablement, bounded metadata search, schema-on-demand, and source-aware status.
+- Keep registry/catalog/policy/dispatcher separate. Existing HLNA broker remains sole authorization authority for every invocation.
+- Sequential execution by default. Defer external MCP/plugin runtimes until process isolation, connection trust, schema validation and broker mediation have passed independent tests.
+- Next: specify the versioned tool manifest and lifecycle, compare protocol-level MCP options only for concrete integration use cases, then create a minimal host-side catalog proof-of-fit without importing handlers or enabling new tools.
