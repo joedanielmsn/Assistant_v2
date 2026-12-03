@@ -568,3 +568,20 @@ Evidence and detailed HLNA flow: [Controlled evolution proof-of-fit](../research
 - Treat optional `allowed-tools` metadata as descriptive/untrusted only; HLNA's host/broker remains the sole capability authority.
 - Evaluate SQLite FTS5 as the first local memory-search candidate before embeddings or a separate vector store. Feature-detect the bundled SQLite build, benchmark it and preserve lexical fallback.
 - Index approved memory records and metadata only; do not automatically ingest all raw conversations.
+
+
+## 19. SQLite memory implementation fit
+
+- The current Python `SQLiteConversationStore` is a durable conversation-history store, not yet a user-memory system. It stores conversations/messages only and explicitly excludes credentials, raw tool arguments, attachments and generated execution instructions.
+- Keep it as the canonical SQLite authority; do not create a second database for memory.
+- FTS5 is the preferred first retrieval experiment because it can be accessed through the existing standard-library `sqlite3` connection without a new Python package, but production adoption is gated on an actual virtual-table probe in the packaged embedded CPython runtime.
+- Proposed future design: typed/provenance-bearing `memory_records` plus a derived FTS index, with transactional update/delete/expiry consistency and a deterministic lexical fallback.
+- Do not index raw conversations by default; index only approved/searchable memory projections. No schema change is approved yet.
+
+Detailed current-source mapping and migration gates: [SQLite memory proof-of-fit](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#20-hlna-sqlite-memory-proof-of-fit--current-implementation-versus-planned-design).
+
+## 20. Row-Bot capability-search adoption tracking
+
+- Separate draft PR #10 proposes a narrow vendoring of `src/row_bot/capability_search.py` at immutable commit `29f38e47f76e41ba86e866b5d91454f4fd4899c1`, with the Apache-2.0 license retained and attribution header.
+- Its scope is provider-neutral standard-library lexical discovery for the existing built-in skill metadata, plus bounded `skills.search` IPC and UI search.
+- This is not a foundation selection and does not import the Row-Bot agent runtime, LangGraph, memory, learning engine, or skill installer. It remains a separate unmerged PR and should be reviewed/tested independently.
