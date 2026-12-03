@@ -18,7 +18,12 @@ $parsedBase = $null
 if (-not [Uri]::TryCreate($BaseUrl, [UriKind]::Absolute, [ref]$parsedBase)) {
     throw "BaseUrl must be an absolute URL."
 }
-if ($parsedBase.Scheme -ne "http" -or -not ([Uri]::IsLoopback($parsedBase) -or $parsedBase.Host -eq "localhost")) {
+$isLoopback = $parsedBase.Host -ieq "localhost"
+$ipAddress = $null
+if (-not $isLoopback -and [System.Net.IPAddress]::TryParse($parsedBase.Host, [ref]$ipAddress)) {
+    $isLoopback = [System.Net.IPAddress]::IsLoopback($ipAddress)
+}
+if ($parsedBase.Scheme -ne "http" -or -not $isLoopback) {
     throw "This benchmark only permits an HTTP loopback Ollama endpoint."
 }
 if ($parsedBase.UserInfo -or $parsedBase.Query -or $parsedBase.Fragment -or ($parsedBase.AbsolutePath -ne "/")) {
