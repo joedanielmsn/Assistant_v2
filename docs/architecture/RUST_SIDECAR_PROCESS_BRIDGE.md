@@ -1,6 +1,6 @@
 # Rust sidecar process bridge proof
 
-**Status:** Implemented as a Tauri-independent Rust process bridge; Windows and Linux CI validation pending.  
+**Status:** Implemented and validated in Windows/Linux GitHub Actions.  
 **Scope:** Prove the native parent/child process and bounded JSONL transport before adding Tauri commands or UI.
 
 ## What is implemented
@@ -24,10 +24,14 @@ The executable and data directory are selected by the trusted Rust caller; neith
 
 The stdout reader bounds each frame and drains no arbitrary response into memory. A malformed, oversized, mismatched or missing response fails the channel closed. Stderr is inherited rather than parsed as protocol. Request timeouts terminate the child because a delayed response would otherwise desynchronize a serialized channel.
 
-## Tests
+## Validation
 
-Integration tests use a small Rust fixture child process to exercise real process startup, handshake validation, request/response matching, startup timeout, child crash, response timeout, oversized frames and forced shutdown. They do not yet prove the frozen Python executable, Tauri command/event integration, UI capability configuration, installer, live Ollama behavior, or resource footprint.
+GitHub Actions passed on both Windows and Linux:
+- Python 3.13 unit suite: 72/72 tests.
+- Rust process bridge integration suite: 8/8 tests.
+
+The Rust tests exercise real process startup, handshake validation, request/response matching, startup timeout, child crash, response timeout, oversized frames and forced shutdown. They do not yet prove the frozen Python executable, Tauri command/event integration, UI capability configuration, installer, live Ollama behavior, or resource footprint.
 
 ## Next gate
 
-After CI passes, add Tauri v2 around this bridge with a fixed bundled-sidecar path, a narrow command manifest and main-window-only capabilities. Then freeze the Python sidecar and measure Windows startup, shutdown, size and memory before deciding whether this process boundary is production-suitable.
+Add Tauri v2 around this bridge with a fixed bundled-sidecar path, a narrow command manifest and main-window-only capabilities. Then freeze the Python sidecar and measure Windows startup, shutdown, size and memory before deciding whether this process boundary is production-suitable.

@@ -15,7 +15,6 @@ A small, Tauri-independent Rust process bridge validates the native parent/child
 Run:
 
     cargo test --manifest-path .\desktop\host\Cargo.toml
-    cargo fmt --manifest-path .\desktop\host\Cargo.toml -- --check
 
 The sidecar-fixture binary is a test helper, not a production sidecar. This crate
 does not yet include Tauri, a frozen Python executable, installer configuration,

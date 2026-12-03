@@ -2,7 +2,7 @@
 
 **Repository:** joedanielmsn/Assistant_v2  
 **Branches:** main and integration/row-bot-v5.4.0 remain synchronized.  
-**Latest verified Python CI before Rust bridge:** 72/72 tests passed on both Windows and Linux.
+**Latest verified CI:** Python 3.13 72/72 and Rust 8/8 passed on both Windows and Linux.
 
 ## Completed
 
@@ -17,16 +17,16 @@
 
 ## Current validation state
 
-- Python sidecar and IPC suite: 72/72 passed on Windows and Linux in GitHub Actions for commit 5de6b35b50a7dea10e97fce75822dfbb287c54f5.
-- Rust bridge tests added to the Windows/Linux CI matrix in the current batch; results pending.
+- Python unit suite: 72/72 passed on Windows and Linux.
+- Rust process bridge integration suite: 8/8 passed on Windows and Linux.
+- Both branches are synchronized at commit 0e315cc0de083e284094c0e7922208f8a599db4b.
 - No frozen Python sidecar, Tauri UI, installer, live Ollama test or resource benchmark is claimed yet.
 
 ## Next proof milestone
 
-1. Confirm Rust bridge CI on Windows and Linux.
-2. Add the Tauri v2 host shell with fixed sidecar resource resolution, a narrow command allowlist and main-window-only capabilities.
-3. Package the Python sidecar with PyInstaller and compare one-folder vs one-file startup, size, reliability and licence obligations.
-4. Test child crash, pending-call failure, graceful shutdown and forced cleanup end-to-end.
-5. Build only the first chat/conversation desktop slice after the transport and capability boundaries pass review.
+1. Add the Tauri v2 host shell with fixed sidecar resource resolution, a narrow command allowlist and main-window-only capabilities.
+2. Package the Python sidecar with PyInstaller and compare one-folder vs one-file startup, size, reliability and licence obligations.
+3. Test child crash, pending-call failure, graceful shutdown and forced cleanup end-to-end.
+4. Build only the first chat/conversation desktop slice after the transport and capability boundaries pass review.
 
 Linux/CachyOS remains a future target; Windows is the active development platform.
