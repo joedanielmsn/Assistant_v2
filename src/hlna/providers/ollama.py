@@ -1,8 +1,4 @@
-"""Small standard-library Ollama REST client.
-
-The adapter supports health, installed-model listing, streaming chat and explicit
-unloading of models started by HLNA. It does not download models, invoke tools or route to cloud APIs.
-"""
+"""Small standard-library Ollama REST client for local chat and tool transport."""
 
 from __future__ import annotations
 
@@ -10,6 +6,7 @@ import ipaddress
 import json
 import socket
 from dataclasses import dataclass, field
+from types import MappingProxyType
 from typing import Any, Iterator, Mapping
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -36,12 +33,62 @@ class OllamaProtocolError(OllamaError):
 class ChatMessage:
     role: str
     content: str
+    tool_name: str | None = None
+    tool_calls: tuple["ChatToolCall", ...] = ()
 
     def __post_init__(self) -> None:
-        if self.role not in {"system", "user", "assistant"}:
-            raise ValueError("role must be system, user or assistant")
+        if self.role not in {"system", "user", "assistant", "tool"}:
+            raise ValueError("role must be system, user, assistant or tool")
         if not isinstance(self.content, str):
             raise TypeError("message content must be a string")
+        if self.role == "tool":
+            if not isinstance(self.tool_name, str) or not self.tool_name:
+                raise ValueError("tool messages require a tool_name")
+        elif self.tool_name is not None:
+            raise ValueError("tool_name is only valid for tool messages")
+        calls = tuple(self.tool_calls)
+        if calls and self.role != "assistant":
+            raise ValueError("tool_calls are only valid for assistant messages")
+        if not all(isinstance(call, ChatToolCall) for call in calls):
+            raise TypeError("tool_calls must contain ChatToolCall values")
+        object.__setattr__(self, "tool_calls", calls)
+
+
+def _freeze_json(value: Any) -> Any:
+    if isinstance(value, dict):
+        return MappingProxyType({key: _freeze_json(item) for key, item in value.items()})
+    if isinstance(value, list):
+        return tuple(_freeze_json(item) for item in value)
+    return value
+
+
+def _plain_json(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return {key: _plain_json(item) for key, item in value.items()}
+    if isinstance(value, tuple):
+        return [_plain_json(item) for item in value]
+    return value
+
+
+@dataclass(frozen=True, slots=True)
+class ChatToolCall:
+    index: int
+    name: str
+    arguments: Mapping[str, Any]
+
+    def __post_init__(self) -> None:
+        if type(self.index) is not int or self.index < 0:
+            raise ValueError("tool call index must be a non-negative integer")
+        if not isinstance(self.name, str) or not self.name or len(self.name) > 128:
+            raise ValueError("tool call name must be a non-empty string of at most 128 characters")
+        if not isinstance(self.arguments, Mapping):
+            raise TypeError("tool call arguments must be an object")
+        try:
+            frozen = _freeze_json(dict(self.arguments))
+            json.dumps(_plain_json(frozen), allow_nan=False)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("tool call arguments must contain finite JSON values") from exc
+        object.__setattr__(self, "arguments", frozen)
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +110,7 @@ class ChatEvent:
     done: bool = False
     done_reason: str | None = None
     metadata: Mapping[str, Any] = field(default_factory=dict)
+    tool_calls: tuple[ChatToolCall, ...] = ()
 
 
 def _validate_base_url(base_url: str) -> str:
@@ -133,6 +181,27 @@ class _ChatStream(Iterator[ChatEvent]):
             if not isinstance(content, str):
                 self.close()
                 raise OllamaProtocolError("chat stream content must be a string")
+            raw_tool_calls = message.get("tool_calls", [])
+            if not isinstance(raw_tool_calls, list):
+                self.close()
+                raise OllamaProtocolError("chat stream tool_calls must be an array")
+            tool_calls: list[ChatToolCall] = []
+            try:
+                for position, raw_call in enumerate(raw_tool_calls):
+                    if not isinstance(raw_call, dict):
+                        raise ValueError("tool call must be an object")
+                    function = raw_call.get("function")
+                    if not isinstance(function, dict):
+                        raise ValueError("tool call function must be an object")
+                    name = function.get("name")
+                    arguments = function.get("arguments", {})
+                    index = function.get("index", position)
+                    if not isinstance(name, str) or not isinstance(arguments, dict):
+                        raise ValueError("tool call name and arguments are invalid")
+                    tool_calls.append(ChatToolCall(index, name, arguments))
+            except (TypeError, ValueError) as exc:
+                self.close()
+                raise OllamaProtocolError("chat stream contains an invalid tool call") from exc
             done = payload.get("done", False)
             if not isinstance(done, bool):
                 self.close()
@@ -151,6 +220,7 @@ class _ChatStream(Iterator[ChatEvent]):
                 done=done,
                 done_reason=payload.get("done_reason"),
                 metadata=metadata,
+                tool_calls=tuple(tool_calls),
             )
             if done:
                 self._finished = True
@@ -262,6 +332,7 @@ class OllamaClient:
         options: Mapping[str, Any] | None = None,
         keep_alive: str | int | None = None,
         think: bool = False,
+        tools: tuple[Mapping[str, Any], ...] | list[Mapping[str, Any]] | None = None,
     ) -> _ChatStream:
         if not model or not isinstance(model, str):
             raise ValueError("model must be a non-empty string")
@@ -271,10 +342,31 @@ class OllamaClient:
             raise TypeError("messages must contain ChatMessage values")
         if type(think) is not bool:
             raise TypeError("think must be a boolean")
+        if tools is not None and not all(isinstance(tool, Mapping) for tool in tools):
+            raise TypeError("tools must contain object definitions")
         payload: dict[str, Any] = {
             "model": model,
             "messages": [
-                {"role": message.role, "content": message.content}
+                {
+                    **{"role": message.role, "content": message.content},
+                    **({"tool_name": message.tool_name} if message.tool_name is not None else {}),
+                    **(
+                        {
+                            "tool_calls": [
+                                {
+                                    "type": "function",
+                                    "function": {
+                                        "index": call.index,
+                                        "name": call.name,
+                                        "arguments": _plain_json(call.arguments),
+                                    },
+                                }
+                                for call in message.tool_calls
+                            ]
+                        }
+                        if message.tool_calls else {}
+                    ),
+                }
                 for message in messages
             ],
             "stream": True,
@@ -284,4 +376,6 @@ class OllamaClient:
             payload["options"] = dict(options)
         if keep_alive is not None:
             payload["keep_alive"] = keep_alive
+        if tools is not None:
+            payload["tools"] = [_plain_json(tool) for tool in tools]
         return _ChatStream(self._open("/api/chat", payload=payload))

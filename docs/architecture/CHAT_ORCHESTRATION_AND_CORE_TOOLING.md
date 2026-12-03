@@ -11,6 +11,8 @@
 - Persists the user message before contacting the provider.
 - Builds explicit system/user/assistant history from the stored conversation, with a bounded history window.
 - Forwards model options and keep-alive configuration without inventing provider defaults.
+- Offers only the bounded calculator as a model-callable function and returns its result to Ollama for a final answer.
+- Limits a turn to three tool-call rounds and four calls per model response; unknown tool names are returned as errors and never dispatched.
 - Yields incremental provider events to the host.
 - Persists the assembled assistant reply only after a completion event.
 - Closes the provider stream when the iterator finishes, errors or is closed.
@@ -20,7 +22,7 @@ A failed provider start or interrupted stream leaves the user message in history
 
 ## First brokered capability: calculator
 
-`hlna.tools.CalculatorCapability` is a pure arithmetic operation. It parses Python expression syntax into an AST and evaluates only numeric constants, unary signs and a small allowlist of arithmetic operators. It never calls `eval`, executes code, accesses files, or performs network I/O.
+`hlna.tools.CalculatorCapability` is the only capability exposed to the first model tool loop. It is a pure arithmetic operation. It parses Python expression syntax into an AST and evaluates only numeric constants, unary signs and a small allowlist of arithmetic operators. It never calls `eval`, executes code, accesses files, or performs network I/O.
 
 Bounds:
 - 256-character expression limit
@@ -32,6 +34,10 @@ Bounds:
 Each invocation creates a host-owned `ActionRequest` with fixed tool ID, operation and READ risk, then routes execution through `CapabilityBroker.dispatch`. The host must install an exact policy rule for `calculator.evaluate`; no rule means default deny. Model output cannot set the request's risk level or bypass the broker.
 
 This is not a general-purpose Python evaluator and is not an OS sandbox. Shell, arbitrary code, filesystem access, plugins and MCP remain disabled.
+
+The model supplies only a proposed tool name and JSON arguments. The trusted chat service maps the one known name to the calculator adapter; the adapter constructs the `ActionRequest` and the broker applies policy and writes the audit event. Model output cannot choose a handler, policy effect, risk level or approval token. Tool-call/result messages are ephemeral provider context; only the completed user-facing assistant reply is persisted.
+
+Skills are not implemented yet. The next skills slice should be first-party, declarative guidance bound to an explicit list of stable tool IDs. It must not import or execute arbitrary files, expose approval minting, or bypass the capability broker.
 
 ## Validation
 

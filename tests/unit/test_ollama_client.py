@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from hlna.providers import (
     ChatMessage,
+    ChatToolCall,
     OllamaClient,
     OllamaProtocolError,
     OllamaServiceError,
@@ -17,6 +18,7 @@ class _Handler(BaseHTTPRequestHandler):
     chat_payload: dict | None = None
     malformed_stream = False
     fail_chat = False
+    chat_records: list[bytes] | None = None
 
     def log_message(self, *_: object) -> None:
         pass
@@ -66,7 +68,7 @@ class _Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
-        records = [
+        records = type(self).chat_records or [
             b'{"message":{"role":"assistant","content":"Hel"}}\n',
             b'{"message":{"role":"assistant","content":"lo"},"done":false}\n',
             b'{"message":{"role":"assistant","content":""},"done":true,"done_reason":"stop","eval_count":2}\n',
@@ -104,6 +106,7 @@ class OllamaClientTests(unittest.TestCase):
         _Handler.chat_payload = None
         _Handler.malformed_stream = False
         _Handler.fail_chat = False
+        _Handler.chat_records = None
         self.client = OllamaClient(self.base_url)
 
     def test_loopback_health_and_model_listing(self) -> None:
@@ -154,6 +157,47 @@ class OllamaClientTests(unittest.TestCase):
         ) as stream:
             list(stream)
         self.assertIs(_Handler.chat_payload["think"], True)
+
+    def test_chat_stream_round_trips_tool_calls_and_results(self) -> None:
+        _Handler.chat_records = [
+            b'{"message":{"role":"assistant","content":"","tool_calls":[{"type":"function","function":{"index":0,"name":"calculator_evaluate","arguments":{"expression":"6 * 7"}}}]},"done":true}\n',
+        ]
+        tool = {
+            "type": "function",
+            "function": {
+                "name": "calculator_evaluate",
+                "parameters": {"type": "object"},
+            },
+        }
+        call = ChatToolCall(0, "calculator_evaluate", {"expression": "6 * 7"})
+        messages = [
+            ChatMessage("user", "Calculate 6 * 7"),
+            ChatMessage("assistant", "", tool_calls=(call,)),
+            ChatMessage("tool", '{"result":42}', tool_name="calculator_evaluate"),
+        ]
+        with self.client.chat_stream(
+            "qwen3:latest", messages, tools=[tool]
+        ) as stream:
+            events = list(stream)
+
+        self.assertEqual(events[0].tool_calls, (call,))
+        self.assertEqual(_Handler.chat_payload["tools"], [tool])
+        self.assertEqual(
+            _Handler.chat_payload["messages"][1]["tool_calls"][0]["function"],
+            {
+                "index": 0,
+                "name": "calculator_evaluate",
+                "arguments": {"expression": "6 * 7"},
+            },
+        )
+        self.assertEqual(
+            _Handler.chat_payload["messages"][2],
+            {
+                "role": "tool",
+                "content": '{"result":42}',
+                "tool_name": "calculator_evaluate",
+            },
+        )
 
     def test_malformed_ndjson_fails_as_protocol_error(self) -> None:
         _Handler.malformed_stream = True

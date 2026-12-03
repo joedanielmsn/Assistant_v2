@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+import json
+import sqlite3
 import tempfile
 import threading
 import unittest
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import Mock
 
 from hlna.app import ChatStartRequest, HostConfig, HostRuntime
-from hlna.providers import ChatEvent, ModelSummary, VersionInfo
+from hlna.providers import ChatEvent, ChatToolCall, ModelSummary, VersionInfo
 from hlna.security import Effect, PolicyEngine, PolicyRule, Risk
 
 
@@ -82,6 +85,75 @@ class HostRuntimeTests(unittest.TestCase):
             [(item.role, item.content) for item in self.host.get_messages(conversation.id)],
             [("user", "Question"), ("assistant", "Reply")],
         )
+
+    def test_model_calculator_call_is_brokered_and_returns_to_the_model(self):
+        conversation = self.host.create_conversation()
+        self.client.chat_stream.side_effect = [
+            FakeStream([ChatEvent(tool_calls=(
+                ChatToolCall(0, "calculator_evaluate", {"expression": "6 * 7"}),
+            ), done=True)]),
+            FakeStream([ChatEvent(content="The result is 42."), ChatEvent(done=True)]),
+        ]
+
+        events = list(self.host.start_chat(
+            ChatStartRequest(conversation.id, "What is 6 * 7?", "installed-model")
+        ))
+
+        self.assertEqual([event.kind for event in events], ["delta", "completed"])
+        self.assertEqual(events[0].content, "The result is 42.")
+        self.assertEqual(self.client.chat_stream.call_count, 2)
+        first_request = self.client.chat_stream.call_args_list[0]
+        self.assertEqual(
+            first_request.kwargs["tools"][0]["function"]["name"],
+            "calculator_evaluate",
+        )
+        follow_up = self.client.chat_stream.call_args_list[1].args[1]
+        self.assertEqual(follow_up[-1].role, "tool")
+        self.assertEqual(json.loads(follow_up[-1].content), {"result": 42})
+        with closing(sqlite3.connect(Path(self.temp_dir.name) / "capability-audit.sqlite3")) as db:
+            event = db.execute(
+                "SELECT tool_id, operation, effect FROM capability_events"
+            ).fetchone()
+        self.assertEqual(event, ("calculator", "evaluate", "allow"))
+        self.assertEqual(
+            [(message.role, message.content) for message in self.host.get_messages(conversation.id)],
+            [("user", "What is 6 * 7?"), ("assistant", "The result is 42.")],
+        )
+
+    def test_model_tool_call_respects_a_blocked_capability_policy(self):
+        self.host.close()
+        restrictive = PolicyEngine([
+            PolicyRule(
+                "calculator", "evaluate", Effect.BLOCK, Risk.READ,
+                "Calculator use is disabled by test policy.",
+            )
+        ])
+        self.host = HostRuntime(
+            HostConfig(Path(self.temp_dir.name) / "restricted"),
+            policy=restrictive,
+            client=self.client,
+        )
+        conversation = self.host.create_conversation()
+        self.client.chat_stream.side_effect = [
+            FakeStream([ChatEvent(tool_calls=(
+                ChatToolCall(0, "calculator_evaluate", {"expression": "6 * 7"}),
+            ), done=True)]),
+            FakeStream([ChatEvent(content="The calculation is blocked."), ChatEvent(done=True)]),
+        ]
+
+        list(self.host.start_chat(
+            ChatStartRequest(conversation.id, "What is 6 * 7?", "installed-model")
+        ))
+
+        follow_up = self.client.chat_stream.call_args_list[1].args[1]
+        self.assertIn("Calculator use is disabled", follow_up[-1].content)
+        with closing(sqlite3.connect(
+            Path(self.temp_dir.name) / "restricted" / "capability-audit.sqlite3"
+        )) as db:
+            event = db.execute(
+                "SELECT tool_id, operation, effect FROM capability_events"
+            ).fetchone()
+        self.assertEqual(event, ("calculator", "evaluate", "block"))
 
     def test_active_profile_supplies_validated_inference_defaults(self):
         conversation = self.host.create_conversation()

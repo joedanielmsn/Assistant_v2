@@ -225,3 +225,13 @@ The Ollama adapter now supports the documented local generate endpoint with `kee
 ## Follow-up implementation — compact interactive Helena overlay
 
 The overlay now has a deliberately narrow, read-only profile view and uses the active profile's assigned, installed model. It can create/reuse a recent conversation in the shared SQLite store, send a text message, display streamed responses with speech-state animation, and stop its own active response. It cannot change profiles or model assignments. Microphone/listening remains off. A follow-up UI check should verify that concurrent desktop/overlay streams remain visually attributable and that the overlay's selected conversation semantics are clear.
+
+## Active engineering batch — HLNA-owned model tool loop
+
+The Ollama adapter now parses structured function calls and can round-trip assistant tool-call and tool-result messages. The trusted chat service offers only `calculator_evaluate`, dispatches it through the existing `CalculatorCapability` and `CapabilityBroker`, and bounds execution to three tool-call rounds and four calls per response. Unknown tool names are never executed. Tool calls/results remain ephemeral provider context; only the final user-facing reply is written to conversation history.
+
+Focused mocked-provider tests cover serialization, full tool-result round trip, audit logging, policy denial and rejection of unknown tool names. A one-shot host-level live smoke against the already-resident local model invoked the brokered calculator once, recorded an allowed audit event and returned `437`; this does not prove reliable tool selection or installed-UI integration. Perform a harmless installed-UI calculator request and confirm its audit event before treating live tool use as complete.
+
+### Next brain-feature slice — safe first-party skills
+
+Implement a small, versioned, declarative skill catalog after validating the tool loop. Skills may guide the model to use explicitly allowlisted stable tool IDs, but must not execute skill-provided code, load arbitrary filesystem prompts, mint approvals or bypass the broker. Keep skill provenance and activation visible; default to no third-party skill imports. Follow with read-only system-information tools only after they have typed schemas and exact broker policy coverage.

@@ -86,6 +86,7 @@ class HostRuntime:
         self.chat = ChatService(
             self.client, self.conversations,
             max_history_messages=config.max_history_messages,
+            calculator=self.calculator.evaluate,
         )
         self._workers = BackgroundChatRunner(
             max_concurrent=config.max_concurrent_chats,
