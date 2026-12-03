@@ -303,3 +303,10 @@ No user-side command is currently required. Ask for a product decision only if t
 - Do not add PyYAML or relax HLNA's isolated embedded Python flags to adopt it. Compare a maintained host-side Rust YAML parser with a strictly limited frontmatter format; never implement general YAML ad hoc.
 - Define skill manifest, provenance, metadata-only search, explicit install/review/enable, path-constrained references, and host-owned tool authorization before implementing file-backed skills.
 - Scripts remain disabled until a separate OS-isolation and approval design is complete.
+
+
+## Controlled learning implementation boundary
+
+- The pinned Row-Bot tests confirm its proposal lifecycle, including that a skill proposal does not mutate the skill library until explicitly approved and applied.
+- HLNA's first learning implementation should be evidence-backed and proposal-only: correction/preference/workflow evidence → reviewable proposal → preview/diff → direct approval → validated apply → verification/audit/rollback.
+- Generating a proposal must never mutate durable state. Skill proposals remain deferred until file-backed skill packages and trust/tool authority separation are implemented.
