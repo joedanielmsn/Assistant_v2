@@ -45,7 +45,10 @@ void listen<{ stream_id: string }>("hlna://chat-started", event => {
 void listen<StreamEvent>("hlna://chat-event", event => {
   const update = event.payload;
   if (activeStreamId && update.stream_id !== activeStreamId) return;
-  if (!activeStreamId) activeStreamId = update.stream_id;
+  if (!activeStreamId) {
+    activeStreamId = update.stream_id;
+    responseNode.textContent = "";
+  }
   if (update.kind === "delta") {
     orbital.classList.add("speaking");
     statusNode.textContent = "Speaking";
