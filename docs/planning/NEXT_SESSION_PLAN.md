@@ -232,3 +232,24 @@ The next highest-value work is to convert the static module map into reproducibl
 5. Do not import upstream application code yet. Do not spend time on broad build/test cycles; only run targeted graph/probe/manifest checks needed to decide whether a narrow source extraction is viable.
 
 **Current gate:** source adoption remains blocked. The static audit supports a thin HLNA-owned core; it does not yet establish exact import isolation, legal clearance, or a working runtime.
+
+
+## Engineering execution checkpoint — static import graph tooling (3 December 2026)
+
+A repository script now exists at `scripts/analyze_python_import_graph.py`. It uses Python's AST parser and does not import or execute Row-Bot modules. It indexes the pinned source tree, records import edges with source line and lexical scope, marks imports inside conditional/try blocks, resolves internal package modules, computes transitive closures for the nine audit roots, and records external top-level import names plus any installed-environment distribution mapping.
+
+After syncing the integration branch and confirming the submodule is initialized at the pinned commit, run:
+
+```powershell
+py -3.13 .\scripts\analyze_python_import_graph.py
+```
+
+Expected outputs:
+- `artifacts/import-graph/row-bot-import-graph.json`
+- `artifacts/import-graph/row-bot-import-graph.md`
+
+The script is static analysis only. Review parse errors and ambiguous relative imports; do not treat the report as proof of clean importability or runtime dependency closure. For useful distribution mapping, run it from the intended clean audit environment and reconcile names against the pinned lockfiles.
+
+Then proceed to the isolated import probes for the smallest candidate modules, in a fresh environment. Do not install Row-Bot's full extras just to make imports pass. Keep each probe separate so failures identify missing dependencies rather than being masked by a broad environment.
+
+The staged-payload provenance manifest remains the next parallel task. It should be report-only first, hash actual staged files, and fail only when switched to release-validation mode. No upstream application code has been imported, built, or runtime-tested by adding this static analysis script.
