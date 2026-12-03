@@ -11,7 +11,7 @@ import sqlite3
 import threading
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -40,8 +40,13 @@ class Message:
     sequence: int
 
 
-def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+def _utc_now(*, after: str | None = None) -> str:
+    now = datetime.now(timezone.utc)
+    if after is not None:
+        previous = datetime.fromisoformat(after)
+        if now <= previous:
+            now = previous + timedelta(microseconds=1)
+    return now.isoformat(timespec="microseconds")
 
 
 def _validate_identifier(value: str, field: str) -> str:
@@ -58,7 +63,9 @@ class SQLiteConversationStore:
         if not raw_path:
             raise ValueError("database_path must not be empty")
         if raw_path != ":memory:":
-            Path(raw_path).expanduser().resolve().parent.mkdir(parents=True, exist_ok=True)
+            expanded_path = Path(raw_path).expanduser()
+            expanded_path.parent.mkdir(parents=True, exist_ok=True)
+            raw_path = str(expanded_path)
         self._lock = threading.RLock()
         self._closed = False
         self._connection = sqlite3.connect(
@@ -159,16 +166,16 @@ class SQLiteConversationStore:
         if not content.strip():
             raise ValueError("content must not be empty")
         msg_id = _validate_identifier(message_id or str(uuid.uuid4()), "message_id")
-        now = _utc_now()
         with self._lock:
             self._ensure_open()
             try:
                 self._connection.execute("BEGIN IMMEDIATE")
-                exists = self._connection.execute(
-                    "SELECT 1 FROM conversations WHERE id = ?", (identifier,)
+                existing = self._connection.execute(
+                    "SELECT updated_at FROM conversations WHERE id = ?", (identifier,)
                 ).fetchone()
-                if exists is None:
+                if existing is None:
                     raise ConversationNotFoundError(identifier)
+                now = _utc_now(after=existing["updated_at"])
                 cursor = self._connection.execute(
                     """
                     INSERT INTO messages (id, conversation_id, role, content, created_at)
