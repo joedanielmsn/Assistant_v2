@@ -13,6 +13,10 @@ root.innerHTML = `
     <aside class="sidebar glass">
       <div class="brand"><span class="brand-mark">H</span><div><strong>HLNA</strong><small>Personal intelligence</small></div></div>
       <nav><button class="nav active">◈ &nbsp; Chat</button><button class="nav" disabled>◇ &nbsp; Memory</button><button class="nav" disabled>✧ &nbsp; Skills</button><button class="nav" disabled>◷ &nbsp; Activity</button><button class="nav" disabled>⚙ &nbsp; Settings</button></nav>
+      <section class="conversation-history" aria-label="Recent conversations">
+        <div class="history-heading"><span class="eyebrow">RECENT CONVERSATIONS</span></div>
+        <div id="conversation-list" class="conversation-list" aria-label="Conversation history"></div>
+      </section>
       <div class="sidebar-foot"><span class="pulse"></span><span id="backend-state">Connecting to shared core…</span></div>
     </aside>
     <main class="workspace">
@@ -39,6 +43,7 @@ const cancelButton = document.querySelector<HTMLButtonElement>("#cancel")!;
 const modelSelect = document.querySelector<HTMLSelectElement>("#model")!;
 let activeConversation: string | null = null;
 let activeStream: string | null = null;
+let cachedConversations: Conversation[] = [];
 let sending = false;
 
 function status(message: string) { statusNode.textContent = message; }
@@ -47,6 +52,7 @@ function setSending(value: boolean) {
   input.disabled = value || !activeConversation;
   sendButton.disabled = value || !activeConversation || !modelSelect.value;
   cancelButton.hidden = !value;
+  renderConversationList(cachedConversations);
 }
 function addMessage(role: string, content: string) {
   const article = document.createElement("article");
@@ -81,12 +87,50 @@ async function loadMessages() {
   });
   renderMessages(items);
 }
+function renderConversationList(items: Conversation[]) {
+  const list = document.querySelector<HTMLDivElement>("#conversation-list");
+  if (!list) return;
+  list.replaceChildren();
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.className = "history-empty muted";
+    empty.textContent = "Your recent conversations will appear here.";
+    list.append(empty);
+    return;
+  }
+  for (const item of items) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "conversation-item";
+    button.textContent = item.title?.trim() || "Untitled conversation";
+    button.title = button.textContent;
+    button.disabled = sending;
+    if (item.id === activeConversation) button.setAttribute("aria-current", "page");
+    button.addEventListener("click", async () => {
+      if (sending || item.id === activeConversation) return;
+      const previousConversation = activeConversation;
+      activeConversation = item.id;
+      renderConversationList(cachedConversations);
+      status("Loading conversation…");
+      try {
+        await loadMessages();
+        status("Conversation loaded.");
+      } catch (error) {
+        activeConversation = previousConversation;
+        status(`Unable to load conversation: ${String(error)}`);
+      } finally {
+        setSending(false);
+      }
+    });
+    list.append(button);
+  }
+}
 async function loadConversations() {
   const items = await invoke<Conversation[]>("host_request", {
     command: "conversations.list", payload: { limit: 30 }
   });
-  const list = document.querySelector<HTMLDivElement>("#conversation-list");
-  if (list) list.replaceChildren();
+  cachedConversations = items;
+  renderConversationList(items);
   return items;
 }
 async function createConversation() {
@@ -95,6 +139,11 @@ async function createConversation() {
   });
   activeConversation = item.id;
   await loadMessages();
+  try {
+    await loadConversations();
+  } catch (error) {
+    status(`Conversation created, but history could not refresh: ${String(error)}`);
+  }
   input.disabled = false;
   input.focus();
   return item;
@@ -148,7 +197,12 @@ async function pollStream(streamId: string) {
   }
   activeStream = null;
   setSending(false);
-  try { await loadMessages(); } catch (error) { status(String(error)); }
+  try {
+    await loadMessages();
+    await loadConversations();
+  } catch (error) {
+    status(`Unable to refresh conversation: ${String(error)}`);
+  }
 }
 async function sendMessage(content: string) {
   if (sending || !content.trim()) return false;

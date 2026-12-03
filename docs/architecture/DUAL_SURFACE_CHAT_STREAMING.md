@@ -11,6 +11,8 @@ The desktop window is the primary stream consumer. It starts a stream with chat.
 ## UI behavior
 
 - Desktop loads local Ollama models and recent conversations, creates a conversation when none exists, loads persisted messages, and supports sending and cancelling a response.
+- The sidebar renders the 30 most recently active conversations. Selecting an item loads its persisted messages; selection is disabled while a response is streaming to avoid switching the active transcript mid-stream.
+- The recent-conversation list refreshes after new conversations and completed responses.
 - Message content is inserted as text, not interpreted as HTML.
 - If starting a message fails, the desktop restores the unsent draft instead of silently discarding it.
 - Overlay remains a separate compact, always-on-top Tauri window. Its top strip is a drag region; Hide and Open Desktop remain explicit actions.

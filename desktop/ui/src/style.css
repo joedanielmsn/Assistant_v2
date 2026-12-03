@@ -22,6 +22,13 @@ button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2p
 nav { display: grid; gap: 8px; }
 .nav { text-align: left; border-color: transparent; background: transparent; color: #9bb6c6; }
 .nav.active { color: #dffaff; background: #1a60724d; border-color: #61d7ec55; }
+.conversation-history { display: flex; flex: 1; flex-direction: column; min-height: 0; margin-top: 26px; }
+.history-heading { padding: 0 7px 10px; }
+.conversation-list { display: grid; align-content: start; gap: 5px; min-height: 0; overflow-y: auto; padding-right: 3px; }
+.conversation-item { width: 100%; overflow: hidden; padding: 10px 11px; border-color: transparent; background: transparent; color: #9bb6c6; text-align: left; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.conversation-item:hover:not(:disabled) { background: #173b4a88; border-color: #61d7ec33; color: #dffaff; }
+.conversation-item[aria-current="page"] { background: #1a60724d; border-color: #61d7ec55; color: #e4fbff; }
+.history-empty { margin: 6px 7px; font-size: 11px; line-height: 1.5; }
 .sidebar-foot { margin-top: auto; display: flex; align-items: center; gap: 9px; color: #8ca8b8; font-size: 12px; padding: 12px 5px; }
 .pulse { width: 7px; height: 7px; border-radius: 50%; background: #d69c5c; box-shadow: 0 0 12px currentColor; }
 .online { color: #70e5c0 !important; }
