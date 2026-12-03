@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock
 
-from hlna.app import HostConfig, HostRuntime
+from hlna.app import ChatStartRequest, HostConfig, HostRuntime
 from hlna.providers import ChatEvent, ModelSummary, VersionInfo
 from hlna.security import Effect, PolicyEngine, PolicyRule, Risk
 
@@ -54,8 +54,11 @@ class HostRuntimeTests(unittest.TestCase):
         stream = FakeStream([ChatEvent(content="Reply", done=True)])
         self.client.chat_stream.return_value = stream
 
-        events = list(self.host.stream_reply(conversation.id, "Question", "model"))
-        self.assertEqual(events[0].content, "Reply")
+        handle = self.host.start_chat(
+            ChatStartRequest(conversation.id, "Question", "model")
+        )
+        events = list(handle)
+        self.assertEqual([event.kind for event in events], ["completed"])
         self.assertTrue(stream.closed)
         self.assertEqual(
             [(item.role, item.content) for item in self.host.get_messages(conversation.id)],
