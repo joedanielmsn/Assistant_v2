@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from dataclasses import asdict
 from typing import Any
 
@@ -13,6 +14,7 @@ from hlna.app.host import HostRuntime
 MAX_REQUEST_BYTES = 1024 * 1024
 MAX_TEXT_BYTES = 64 * 1024
 MAX_EVENT_WAIT_SECONDS = 25.0
+MAX_RETAINED_STREAMS = 64
 
 
 class IpcProtocolError(ValueError):
@@ -25,10 +27,14 @@ class IpcCommandRouter:
     def __init__(self, host: HostRuntime) -> None:
         self._host = host
         self._streams: dict[str, Any] = {}
+        self._stream_lock = threading.RLock()
 
     def dispatch_json(self, raw: str | bytes) -> str:
         if isinstance(raw, str):
-            encoded = raw.encode("utf-8")
+            try:
+                encoded = raw.encode("utf-8")
+            except UnicodeEncodeError:
+                return json.dumps(self._error(None, "invalid_request", "IPC request is not valid UTF-8 text"))
         elif isinstance(raw, bytes):
             encoded = raw
         else:
@@ -43,7 +49,7 @@ class IpcCommandRouter:
                     parse_constant=self._reject_constant,
                 )
                 response = self.dispatch(request)
-            except (UnicodeDecodeError, json.JSONDecodeError, IpcProtocolError, ValueError, TypeError) as exc:
+            except (UnicodeDecodeError, json.JSONDecodeError, IpcProtocolError, ValueError, TypeError, RecursionError) as exc:
                 response = self._error(None, "invalid_request", str(exc)[:300])
         return json.dumps(response, ensure_ascii=False, allow_nan=False)
 
@@ -65,6 +71,8 @@ class IpcCommandRouter:
             return {"contract_version": 1, "request_id": request_id, "ok": True, "result": result}
         except TimeoutError:
             return self._error(request_id, "timeout", "No event became available before the requested timeout.")
+        except StopIteration:
+            return self._error(request_id, "stream_ended", "The stream's terminal event has already been consumed.")
         except (KeyError, LookupError) as exc:
             return self._error(request_id, "not_found", str(exc)[:300])
         except (ValueError, TypeError, PermissionError) as exc:
@@ -115,7 +123,11 @@ class IpcCommandRouter:
                 keep_alive=payload.get("keep_alive"),
             )
             handle = self._host.start_chat(request)
-            self._streams[handle.stream_id] = handle
+            with self._stream_lock:
+                if len(self._streams) >= MAX_RETAINED_STREAMS:
+                    handle.cancel()
+                    raise IpcProtocolError("too many retained chat streams; consume or cancel existing streams")
+                self._streams[handle.stream_id] = handle
             return {"stream_id": handle.stream_id}
         if command == "chat.cancel":
             self._fields(payload, {"stream_id"})
@@ -127,13 +139,16 @@ class IpcCommandRouter:
             timeout = payload.get("timeout", 1.0)
             if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not 0 <= timeout <= MAX_EVENT_WAIT_SECONDS:
                 raise IpcProtocolError("timeout must be between 0 and 25 seconds")
-            handle = self._streams.get(stream_id)
+            with self._stream_lock:
+                handle = self._streams.get(stream_id)
             if handle is None:
                 raise KeyError("unknown stream_id")
             event = handle.get(timeout=float(timeout))
             result = event.to_dict()
             if event.kind in {"completed", "cancelled", "error"}:
-                self._streams.pop(stream_id, None)
+                with self._stream_lock:
+                    if self._streams.get(stream_id) is handle:
+                        self._streams.pop(stream_id, None)
             return result
         if command == "calculator.evaluate":
             self._fields(payload, {"expression"})

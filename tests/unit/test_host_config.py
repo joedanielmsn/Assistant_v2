@@ -70,6 +70,17 @@ class HostConfigStoreTests(unittest.TestCase):
         with self.assertRaises(HostConfigError):
             self.store.load(self.defaults)
 
+    def test_non_finite_numeric_values_are_rejected(self):
+        self.path.write_text(
+            '{"schema_version":1,"ollama_base_url":"http://127.0.0.1:11434",'
+            '"provider_timeout":NaN,"max_history_messages":500,'
+            '"max_concurrent_chats":2,"stream_queue_capacity":64,"shutdown_timeout":5}'
+        )
+        with self.assertRaises(HostConfigError):
+            self.store.load(self.defaults)
+        with self.assertRaises(ValueError):
+            HostConfig(self.defaults.data_dir, provider_timeout=float("inf"))
+
     def test_duplicate_keys_and_future_schema_are_rejected(self):
         self.path.write_text('{"schema_version":1,"schema_version":1}')
         with self.assertRaises(HostConfigError):

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import threading
 from dataclasses import dataclass
 from pathlib import Path
@@ -29,7 +30,7 @@ class HostConfig:
     shutdown_timeout: float = 5.0
 
     def __post_init__(self) -> None:
-        if isinstance(self.provider_timeout, bool) or not isinstance(self.provider_timeout, (int, float)) or self.provider_timeout <= 0:
+        if isinstance(self.provider_timeout, bool) or not isinstance(self.provider_timeout, (int, float)) or not math.isfinite(self.provider_timeout) or self.provider_timeout <= 0:
             raise ValueError("provider_timeout must be positive")
         if type(self.max_history_messages) is not int or not 1 <= self.max_history_messages <= 5000:
             raise ValueError("max_history_messages must be an integer between 1 and 5000")
@@ -37,7 +38,7 @@ class HostConfig:
             raise ValueError("max_concurrent_chats must be an integer between 1 and 16")
         if type(self.stream_queue_capacity) is not int or not 1 <= self.stream_queue_capacity <= 4096:
             raise ValueError("stream_queue_capacity must be an integer between 1 and 4096")
-        if isinstance(self.shutdown_timeout, bool) or not isinstance(self.shutdown_timeout, (int, float)) or self.shutdown_timeout < 0:
+        if isinstance(self.shutdown_timeout, bool) or not isinstance(self.shutdown_timeout, (int, float)) or not math.isfinite(self.shutdown_timeout) or self.shutdown_timeout < 0:
             raise ValueError("shutdown_timeout must be a non-negative number")
 
 

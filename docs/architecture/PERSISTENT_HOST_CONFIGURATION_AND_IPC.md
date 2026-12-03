@@ -27,7 +27,7 @@ The store:
 - `command`: allowlisted command name
 - `payload`: command-specific object
 
-Responses carry the contract version, request ID, success flag and result or structured error. Duplicate JSON keys, unknown envelope/payload fields, unsupported versions, non-finite numbers and requests over 1 MiB are rejected. User text and model names have independent byte limits.
+Responses carry the contract version, request ID, success flag and result or structured error. Duplicate JSON keys, unknown envelope/payload fields, unsupported versions, non-finite numbers and requests over 1 MiB are rejected. User text and model names have independent byte limits. The router retains at most 64 stream handles and protects its registry against concurrent command dispatch; callers should consume terminal events to release entries.
 
 ## Allowlisted commands
 

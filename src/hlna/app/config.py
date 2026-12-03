@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import tempfile
 from dataclasses import dataclass
@@ -182,8 +183,8 @@ class HostConfigStore:
             raise HostConfigError("ollama_base_url must be a loopback origin without credentials or paths")
         for key in ("provider_timeout", "shutdown_timeout"):
             value = values[key]
-            if isinstance(value, bool) or not isinstance(value, (int, float)):
-                raise HostConfigError(f"{key} must be numeric")
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                raise HostConfigError(f"{key} must be a finite number")
         for key in ("max_history_messages", "max_concurrent_chats", "stream_queue_capacity"):
             if type(values[key]) is not int:
                 raise HostConfigError(f"{key} must be an integer")

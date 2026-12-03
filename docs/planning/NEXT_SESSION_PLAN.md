@@ -2,21 +2,21 @@
 
 **Repository:** `joedanielmsn/Assistant_v2`  
 **Working branch:** `integration/row-bot-v5.4.0`  
-**Latest verified commit before this batch:** `d01c8826acc0cd8e657fa9cc19dc65fa8fcbe72f`
+**Latest milestone commit:** persistent settings and IPC command boundary (CI validation in progress).
 
-## Implemented; awaiting CI
+## Implemented; awaiting final CI rerun
 
 - Default-deny capability broker and audit sink.
 - Loopback-only Ollama REST adapter, SQLite conversation persistence and chat orchestration.
 - Host composition root, bounded background streaming, cooperative cancellation and safe deferred shutdown.
 - Versioned request/event contracts.
-- Persistent non-secret host preferences with schema migration and atomic replacement.
-- Strict transport-neutral IPC command router with an explicit command allowlist, envelope/version checks, payload limits and structured errors.
-- Mocked tests for configuration migration, malformed settings, IPC validation, command behavior and chat event polling.
+- Persistent non-secret host preferences with schema versioning, schema-0 migration, strict validation and atomic replacement.
+- Strict transport-neutral IPC command router with explicit allowlist, envelope/version checks, duplicate-key rejection, request and text limits, bounded stream registry and structured errors.
+- Mocked tests for settings round trips/migration, malformed settings, IPC validation, command behavior, event polling, timeouts and invalid Unicode.
 
 ## Current validation
 
-GitHub Actions is configured to run the complete Python 3.13 suite on Windows and Linux for both project branches. The previous milestone passed 52/52 on both platforms. This milestone adds eight configuration tests and six IPC tests; CI is the validation gate.
+The prior run passed 66/66 tests on Windows and Linux. Final review added one settings numeric-boundary test and one invalid-Unicode IPC test; the next CI run should execute **68 tests** on each platform.
 
 ## Next milestone
 

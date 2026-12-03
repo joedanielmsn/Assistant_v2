@@ -106,6 +106,11 @@ class IpcCommandRouterTests(unittest.TestCase):
         oversized = json.loads(self.router.dispatch_json(" " * (1024 * 1024 + 1)))
         self.assertEqual(oversized["error"]["code"], "request_too_large")
 
+    def test_invalid_unicode_text_is_rejected_without_raising(self):
+        response = json.loads(self.router.dispatch_json("\ud800"))
+        self.assertFalse(response["ok"])
+        self.assertEqual(response["error"]["code"], "invalid_request")
+
     def test_unknown_conversation_and_invalid_expression_return_errors(self):
         missing = self.call("conversations.messages", {"conversation_id": "missing"})
         self.assertFalse(missing["ok"])
