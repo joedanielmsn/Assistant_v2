@@ -67,9 +67,13 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         # Deliberately split writes: the client must parse by line, not socket chunk.
-        for part in (body[:17], body[17:43], body[43:]):
-            self.wfile.write(part)
-            self.wfile.flush()
+        try:
+            for part in (body[:17], body[17:43], body[43:]):
+                self.wfile.write(part)
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+            # Early client close is an intentional behavior under test.
+            pass
 
 
 class OllamaClientTests(unittest.TestCase):
@@ -139,7 +143,7 @@ class OllamaClientTests(unittest.TestCase):
             next(stream)
 
     def test_remote_hosts_are_rejected_by_default(self) -> None:
-        with self.assertRaisesRegex(ValueError, "loopback"):
+        with self.assertRaisesRegex(ValueError, "remote Ollama hosts"):
             OllamaClient("http://192.0.2.10:11434")
 
     def test_invalid_message_role_is_rejected(self) -> None:
