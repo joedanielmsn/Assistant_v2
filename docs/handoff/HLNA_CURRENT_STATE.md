@@ -96,3 +96,12 @@ The PowerShell runtime packager is subject to the machine's script execution pol
 - Hermes memory provider manager offers bounded provider/prefetch/egress patterns; Row-Bot memory evolution offers evidence/provenance/confidence/review concepts. Neither full subsystem is suitable as a drop-in.
 - Recommended HLNA learning path: user-approved structured preferences and workflow episodes, local FTS5 retrieval first, review/edit/forget, feedback-based adaptation without mandatory fine-tuning.
 - Detailed comparison is in audit section 28. No memory or skill runtime implementation/dependencies were changed.
+
+
+## Agent loop and registry source review
+
+- Hermes conversation loop is feature-rich but tightly coupled to Hermes provider/session/prompt/compaction/plugin layers; do not transplant it.
+- Hermes registry contributes useful declarative tool metadata, availability, timeout/result caps and discovery-test patterns; avoid import-time registration.
+- Row-Bot registry contributes fail-closed configuration, atomic revision-checked persistence and passive catalog snapshots.
+- Row-Bot durable orchestration is a future donor for event/state-machine patterns, but multi-agent execution is deferred.
+- No runtime code or dependencies changed. Full analysis: research audit section 29.
