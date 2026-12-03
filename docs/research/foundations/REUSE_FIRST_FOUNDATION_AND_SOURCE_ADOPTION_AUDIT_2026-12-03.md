@@ -788,3 +788,58 @@ Before production adoption:
 8. Keep a deterministic fallback and test it independently.
 
 **Decision:** FTS5 remains the preferred first experiment because it can share the existing SQLite runtime and does not require another model or database. It is not approved for production schema yet. The current conversation store remains unchanged until the packaged-runtime probe and migration tests pass.
+
+
+## 21. Rust Agent Skills parser candidate — pinned source review
+
+### Candidate inspected
+
+- Project: `aussierobots/turul-agent-skills`
+- Crate: `turul-agent-skills` v0.1.4
+- Inspected source revision: `104bc8d5c5d1540a221e010b4c77e7609311d41a` (16 November 2026)
+- Repository declares MIT OR Apache-2.0; the crate has no runtime, network or LLM dependency according to its documentation.
+- Runtime dependencies in the pinned manifest: `unicode-normalization`, `unicode-properties`, `saphyr-parser`, and `thiserror`. It does not depend on Serde/YAML Serde, PyYAML, Tokio, or a model SDK.
+- Workspace MSRV: Rust 1.94. This must be checked against HLNA's pinned CI/build toolchain before adoption.
+
+### What it does well
+
+- Implements the Agent Skills `SKILL.md` format in Rust, with a custom restricted YAML-frontmatter parser over `saphyr-parser`.
+- Enforces a strict schema for standard fields while preserving runtime-specific extension fields for lenient loading.
+- Explicitly rejects YAML anchors, tags, aliases, flow collections and multiple documents; nesting depth is capped at 64.
+- Has bounded directory discovery: depth 6 and at most 2,000 directories per scope; skips `.git` and `node_modules`.
+- Directory discovery checks canonical paths and refuses to follow directory symlinks that resolve outside the configured scope.
+- Provides strict validation and lenient loading separately, structured diagnostics, deterministic name collision handling, metadata catalog rendering, and progressive activation.
+- Bundled file listing is sorted and lists symlinks without following them; activation only lists resource names and does not open or execute scripts.
+- The project reports conformance fixtures ported from the `skills-ref` reference implementation and documents known divergences.
+
+### Gaps and security caveats found in source
+
+- The inspected `read_and_parse` path uses `fs::read_to_string` without a maximum `SKILL.md` byte size. The directory scan is bounded by directory count/depth, but individual files and aggregate skill count/bytes are not fully bounded by those limits.
+- `find_skill_md` checks whether the candidate file exists and then reads it; the normal file read follows a symlink. The discovery walk's outside-root directory-symlink check does not by itself prove that a `SKILL.md` file symlink is contained.
+- Bundled-file enumeration is intentionally recursive and uncapped; the separate activation presentation caps the number of resource names, but callers of the full listing API still need their own limits.
+- The library does not enforce HLNA's permissions. Its `allowed-tools` field is an experimental format field and must be treated as descriptive/untrusted metadata, never as an authorization grant.
+- The repository is very new (created 6 November 2026, last pushed 16 November at the inspected revision) and has very low public adoption. The code is promising but not yet a proven mature dependency.
+- The project has dual MIT/Apache licensing, but the precise crate package and transitive licence closure still need the normal licence audit.
+
+### Comparison against other parser candidates
+
+| Candidate | Strength | Blocking concern | Current disposition |
+|---|---|---|---|
+| Row-Bot `skills.py` | Proven package lifecycle and parser semantics | Python/PyYAML import conflicts with isolated `-I -S` sidecar; coupled to Row-Bot | Reuse format/patterns only |
+| Govcraft `agent-skills` 0.4.0 | Typed API, spec validation, small API surface | Depends on `serde_yml 0.0.12`; directory loader reads unbounded files and does not establish path containment | Do not adopt as-is |
+| Cersei `cersei-skills` 0.2.6 | Skill registry/parser and typed metadata | Depends on deprecated `serde_yaml 0.9`, broader dependencies and Cersei SDK contracts | Reject for HLNA baseline |
+| Aussie Robots `turul-agent-skills` 0.1.4 | Small Rust-only runtime closure, bounded discovery, custom restricted parser, symlink-aware directory traversal | Very new; no per-file byte cap; skill-file symlink handling needs a wrapper/fix; Rust 1.94 MSRV | Best current prototype candidate, not yet approved |
+| Direct `serde-saphyr` | Maintained Serde YAML parser with configurable parsing budgets | Larger general-purpose YAML surface and dependency closure; still needs HLNA-specific frontmatter/path/lifecycle logic | Keep as alternative if custom subset proves incompatible |
+
+### Recommended proof-of-fit
+
+The next practical parser prototype should evaluate `turul-agent-skills` behind an HLNA-owned wrapper, without granting it control over the skill roots or execution policy:
+1. Confirm Rust 1.94 compatibility with the actual CI and packaged Windows toolchain.
+2. Add an HLNA file-size cap before handing bytes to the parser; cap total discovered skills and total metadata bytes in addition to directory count/depth.
+3. Resolve and verify every `SKILL.md` and referenced file against the canonical package root, reject symlink escapes (including a symlinked `SKILL.md`), and avoid time-of-check/time-of-use path races where practical.
+4. Disable all script execution and treat every listed `allowed-tools` value as inert metadata.
+5. Compare its parser behavior against the Agent Skills specification and upstream fixtures, especially YAML scalar typing, multiline descriptions, duplicate keys, Unicode names, unknown extension fields and Windows paths.
+6. Build a minimal integration test that returns typed skill metadata to the existing Python sidecar through the established host boundary; do not let the UI or parser invoke tools.
+7. Measure build/dependency size and runtime parse/discovery cost with a representative skill set.
+
+**Decision:** `turul-agent-skills` is now the leading small-parser prototype candidate, not an approved dependency. The parser should remain a host-side metadata reader; HLNA owns install/review/enable state, provenance, capability authorization, instruction loading policy, and all execution.
