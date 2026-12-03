@@ -120,8 +120,8 @@ async function pollStream(streamId: string) {
   }
 }
 
-async function sendMessage(content: string) {
-  if (sending || !content.trim() || !assignedModel || !conversationId) return;
+async function sendMessage(content: string): Promise<boolean> {
+  if (sending || !content.trim() || !assignedModel || !conversationId) return false;
   setSending(true);
   responseNode.textContent = "";
   statusNode.textContent = "Thinking";
@@ -133,9 +133,11 @@ async function sendMessage(content: string) {
     activeStreamId = result.stream_id;
     ownedStreamId = result.stream_id;
     void pollStream(result.stream_id);
+    return true;
   } catch (error) {
     setSending(false);
     statusNode.textContent = `Unable to send: ${String(error)}`;
+    return false;
   }
 }
 
@@ -160,8 +162,11 @@ void listen<StreamEvent>("hlna://chat-event", event => {
   } else {
     orbital.classList.remove("speaking");
     statusNode.textContent = update.kind === "completed" ? "Present · Ready" : update.kind === "cancelled" ? "Response stopped" : (update.error_message || "Something went wrong");
-    activeStreamId = null;
-    setSending(false);
+    if (activeStreamId === update.stream_id) activeStreamId = null;
+    if (ownedStreamId === update.stream_id) {
+      ownedStreamId = null;
+      setSending(false);
+    }
   }
 }).catch(() => { statusNode.textContent = "Live updates unavailable"; });
 
@@ -171,8 +176,9 @@ composer.addEventListener("submit", event => {
   if (!content.trim() || sending) return;
   input.value = "";
   sendButton.disabled = true;
-  void sendMessage(content).then(() => {
-    if (!sending && !input.value) input.value = content;
+  void sendMessage(content).then(sent => {
+    if (!sent && !input.value) input.value = content;
+    sendButton.disabled = sending || !assignedModel || !conversationId || !input.value.trim();
   });
 });
 input.addEventListener("input", () => {
@@ -185,10 +191,10 @@ input.addEventListener("keydown", event => {
   }
 });
 stopButton.addEventListener("click", async () => {
-  if (!activeStreamId) return;
+  if (!ownedStreamId) return;
   stopButton.disabled = true;
   try {
-    await invoke("host_request", { command: "chat.cancel", payload: { stream_id: activeStreamId } });
+    await invoke("host_request", { command: "chat.cancel", payload: { stream_id: ownedStreamId } });
     statusNode.textContent = "Stopping response…";
   } catch (error) {
     statusNode.textContent = String(error);
