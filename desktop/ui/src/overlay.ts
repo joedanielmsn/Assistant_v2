@@ -209,4 +209,7 @@ document.querySelector("#desktop")?.addEventListener("click", () => {
 document.querySelector("#hide")?.addEventListener("click", () => {
   void invoke("hide_self");
 });
+void listen("hlna://profile-changed", () => {
+  void refresh();
+}).catch(() => { statusNode.textContent = "Profile updates unavailable"; });
 void refresh();
