@@ -9,8 +9,18 @@ use std::{
 
 fn main() {
     let mut args = env::args_os().skip(1);
-    assert_eq!(args.next().expect("flag"), "--data-dir");
-    let mode = args.next().expect("data-dir").to_string_lossy().to_string();
+    let mut mode = String::new();
+    while let Some(argument) = args.next() {
+        if argument == "--fixture-mode" {
+            mode.push_str(&args.next().expect("fixture mode").to_string_lossy());
+        } else if argument == "--data-dir" {
+            let data_dir = args.next().expect("data directory");
+            mode.push_str(&data_dir.to_string_lossy());
+            break;
+        } else {
+            panic!("unexpected fixture argument: {argument:?}");
+        }
+    }
 
     if mode.contains("slow-ready") {
         thread::sleep(Duration::from_secs(2));

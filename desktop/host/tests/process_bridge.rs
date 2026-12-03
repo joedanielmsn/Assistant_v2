@@ -3,6 +3,7 @@ use serde_json::json;
 use std::{
     fs,
     path::PathBuf,
+    ffi::OsString,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
@@ -82,6 +83,23 @@ fn enforces_outbound_frame_limit_before_writing() {
     let mut client = SidecarClient::spawn(fixture(), &data, Duration::from_secs(3)).expect("spawn");
     let payload = json!({"text":"x".repeat(MAX_FRAME_BYTES)});
     assert!(client.request("large", payload, Duration::from_secs(1)).is_err());
+    assert!(!client.shutdown(Duration::from_secs(2)).expect("shutdown"));
+    let _ = fs::remove_dir_all(data);
+}
+
+#[test]
+fn spawn_with_args_passes_only_trusted_host_arguments() {
+    let data = temp_dir("fixed-args");
+    let args = vec![
+        OsString::from("--fixture-mode"),
+        OsString::from("argument-proof"),
+    ];
+    let client = SidecarClient::spawn_with_args(
+        fixture(),
+        &args,
+        &data,
+        Duration::from_secs(3),
+    ).expect("spawn with host arguments");
     assert!(!client.shutdown(Duration::from_secs(2)).expect("shutdown"));
     let _ = fs::remove_dir_all(data);
 }

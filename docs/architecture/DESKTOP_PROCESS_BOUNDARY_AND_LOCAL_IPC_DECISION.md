@@ -213,3 +213,32 @@ Do not add PyInstaller to the runtime dependency set merely to satisfy Tauri's w
 
 **Decision:** CPython embeddable distribution is the preferred Windows-first proof; PyInstaller is retained as a measured fallback.  
 **Not yet done:** no runtime archive downloaded, no hash pinned, no staging script, no executable bundle, no installer, no packaged-process test, no startup/size benchmark and no fresh-machine runtime test. The backend therefore remains intentionally offline in the current desktop shell until this gate passes.
+
+
+## Implementation update — embedded Windows runtime proof (3 December 2026)
+
+The Windows host now launches the official CPython embeddable runtime directly rather than expecting a custom frozen executable. The trusted Rust host uses a compile-time argument vector: `-I -S -B -m hlna.app.sidecar`; the bridge appends only its trusted app-data path. No shell is involved and WebView arguments cannot select the executable or Python module.
+
+The staging script pins **CPython 3.14.10 x64** from the official Python release manifest:
+- Archive: `https://www.python.org/ftp/python/3.14.10/python-3.14.10-embeddable-amd64.zip`
+- SHA-256: `b553e7dac884469b40e0740bb527271c3378f700b427e0485835f1bb6424361c`
+- Target: `x86_64-pc-windows-msvc`
+- Runtime source: `src/hlna`, packaged as `hlna-runtime.zip`
+- Python search path: `python314.zip`, runtime directory, `hlna-runtime.zip`
+- Interpreter flags: isolated mode, no site initialization, no bytecode writes.
+
+CPython 3.14.10 is selected because it is a current stable bugfix/security release with an official Windows embeddable package. Python's own documentation describes the package as an application-oriented minimal distribution, isolated from the user's environment, with precompiled standard library and no pip/Tcl-Tk/documentation. It also documents the intended use of a private runtime inside another application: https://docs.python.org/3.14/using/windows.html#the-embeddable-package
+
+The official Windows release manifest identifies the exact x64 embeddable package URL and SHA-256: https://www.python.org/ftp/python/3.14.10/windows-3.14.10.json
+
+The Windows staging script now:
+1. Downloads the pinned official archive and rejects a hash mismatch.
+2. Verifies the required interpreter, DLL, standard-library archive, ._pth file and Python licence notice.
+3. Builds a stable HLNA source archive and rewrites the ._pth search path without enabling site or pip.
+4. Emits a machine-readable runtime manifest with hashes for every staged file.
+5. Copies the runtime to a temporary path containing spaces and Unicode and launches it with hostile Python environment variables and an empty PATH.
+6. Confirms the sidecar readiness handshake and clean EOF shutdown without invoking system Python.
+
+The Rust bridge has a host-authored argument-vector spawn method while retaining the original spawn API. The Windows Tauri bundle includes the staged runtime resource directory. Linux continues to compile/test the desktop host but does not yet package a Python runtime.
+
+**Still outstanding:** run the new Windows staging/smoke test in CI; validate the exact packaged child through the Rust bridge (rather than only a direct process smoke test); measure runtime size/startup/idle memory; validate the Microsoft C runtime and WebView2 behavior on a clean Windows image; then build and inspect NSIS/MSI installers. No installer or user-machine validation is claimed yet.

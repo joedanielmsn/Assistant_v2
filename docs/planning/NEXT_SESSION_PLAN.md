@@ -109,3 +109,29 @@ PyInstaller remains a fallback only if measurements show that a single frozen ex
 ### Delivery gate
 
 No local Windows validation has been performed for the current Tauri host. The next user validation request remains deferred until the complete packaged-sidecar milestone is implemented, CI-validated and committed. Then provide one grouped PowerShell command for local validation.
+
+
+## Active engineering batch — Windows embedded Python runtime integration
+
+### Implemented in commit 436e38eda437c4e6daa957bf94f47c9fdb840373
+
+- Added a Rust bridge API for a trusted, fixed argument vector while retaining the existing executable spawn API.
+- Updated the Windows Tauri host to launch the packaged CPython runtime using fixed `-I -S -B -m hlna.app.sidecar` arguments and the trusted app-data path.
+- Added Tauri resource bundling for `desktop/app/resources/python/`.
+- Added `scripts/package_windows_python_runtime.ps1`: pins CPython 3.14.10 x64, verifies the official archive SHA-256, stages the embeddable distribution and licence, creates the HLNA source ZIP, restricts Python's module search path, and emits a per-file SHA-256 manifest.
+- The script smoke-tests the staged runtime using a temporary path with spaces and Unicode, hostile Python environment variables and an empty PATH; it verifies the JSONL ready handshake and EOF shutdown.
+- Added a Rust integration test for the trusted argument-vector launch API.
+- Windows-only runtime staging is added to the Tauri CI workflow; Linux host compilation/tests remain separate.
+
+### Validation boundary
+
+The new staging script has not yet run in CI at the time of this plan update. Do not describe the runtime as working until the Windows job completes. The smoke test starts the actual packaged interpreter but does not yet exercise a full Rust-to-packaged-Python request/response round trip. C-runtime/WebView2 clean-machine behavior, resource measurements and installer output remain unverified.
+
+### Immediate next work
+
+1. Fix any PowerShell/runtime packaging failures found by CI and re-run the complete Windows/Linux suites.
+2. Add an integration test that starts the staged CPython executable through `SidecarClient`, sends a real command that does not require Ollama (for example conversation creation/listing), and checks the response and child cleanup.
+3. Verify resource manifest hashes after staging and ensure the Tauri installer includes the complete runtime directory.
+4. Capture runtime size, cold/warm startup and idle memory in CI; distinguish CI measurements from real-user-machine measurements.
+5. Check Microsoft C runtime provisioning and WebView2 recovery on a clean Windows VM before installer release.
+6. Only after these gates pass, enable the full live shared-backend UI workflow. Do not ask the user for local validation until the packaged-sidecar milestone is complete.

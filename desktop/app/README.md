@@ -21,7 +21,7 @@ The invoking `WebviewWindow` is injected by Tauri. Rust derives surface identity
 
 ## Current proof limitations
 
-The Python sidecar is not yet frozen or bundled. Until the expected resource binary exists, the UI reports the backend as offline while the Tauri windows and tray lifecycle remain available. The next packaging step must freeze the current Python sidecar, reconcile its dependency licences and bundle it at the fixed resource path before live backend commands can pass.
+The Windows packaging proof now stages CPython 3.14.10's official embeddable distribution, a deterministic archive of the first-party hlna package, a restrictive python314._pth search path and a file-hash manifest. The staging script verifies the upstream archive SHA-256 and smoke-tests the actual runtime with Python-related environment variables poisoned, PATH removed, and paths containing spaces and Unicode. This is a CI proof, not yet a user-machine installer or clean-machine C-runtime/WebView2 validation. Non-Windows packaged runtimes remain unimplemented.
 
 The UI is deliberately a functional shell, not the approved final liquid-glass/avatar design. Helena's canonical visual reference, drag/resize persistence, click-through, microphone controls and speech-synchronised animation remain later UI work.
 

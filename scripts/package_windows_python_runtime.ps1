@@ -67,9 +67,9 @@ try {
     )
     try {
         $files = Get-ChildItem -LiteralPath $sourceRoot -File -Recurse |
-            Sort-Object { $_.FullName.Substring($sourceRoot.Length).Replace("\\", "/") }
+            Sort-Object { $_.FullName.Substring($sourceRoot.Length).Replace([string][char]92, "/") }
         foreach ($file in $files) {
-            $relative = $file.FullName.Substring($sourceRoot.Length).TrimStart("\\", "/").Replace("\\", "/")
+            $relative = $file.FullName.Substring($sourceRoot.Length).TrimStart([char[]]@([char]92, [char]47)).Replace([string][char]92, "/")
             $entryName = "hlna/$relative"
             $entry = $zip.CreateEntry($entryName, [System.IO.Compression.CompressionLevel]::Optimal)
             $entry.LastWriteTime = [DateTimeOffset]::new(1980, 1, 1, 0, 0, 0, [TimeSpan]::Zero)
@@ -85,9 +85,9 @@ try {
 # Produce file-level provenance and integrity metadata for the exact staged
 # payload. The manifest intentionally excludes itself from its own hash list.
 $stagedFiles = Get-ChildItem -LiteralPath $resourceRoot -File -Recurse |
-    Sort-Object { $_.FullName.Substring($resourceRoot.Length).Replace("\\", "/") }
+    Sort-Object { $_.FullName.Substring($resourceRoot.Length).Replace([string][char]92, "/") }
 $fileRecords = foreach ($file in $stagedFiles) {
-    $relative = $file.FullName.Substring($resourceRoot.Length).TrimStart("\\", "/").Replace("\\", "/")
+    $relative = $file.FullName.Substring($resourceRoot.Length).TrimStart([char[]]@([char]92, [char]47)).Replace([string][char]92, "/")
     [ordered]@{
         path = $relative
         size_bytes = $file.Length
@@ -123,6 +123,8 @@ New-Item -ItemType Directory -Force -Path $dataRoot | Out-Null
 $oldPythonHome = $env:PYTHONHOME
 $oldPythonPath = $env:PYTHONPATH
 $oldPythonUserBase = $env:PYTHONUSERBASE
+$oldPath = $env:PATH
+$env:PATH = Join-Path $env:TEMP "hlna-empty-path"
 $env:PYTHONHOME = Join-Path $env:TEMP "invalid-python-home"
 $env:PYTHONPATH = Join-Path $env:TEMP "untrusted-python-path"
 $env:PYTHONUSERBASE = Join-Path $env:TEMP "untrusted-python-userbase"
@@ -169,6 +171,8 @@ try {
     $env:PYTHONHOME = $oldPythonHome
     $env:PYTHONPATH = $oldPythonPath
     $env:PYTHONUSERBASE = $oldPythonUserBase
+    $env:PATH = $oldPath
+    if ($process -and -not $process.HasExited) { $process.Kill($true); $process.WaitForExit() }
 }
 
 Write-Host "Packaged CPython $pythonVersion sidecar staged and smoke-tested."
