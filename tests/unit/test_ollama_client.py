@@ -36,11 +36,21 @@ class _Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self) -> None:
+        length = int(self.headers.get("Content-Length", "0"))
+        payload = json.loads(self.rfile.read(length))
+        if self.path == "/api/generate":
+            type(self).generate_payload = payload
+            body = b'{"done":true,"response":""}'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if self.path != "/api/chat":
             self.send_error(404)
             return
-        length = int(self.headers.get("Content-Length", "0"))
-        type(self).chat_payload = json.loads(self.rfile.read(length))
+        type(self).chat_payload = payload
         if type(self).fail_chat:
             body = b'{"error":"model not found"}'
             self.send_response(404)
@@ -102,6 +112,17 @@ class OllamaClientTests(unittest.TestCase):
         self.assertEqual(len(models), 1)
         self.assertEqual(models[0].name, "qwen3:latest")
         self.assertEqual(models[0].size, 123)
+
+    def test_unload_model_uses_explicit_zero_keep_alive(self) -> None:
+        self.client.unload_model("qwen3:latest")
+        self.assertEqual(_Handler.generate_payload, {
+            "model": "qwen3:latest", "prompt": "", "stream": False, "keep_alive": 0,
+        })
+
+    def test_unload_rejects_invalid_model_names(self) -> None:
+        for name in ("", "bad" + chr(10) + "model", "x" * 257):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                self.client.unload_model(name)
 
     def test_chat_stream_parses_records_and_sends_explicit_history(self) -> None:
         messages = [

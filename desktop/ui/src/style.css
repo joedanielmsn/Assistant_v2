@@ -44,6 +44,7 @@ h2 { margin: 6px 0; font-size: 20px; font-weight: 500; }
 .chat-tools { display: flex; align-items: center; gap: 10px; }
 .model-picker { display: flex; align-items: center; gap: 8px; color: #8ca8b8; font-size: 12px; }
 .model-picker select { max-width: 210px; padding: 9px 30px 9px 10px; }
+.profile-picker select { min-width: 112px; }
 .primary { background: linear-gradient(120deg, #1e91a7, #6651a7); border-color: #9af2ff55; }
 .quiet { background: #102431b8; }
 .status { margin-top: 20px; padding: 11px 14px; border-radius: 12px; background: #081720aa; color: #b4cbd7; font-size: 12px; }

@@ -88,6 +88,25 @@ class IpcCommandRouterTests(unittest.TestCase):
         self.assertEqual(done["result"]["kind"], "completed")
         self.assertTrue(stream.closed)
 
+    def test_profile_commands_and_inference_validation_are_host_owned(self):
+        listed = self.call("profiles.list")
+        self.assertTrue(listed["ok"])
+        self.assertEqual(listed["result"][0]["profile_id"], "focused")
+        selected = self.call("profiles.select", {"profile_id": "gaming"})
+        self.assertTrue(selected["ok"])
+        self.assertEqual(selected["result"]["profile_id"], "gaming")
+        self.client.list_models.return_value = ()
+        unavailable = self.call("profiles.assign_model", {
+            "profile_id": "gaming", "model_name": "missing-model",
+        })
+        self.assertFalse(unavailable["ok"])
+        invalid = self.call("chat.start", {
+            "conversation_id": self.conversation.id,
+            "content": "Question", "model": "local-model",
+            "options": {"num_ctx": 1024},
+        })
+        self.assertFalse(invalid["ok"])
+
     def test_unknown_commands_and_fields_fail_closed(self):
         unknown = self.call("shell.execute", {"command": "whoami"})
         self.assertFalse(unknown["ok"])

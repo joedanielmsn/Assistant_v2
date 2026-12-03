@@ -4,6 +4,7 @@ import "./style.css";
 type BackendStatus = { available: boolean; detail: string };
 type Conversation = { id: string; title: string | null; created_at: string; updated_at: string };
 type Model = { name: string; modified_at?: string | null; size?: number | null };
+type ModelProfile = { profile_id: string; label: string; description: string; active: boolean; assigned_model: string | null };
 type Message = { id: string; conversation_id: string; role: string; content: string; created_at: string };
 type StreamEvent = { stream_id: string; conversation_id: string; kind: "delta" | "completed" | "cancelled" | "error"; content: string; error_message?: string | null };
 
@@ -22,7 +23,7 @@ root.innerHTML = `
     <main class="workspace">
       <header class="topbar"><div><span class="eyebrow">PERSONAL ASSISTANT</span><h1>Good to have you back.</h1><p class="muted">A quiet space to think, create and get things done.</p></div><button id="open-overlay" class="quiet">Open Helena Overlay</button></header>
       <section class="chat glass">
-        <div class="chat-heading"><div><span class="eyebrow">WORKSPACE</span><h2>Conversation</h2></div><div class="chat-tools"><label class="model-picker">Model <select id="model" aria-label="Model"><option value="">Checking models…</option></select></label><button id="new-chat" class="primary">New conversation</button></div></div>
+        <div class="chat-heading"><div><span class="eyebrow">WORKSPACE</span><h2>Conversation</h2></div><div class="chat-tools"><label class="model-picker">Profile <select id="profile" aria-label="Assistant profile"><option value="focused">Focused</option><option value="gaming">Gaming</option></select></label><label class="model-picker">Model <select id="model" aria-label="Model"><option value="">Checking models…</option></select></label><button id="new-chat" class="primary">New conversation</button></div></div>
         <div id="status" class="status" role="status" aria-live="polite">Connecting to the shared HLNA backend…</div>
         <div id="messages" class="messages" aria-live="polite"><p class="muted empty">Create a conversation to begin.</p></div>
         <form id="composer" class="composer">
@@ -41,16 +42,23 @@ const input = document.querySelector<HTMLTextAreaElement>("#message")!;
 const sendButton = document.querySelector<HTMLButtonElement>("#send")!;
 const cancelButton = document.querySelector<HTMLButtonElement>("#cancel")!;
 const modelSelect = document.querySelector<HTMLSelectElement>("#model")!;
+const profileSelect = document.querySelector<HTMLSelectElement>("#profile")!;
+let activeProfileId = "focused";
+let cachedProfiles: ModelProfile[] = [];
 let activeConversation: string | null = null;
 let activeStream: string | null = null;
 let cachedConversations: Conversation[] = [];
 let sending = false;
 
 function status(message: string) { statusNode.textContent = message; }
+function confirmModelRelease() {
+  return window.confirm("HLNA may ask the shared Ollama service to unload a model started during this session. Other apps using that same model may be affected. Continue?");
+}
 function setSending(value: boolean) {
   sending = value;
   input.disabled = value || !activeConversation;
   modelSelect.disabled = value;
+  profileSelect.disabled = value;
   modelSelect.title = value ? "Model selection is locked until this response finishes or is stopped." : "Model changes apply to the next response.";
   sendButton.disabled = value || !activeConversation || !modelSelect.value;
   cancelButton.hidden = !value;
@@ -172,6 +180,28 @@ async function loadModels() {
     status(`Core connected, but models could not be loaded: ${String(error)}`);
   }
 }
+async function loadProfiles() {
+  const items = await invoke<ModelProfile[]>("host_request", {
+    command: "profiles.list", payload: {}
+  });
+  cachedProfiles = items;
+  const active = items.find(item => item.active);
+  if (active) {
+    activeProfileId = active.profile_id;
+    profileSelect.value = active.profile_id;
+    applyAssignedModel(active);
+  }
+}
+function applyAssignedModel(profile: ModelProfile) {
+  if (!profile.assigned_model) return;
+  const exists = Array.from(modelSelect.options).some(option => option.value === profile.assigned_model);
+  if (exists) {
+    modelSelect.value = profile.assigned_model;
+  } else {
+    modelSelect.value = "";
+    status("The model assigned to " + profile.label + " is no longer installed. Choose another local model.");
+  }
+}
 async function pollStream(streamId: string) {
   const assistantBody = addMessage("assistant", "");
   while (activeStream === streamId) {
@@ -212,8 +242,15 @@ async function sendMessage(content: string) {
     if (!activeConversation) await createConversation();
     const model = modelSelect.value;
     if (!model) { status("Select an available local model before sending."); return false; }
+    const previousAssignment = cachedProfiles.find(item => item.profile_id === activeProfileId)?.assigned_model;
+    if (previousAssignment && previousAssignment !== model && !confirmModelRelease()) return false;
     setSending(true);
     status("Helena is thinking…");
+    const assigned = await invoke<ModelProfile>("host_request", {
+      command: "profiles.assign_model",
+      payload: { profile_id: activeProfileId, model_name: model }
+    });
+    cachedProfiles = cachedProfiles.map(item => item.profile_id === activeProfileId ? assigned : item);
     const result = await invoke<{ stream_id: string }>("host_request", {
       command: "chat.start",
       payload: { conversation_id: activeConversation, content: content.trim(), model }
@@ -239,6 +276,29 @@ document.querySelector("#open-overlay")?.addEventListener("click", () => {
   void invoke("show_surface", { target: "helena-overlay" });
 });
 modelSelect.addEventListener("change", () => { sendButton.disabled = sending || !activeConversation || !modelSelect.value; });
+profileSelect.addEventListener("change", async () => {
+  if (sending) return;
+  const requested = profileSelect.value;
+  const previousAssignment = cachedProfiles.find(item => item.profile_id === activeProfileId)?.assigned_model;
+  const nextAssignment = cachedProfiles.find(item => item.profile_id === requested)?.assigned_model;
+  if (previousAssignment && previousAssignment !== nextAssignment && !confirmModelRelease()) {
+    profileSelect.value = activeProfileId;
+    return;
+  }
+  try {
+    const selected = await invoke<ModelProfile>("host_request", {
+      command: "profiles.select", payload: { profile_id: requested }
+    });
+    activeProfileId = selected.profile_id;
+    cachedProfiles = cachedProfiles.map(item => ({ ...item, active: item.profile_id === activeProfileId }));
+    applyAssignedModel(selected);
+    if (!selected.assigned_model) status(selected.label + " profile selected. Choose a model; it will be saved to this profile when you send.");
+    sendButton.disabled = !activeConversation || !modelSelect.value;
+  } catch (error) {
+    profileSelect.value = activeProfileId;
+    status("Unable to switch profile: " + String(error));
+  }
+});
 composer.addEventListener("submit", event => {
   event.preventDefault();
   const content = input.value;
@@ -272,6 +332,7 @@ async function start() {
     status(backend.detail);
     if (!backend.available) return;
     await loadModels();
+    await loadProfiles();
     const conversations = await loadConversations();
     if (conversations.length) {
       activeConversation = conversations[0].id;

@@ -196,3 +196,27 @@ Added scripts/benchmark_ollama_model.ps1 for later Windows model comparisons. It
 Added `scripts/test_ollama_context_windows.ps1` to compare temporary Ollama `options.num_ctx` settings for an already-installed model. Defaults sweep 8K, 16K, 24K and 32K with one short-prompt run each, capped at 64 generated tokens. The script is loopback-only, does not pull models or edit Modelfiles, and records `/api/ps` context length, model/VRAM allocation, generation throughput and timing. A matching `/api/ps` context length is required to consider a requested setting confirmed.
 
 **Measurement boundary:** this first pass checks context allocation and short-prompt throughput; it does not fill the context window, establish long-context quality, or guarantee stable operation at near-capacity. After selecting a stable allocation range, add a separate controlled long-prompt/capacity test. Do not infer total GPU utilization or total system memory from `/api/ps size_vram`.
+
+
+## Active engineering batch — host-owned model profiles (3 December 2026)
+
+A first host-owned model-profile layer is being introduced. The initial profiles define conservative inference defaults (Focused: 32K context; Gaming: 16K context) without hard-coding a model name or personal alias. The installed-model list remains authoritative for model availability, and the caller still supplies an explicit installed model identifier when starting chat.
+
+The host validates the inference option allowlist and numeric bounds before provider requests. Profile changes are rejected while any chat stream is active, preventing concurrent turns from silently crossing a profile transition. This initial slice keeps profile selection in the live host process; durable profile/model assignment and a user-facing profile selector are follow-up work.
+
+
+## Follow-up batch — persistent profile assignments
+
+The model-profile layer now persists the active profile and per-profile Ollama model assignments in a dedicated, bounded, atomically replaced `model-profiles.json` file under the host-owned data directory. The profile store rejects malformed, duplicate-key, oversized, unknown-version and unknown-profile documents rather than silently resetting preferences.
+
+A narrow `profiles.assign_model` IPC command verifies the requested model against the current Ollama installed-model list before saving it. Chat startup uses the model assigned to the active profile, checks that it remains installed, and fails clearly if it has been removed; it does not silently fall back to a different model. Profile selection and assignment remain blocked while chat streams are active. UI controls and a dedicated model lifecycle controller (unload/load and recovery policy) remain follow-up work.
+
+
+## Follow-up batch — desktop model profile controls
+
+The desktop surface now exposes the Focused/Gaming selector and installed-model picker through the Rust-owned command allowlist. The desktop can list/select profiles and assign an installed Ollama model to the active profile. Model assignment is saved when the user sends a message, while explicit profile changes are persisted immediately. If a previously assigned model is missing, the desktop asks the user to choose another installed model rather than silently falling back. The overlay remains unable to alter model/profile settings; it shares the active backend profile automatically.
+
+
+## Follow-up batch — explicit model release during profile changes
+
+The Ollama adapter now supports the documented local generate endpoint with `keep_alive: 0` to unload a model without downloading, deleting or modifying model files. The host tracks only model names it has actually started through its own chat service. When the active profile changes or its assigned model is replaced, the host releases those tracked models that are no longer selected. It deliberately does not unload arbitrary models that may belong to another Ollama client or application. If Ollama does not confirm unload, the profile/assignment change fails and the prior selection remains active. This is an explicit release mechanism, not automatic GPU/game detection.

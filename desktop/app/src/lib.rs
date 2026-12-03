@@ -5,7 +5,7 @@ pub const DESKTOP_SURFACE: &str = "main";
 pub const OVERLAY_SURFACE: &str = "helena-overlay";
 
 const DESKTOP_COMMANDS: &[&str] = &[
-    "host.health", "models.list", "conversations.create", "conversations.list",
+    "host.health", "models.list", "profiles.list", "profiles.select", "profiles.assign_model", "conversations.create", "conversations.list",
     "conversations.messages", "chat.start", "chat.cancel", "chat.next_event",
     "calculator.evaluate",
 ];
@@ -32,6 +32,9 @@ mod tests {
     fn desktop_has_only_declared_commands() {
         assert!(surface_allows(DESKTOP_SURFACE, "calculator.evaluate"));
         assert!(surface_allows(DESKTOP_SURFACE, "host.health"));
+        assert!(surface_allows(DESKTOP_SURFACE, "profiles.list"));
+        assert!(surface_allows(DESKTOP_SURFACE, "profiles.select"));
+        assert!(surface_allows(DESKTOP_SURFACE, "profiles.assign_model"));
         assert!(!surface_allows(DESKTOP_SURFACE, "shell.execute"));
     }
 
@@ -39,6 +42,9 @@ mod tests {
     fn overlay_has_a_strict_subset_of_desktop_commands() {
         assert!(surface_allows(OVERLAY_SURFACE, "chat.start"));
         assert!(!surface_allows(OVERLAY_SURFACE, "calculator.evaluate"));
+        assert!(!surface_allows(OVERLAY_SURFACE, "profiles.list"));
+        assert!(!surface_allows(OVERLAY_SURFACE, "profiles.select"));
+        assert!(!surface_allows(OVERLAY_SURFACE, "profiles.assign_model"));
         assert!(!surface_allows(OVERLAY_SURFACE, "shell.execute"));
         for command in OVERLAY_COMMANDS {
             assert!(surface_allows(DESKTOP_SURFACE, command));

@@ -3,6 +3,7 @@
 from .config import HostConfigError, HostConfigStore
 from .contracts import AppEvent, ChatCancelRequest, ChatStartRequest
 from .host import HostConfig, HostRuntime
+from .model_profiles import ModelProfile, ModelProfileError, ModelProfileManager
 from .ipc import IpcCommandRouter, IpcProtocolError
 from .streaming import (
     BackgroundChatRunner,
@@ -20,6 +21,9 @@ __all__ = [
     "ChatStreamClosedError",
     "ChatStreamHandle",
     "HostConfig",
+    "ModelProfile",
+    "ModelProfileError",
+    "ModelProfileManager",
     "HostConfigError",
     "HostConfigStore",
     "HostRuntime",
