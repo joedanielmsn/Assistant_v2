@@ -640,3 +640,12 @@ Detailed assessment: [Official MCP Rust SDK](../research/foundations/REUSE_FIRST
 - HLNA owns its complete UI and visual language. No external UI is selected or transplanted; donor research is limited to backend patterns and protocol implementations.
 - Status is design-only. No registry, manifest parser, package installer, MCP runtime, new dependency or UI code has been implemented.
 
+
+
+## 26. Phase A source mapping
+
+- Added `docs/architecture/CAPABILITY_ECOSYSTEM_SOURCE_MAPPING_AND_PHASE_A_PLAN.md`.
+- Maps the proposed registry/catalog/dispatcher to existing HLNA source files and preserves the current broker, exact policy engine, audit sink, calculator, chat loop, built-in skill catalog, Tauri surface gate and sidecar bridge.
+- Phase A is deliberately limited to registering the existing calculator and adding passive list/describe APIs; no new tool, MCP, package installer, dynamic imports, memory schema or UI redesign.
+- The dispatcher must enforce argument/result byte/depth limits not currently provided by `ActionRequest`; trusted host context alone supplies risk and interactive state.
+- **Not yet authorized for implementation:** the foundation choice and rollback point must be resolved first.
