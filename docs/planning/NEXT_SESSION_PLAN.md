@@ -1,38 +1,29 @@
 # HLNA — next engineering batch
 
+**Repository:** `joedanielmsn/Assistant_v2`  
 **Working branch:** `integration/row-bot-v5.4.0`  
-**Foundation direction:** Row-Bot v5.4.0 remains audit-only; the runtime path is HLNA-owned.  
-**Latest Windows validation:** 42/42 unit tests passed on Python 3.13 (2026-12-03).
+**Latest verified commit before this batch:** `d01c8826acc0cd8e657fa9cc19dc65fa8fcbe72f`
 
-## Implemented and awaiting Windows validation
+## Implemented; awaiting CI
 
-- Capability broker with exact-match, default-deny policy and append-only audit.
-- Loopback-only standard-library Ollama adapter.
-- SQLite conversation persistence and streaming chat orchestration.
-- Bounded calculator routed through the broker.
-- Host composition root and application facade.
-- Background chat workers with bounded event buffers, concurrency caps, cooperative cancellation and deferred-safe shutdown.
-- Versioned request/event contracts for the future desktop boundary.
-- Mocked integration tests for worker behavior, backpressure/capacity, cancellation and lifecycle cleanup.
+- Default-deny capability broker and audit sink.
+- Loopback-only Ollama REST adapter, SQLite conversation persistence and chat orchestration.
+- Host composition root, bounded background streaming, cooperative cancellation and safe deferred shutdown.
+- Versioned request/event contracts.
+- Persistent non-secret host preferences with schema migration and atomic replacement.
+- Strict transport-neutral IPC command router with an explicit command allowlist, envelope/version checks, payload limits and structured errors.
+- Mocked tests for configuration migration, malformed settings, IPC validation, command behavior and chat event polling.
 
-## Current validation target
+## Current validation
 
-This batch adds ten tests. Expected complete suite: **52 tests**.
+GitHub Actions is configured to run the complete Python 3.13 suite on Windows and Linux for both project branches. The previous milestone passed 52/52 on both platforms. This milestone adds eight configuration tests and six IPC tests; CI is the validation gate.
 
-```powershell
-Set-Location "$HOME\\Projects\\Assistant_v2"
-git pull --ff-only origin integration/row-bot-v5.4.0
-$env:PYTHONPATH = "src"
-py -3.13 -m unittest discover -s tests/unit -v
-git status --short --branch
-```
+## Next milestone
 
-## Following milestone
+1. Design the Windows desktop shell around the IPC contract without exposing the router as an unauthenticated network service.
+2. Establish the desktop process boundary and authenticated local IPC transport before wiring UI actions.
+3. Add a Windows-only launch/close/chat/persistence smoke test with local Ollama when the user's machine is needed.
+4. Continue Row-Bot evidence gates in parallel: staged payload hashes/provenance, dependency-license reconciliation, install telemetry removal and Windows automation replacement.
+5. Keep optional agents, MCP, voice, browser/computer use and broad integrations disabled until dependency and permission boundaries are proven.
 
-1. Add persistent, versioned host configuration with explicit schema migrations and no secret storage.
-2. Define a transport-neutral IPC command router that accepts only versioned DTOs, validates payload sizes, and exposes an explicit allowlist of operations.
-3. Build the first Windows desktop shell only after the IPC boundary and host lifecycle are stable.
-4. Complete Row-Bot adoption gates: staged asset hashes/provenance, dependency-license reconciliation, outbound request audit, and Windows CUA isolation. Do not import Row-Bot application code until those gates pass.
-5. Add live Ollama validation and resource measurements when the user's Windows environment is available; no such checks are claimed yet.
-
-Linux/CachyOS remains a later target. No OS sandbox, live provider test, model download, or resource benchmark is claimed.
+No desktop UI, authenticated IPC transport, OS sandbox, live Ollama test, installer or resource benchmark is claimed in this milestone. CachyOS/Linux native integration remains deferred.

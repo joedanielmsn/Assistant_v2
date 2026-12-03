@@ -1,0 +1,179 @@
+"""Strict transport-neutral JSON command router for the trusted desktop host."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict
+from typing import Any
+
+from hlna.app.contracts import ChatCancelRequest, ChatStartRequest
+from hlna.app.host import HostRuntime
+
+
+MAX_REQUEST_BYTES = 1024 * 1024
+MAX_TEXT_BYTES = 64 * 1024
+MAX_EVENT_WAIT_SECONDS = 25.0
+
+
+class IpcProtocolError(ValueError):
+    """Malformed or unsupported IPC envelope."""
+
+
+class IpcCommandRouter:
+    """Allowlisted command dispatcher; transport authentication is external."""
+
+    def __init__(self, host: HostRuntime) -> None:
+        self._host = host
+        self._streams: dict[str, Any] = {}
+
+    def dispatch_json(self, raw: str | bytes) -> str:
+        if isinstance(raw, str):
+            encoded = raw.encode("utf-8")
+        elif isinstance(raw, bytes):
+            encoded = raw
+        else:
+            raise TypeError("IPC request must be str or bytes")
+        if len(encoded) > MAX_REQUEST_BYTES:
+            response = self._error(None, "request_too_large", "IPC request exceeds the size limit")
+        else:
+            try:
+                request = json.loads(
+                    encoded.decode("utf-8"),
+                    object_pairs_hook=self._unique_object,
+                    parse_constant=self._reject_constant,
+                )
+                response = self.dispatch(request)
+            except (UnicodeDecodeError, json.JSONDecodeError, IpcProtocolError, ValueError, TypeError) as exc:
+                response = self._error(None, "invalid_request", str(exc)[:300])
+        return json.dumps(response, ensure_ascii=False, allow_nan=False)
+
+    def dispatch(self, request: Any) -> dict[str, Any]:
+        if not isinstance(request, dict):
+            raise IpcProtocolError("request must be a JSON object")
+        if set(request) != {"contract_version", "request_id", "command", "payload"}:
+            raise IpcProtocolError("request envelope contains missing or unknown fields")
+        if type(request["contract_version"]) is not int or request["contract_version"] != 1:
+            raise IpcProtocolError("unsupported IPC contract version")
+        request_id = request["request_id"]
+        if not isinstance(request_id, str) or not request_id or len(request_id) > 128:
+            raise IpcProtocolError("request_id must be a non-empty string of at most 128 characters")
+        command, payload = request["command"], request["payload"]
+        if not isinstance(command, str) or not isinstance(payload, dict):
+            raise IpcProtocolError("command must be a string and payload must be an object")
+        try:
+            result = self._execute(command, payload)
+            return {"contract_version": 1, "request_id": request_id, "ok": True, "result": result}
+        except TimeoutError:
+            return self._error(request_id, "timeout", "No event became available before the requested timeout.")
+        except (KeyError, LookupError) as exc:
+            return self._error(request_id, "not_found", str(exc)[:300])
+        except (ValueError, TypeError, PermissionError) as exc:
+            return self._error(request_id, "invalid_operation", str(exc)[:300])
+        except RuntimeError as exc:
+            return self._error(request_id, "host_unavailable", str(exc)[:300])
+        except Exception:
+            return self._error(request_id, "internal_error", "The requested operation failed.")
+
+    def _execute(self, command: str, payload: dict[str, Any]) -> Any:
+        if command == "host.health":
+            self._fields(payload, set())
+            return asdict(self._host.health())
+        if command == "models.list":
+            self._fields(payload, set())
+            return [asdict(item) for item in self._host.list_models()]
+        if command == "conversations.create":
+            self._fields(payload, {"title"})
+            title = payload.get("title")
+            if title is not None and (not isinstance(title, str) or len(title.encode("utf-8")) > 800):
+                raise IpcProtocolError("title must be a string of at most 800 UTF-8 bytes")
+            return asdict(self._host.create_conversation(title=title))
+        if command == "conversations.list":
+            self._fields(payload, {"limit"})
+            limit = payload.get("limit", 50)
+            if type(limit) is not int:
+                raise IpcProtocolError("limit must be an integer")
+            return [asdict(item) for item in self._host.list_conversations(limit=limit)]
+        if command == "conversations.messages":
+            self._fields(payload, {"conversation_id", "limit"})
+            limit = payload.get("limit", 500)
+            if type(limit) is not int:
+                raise IpcProtocolError("limit must be an integer")
+            return [
+                asdict(item)
+                for item in self._host.get_messages(
+                    self._required_text(payload, "conversation_id", 128), limit=limit
+                )
+            ]
+        if command == "chat.start":
+            self._fields(payload, {"conversation_id", "content", "model", "system_prompt", "options", "keep_alive"})
+            request = ChatStartRequest(
+                conversation_id=self._required_text(payload, "conversation_id", 128),
+                content=self._required_text(payload, "content", MAX_TEXT_BYTES),
+                model=self._required_text(payload, "model", 256),
+                system_prompt=payload.get("system_prompt"),
+                options=payload.get("options", {}),
+                keep_alive=payload.get("keep_alive"),
+            )
+            handle = self._host.start_chat(request)
+            self._streams[handle.stream_id] = handle
+            return {"stream_id": handle.stream_id}
+        if command == "chat.cancel":
+            self._fields(payload, {"stream_id"})
+            stream_id = self._required_text(payload, "stream_id", 128)
+            return {"cancelled": self._host.cancel_chat(ChatCancelRequest(stream_id))}
+        if command == "chat.next_event":
+            self._fields(payload, {"stream_id", "timeout"})
+            stream_id = self._required_text(payload, "stream_id", 128)
+            timeout = payload.get("timeout", 1.0)
+            if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not 0 <= timeout <= MAX_EVENT_WAIT_SECONDS:
+                raise IpcProtocolError("timeout must be between 0 and 25 seconds")
+            handle = self._streams.get(stream_id)
+            if handle is None:
+                raise KeyError("unknown stream_id")
+            event = handle.get(timeout=float(timeout))
+            result = event.to_dict()
+            if event.kind in {"completed", "cancelled", "error"}:
+                self._streams.pop(stream_id, None)
+            return result
+        if command == "calculator.evaluate":
+            self._fields(payload, {"expression"})
+            expression = self._required_text(payload, "expression", 256)
+            return {"value": self._host.evaluate(expression)}
+        raise IpcProtocolError("command is not in the host allowlist")
+
+    @staticmethod
+    def _fields(payload: dict[str, Any], allowed: set[str]) -> None:
+        unknown = set(payload) - allowed
+        if unknown:
+            raise IpcProtocolError(f"unsupported payload fields: {sorted(unknown)}")
+
+    @staticmethod
+    def _required_text(payload: dict[str, Any], name: str, maximum: int) -> str:
+        value = payload.get(name)
+        if not isinstance(value, str) or not value.strip():
+            raise IpcProtocolError(f"{name} must be a non-empty string")
+        if len(value.encode("utf-8")) > maximum:
+            raise IpcProtocolError(f"{name} exceeds the size limit")
+        return value
+
+    @staticmethod
+    def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise IpcProtocolError(f"duplicate JSON field: {key}")
+            result[key] = value
+        return result
+
+    @staticmethod
+    def _reject_constant(value: str) -> None:
+        raise IpcProtocolError(f"invalid JSON number: {value}")
+
+    @staticmethod
+    def _error(request_id: str | None, code: str, message: str) -> dict[str, Any]:
+        return {
+            "contract_version": 1,
+            "request_id": request_id,
+            "ok": False,
+            "error": {"code": code, "message": message},
+        }

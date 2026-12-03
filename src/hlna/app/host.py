@@ -29,16 +29,16 @@ class HostConfig:
     shutdown_timeout: float = 5.0
 
     def __post_init__(self) -> None:
-        if self.provider_timeout <= 0:
+        if isinstance(self.provider_timeout, bool) or not isinstance(self.provider_timeout, (int, float)) or self.provider_timeout <= 0:
             raise ValueError("provider_timeout must be positive")
-        if not 1 <= self.max_history_messages <= 5000:
-            raise ValueError("max_history_messages must be between 1 and 5000")
-        if not 1 <= self.max_concurrent_chats <= 16:
-            raise ValueError("max_concurrent_chats must be between 1 and 16")
-        if not 1 <= self.stream_queue_capacity <= 4096:
-            raise ValueError("stream_queue_capacity must be between 1 and 4096")
-        if self.shutdown_timeout < 0:
-            raise ValueError("shutdown_timeout must not be negative")
+        if type(self.max_history_messages) is not int or not 1 <= self.max_history_messages <= 5000:
+            raise ValueError("max_history_messages must be an integer between 1 and 5000")
+        if type(self.max_concurrent_chats) is not int or not 1 <= self.max_concurrent_chats <= 16:
+            raise ValueError("max_concurrent_chats must be an integer between 1 and 16")
+        if type(self.stream_queue_capacity) is not int or not 1 <= self.stream_queue_capacity <= 4096:
+            raise ValueError("stream_queue_capacity must be an integer between 1 and 4096")
+        if isinstance(self.shutdown_timeout, bool) or not isinstance(self.shutdown_timeout, (int, float)) or self.shutdown_timeout < 0:
+            raise ValueError("shutdown_timeout must be a non-negative number")
 
 
 class HostRuntime:
@@ -58,9 +58,7 @@ class HostRuntime:
         self._resource_lock = threading.Lock()
         self._closed = False
         self._resources_closed = False
-        self.conversations = SQLiteConversationStore(
-            self.data_dir / "conversations.sqlite3"
-        )
+        self.conversations = SQLiteConversationStore(self.data_dir / "conversations.sqlite3")
         try:
             self.audit = SQLiteAuditSink(self.data_dir / "capability-audit.sqlite3")
             self.client = client or OllamaClient(
@@ -71,14 +69,12 @@ class HostRuntime:
             if hasattr(self, "audit"):
                 self.audit.close()
             raise
-        self.policy = policy or PolicyEngine(
-            [
-                PolicyRule(
-                    "calculator", "evaluate", Effect.ALLOW, Risk.READ,
-                    "Pure bounded arithmetic is allowed by the local host policy.",
-                )
-            ]
-        )
+        self.policy = policy or PolicyEngine([
+            PolicyRule(
+                "calculator", "evaluate", Effect.ALLOW, Risk.READ,
+                "Pure bounded arithmetic is allowed by the local host policy.",
+            )
+        ])
         self.broker = CapabilityBroker(self.policy, self.audit)
         self.calculator = CalculatorCapability(self.broker)
         self.chat = ChatService(
@@ -90,6 +86,23 @@ class HostRuntime:
             queue_capacity=config.stream_queue_capacity,
             on_idle=self._close_resources,
         )
+
+    @classmethod
+    def from_settings(
+        cls,
+        data_dir: Path | str,
+        settings_path: Path | str,
+        *,
+        policy: PolicyEngine | None = None,
+        client: OllamaClient | None = None,
+        **defaults: Any,
+    ) -> "HostRuntime":
+        """Load non-secret preferences, keeping the data path host-controlled."""
+        from hlna.app.config import HostConfigStore
+
+        base = HostConfig(data_dir=data_dir, **defaults)
+        config = HostConfigStore(settings_path).load(base)
+        return cls(config, policy=policy, client=client)
 
     def health(self) -> VersionInfo:
         self._ensure_open()
@@ -119,11 +132,8 @@ class HostRuntime:
         return self._workers.submit(
             request.conversation_id,
             lambda: self.chat.stream_reply(
-                request.conversation_id,
-                request.content,
-                request.model,
-                system_prompt=request.system_prompt,
-                options=options,
+                request.conversation_id, request.content, request.model,
+                system_prompt=request.system_prompt, options=options,
                 keep_alive=request.keep_alive,
             ),
         )
