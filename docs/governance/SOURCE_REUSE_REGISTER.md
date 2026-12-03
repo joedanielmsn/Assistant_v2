@@ -649,3 +649,13 @@ Detailed assessment: [Official MCP Rust SDK](../research/foundations/REUSE_FIRST
 - Phase A is deliberately limited to registering the existing calculator and adding passive list/describe APIs; no new tool, MCP, package installer, dynamic imports, memory schema or UI redesign.
 - The dispatcher must enforce argument/result byte/depth limits not currently provided by `ActionRequest`; trusted host context alone supplies risk and interactive state.
 - **Not yet authorized for implementation:** the foundation choice and rollback point must be resolved first.
+
+
+## 27. Revised whole-foundation recommendation
+
+- Compared pinned Row-Bot `pyproject.toml` and lock closure with Hermes core/extra dependency policy and desktop package.
+- Row-Bot has a broad mandatory root dependency set (provider clients, LangChain/LangGraph, web server, search, scheduler, UI/system integrations and document/media support); heavier features are partly extras, but the full all-extras closure is substantial.
+- Hermes has a more selective exact-pinned core and optional/managed feature environments, but its Electron desktop is a large separate application requiring Node >=26 and conflicts with HLNA's first-party Tauri/overlay UI ownership.
+- **Recommended:** retain HLNA's working Tauri + Rust host + Python sidecar + React/TS UI and broker; selectively adopt Hermes patterns/components first, Row-Bot components second, and standalone protocol/parser libraries when justified.
+- Do not import either complete application, desktop shell, full agent executor or plugin runtime. Reconsider only after a pinned Windows/Ollama/resource/license/security proof-of-fit.
+- Existing Windows build remains rollback baseline; no application source replacement has occurred.
