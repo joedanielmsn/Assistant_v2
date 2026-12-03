@@ -48,6 +48,8 @@ Implement the default-deny broker, exact-action grants, permission center, activ
 ## Stage 6 — Core assistant experience
 Integrate local chat, Ollama-first model setup, optional OpenAI-compatible/local backends, persistence, memory controls, skills, tasks/missions, bounded delegation and recovery.
 
+**Current implementation evidence (3 December 2026):** Windows local chat and restart persistence have user confirmation. The Ollama adapter supports a bounded host-owned tool loop with only a brokered calculator; the desktop exposes an opt-in first-party Calculation skill. PR #6 merged into `integration/row-bot-v5.4.0` as `62bf4aa`, with both Python/Rust and Tauri CI workflows passing. This is a working core slice, not completion of memory, tasks, missions, delegation or optional provider work.
+
 ## Stage 7 — Browser, tools and computer use
 Add optional browser automation and HLNA-owned Windows UI Automation/consented Windows Graphics Capture adapters behind the common permission broker. Screen awareness remains off by default and separate from control.
 
@@ -152,3 +154,10 @@ The next evidence step is a reproducible import graph and isolated clean-environ
 - **Packaging:** initially ship as one HLNA installation with two independently launchable surfaces. Keep the process/window boundary modular so a separately launchable overlay executable can be evaluated later without duplicating the backend. Do not create a second repository or duplicate the Python runtime.
 
 This is now a first-class architecture requirement for the Tauri host milestone. The first implementation proof must demonstrate independent window lifecycle and shared backend state before investing in rich avatar animation.
+
+
+## Stage 6 execution update — brokered tools and first-party skills (3 December 2026)
+
+The installed Windows build has user confirmation for the new Calculation skill flow. The skill catalog is versioned and built in; activation is explicit in the desktop UI, and it contributes static guidance only. It cannot load user- or third-party-provided code, add tool handlers, mint approvals or change broker policy. Calculator tool calls remain bounded, broker-audited and subject to the host's default-deny policy. The overlay continues to use the same chat service but does not expose skill selection.
+
+The next candidate is one carefully scoped, read-only system-information capability. First define an allowlisted result schema and data-minimization boundary; do not return user/host identifiers, process inventories, environment values, network identifiers or paths. No shell, PowerShell, subprocess or arbitrary file access. Require exact policy tests and explicit broker audit coverage before exposing it to a model.
