@@ -36,6 +36,10 @@ jobs:
       - name: Build static UI
         working-directory: desktop/ui
         run: npm run build
+      - name: Stage and smoke-test bundled Python runtime
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/package_windows_python_runtime.ps1
       - name: Run host policy tests
         run: cargo test --manifest-path desktop/app/Cargo.toml
       - name: Check Tauri application

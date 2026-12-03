@@ -4,7 +4,7 @@ use hlna_desktop_app::{surface_allows, DESKTOP_SURFACE, OVERLAY_SURFACE};
 use hlna_desktop_bridge::SidecarClient;
 use serde::Serialize;
 use serde_json::Value;
-use std::{path::PathBuf, sync::{Arc, Mutex}, time::Duration};
+use std::{ffi::OsString, path::PathBuf, sync::{Arc, Mutex}, time::Duration};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
@@ -20,16 +20,11 @@ struct HostState {
 struct BackendStatus { available: bool, detail: String }
 
 fn sidecar_executable(resource_dir: PathBuf) -> PathBuf {
-    let filename = if cfg!(target_os = "windows") {
-        "hlna-sidecar-x86_64-pc-windows-msvc.exe"
-    } else if cfg!(target_os = "linux") {
-        "hlna-sidecar-x86_64-unknown-linux-gnu"
-    } else if cfg!(target_os = "macos") {
-        "hlna-sidecar-aarch64-apple-darwin"
+    if cfg!(target_os = "windows") {
+        resource_dir.join("python").join("python.exe")
     } else {
-        "hlna-sidecar-unsupported"
-    };
-    resource_dir.join("binaries").join(filename)
+        resource_dir.join("binaries").join("hlna-sidecar-unsupported")
+    }
 }
 
 fn show_window_by_label(app: &AppHandle, label: &str) -> Result<(), String> {
@@ -175,9 +170,21 @@ fn main() {
             std::fs::create_dir_all(&app_data)?;
             let executable = sidecar_executable(app.path().resource_dir()?);
             let (sidecar, detail) = if executable.is_file() {
-                match SidecarClient::spawn(&executable, app_data, Duration::from_secs(8)) {
+                let arguments = vec![
+                    OsString::from("-I"),
+                    OsString::from("-S"),
+                    OsString::from("-B"),
+                    OsString::from("-m"),
+                    OsString::from("hlna.app.sidecar"),
+                ];
+                match SidecarClient::spawn_with_args(
+                    &executable,
+                    &arguments,
+                    app_data,
+                    Duration::from_secs(12),
+                ) {
                     Ok(client) => (Some(client), "Shared HLNA backend is connected".to_string()),
-                    Err(error) => (None, format!("Could not start the HLNA sidecar: {error}")),
+                    Err(error) => (None, format!("Could not start the packaged HLNA runtime: {error}")),
                 }
             } else {
                 (None, format!(

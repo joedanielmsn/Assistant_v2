@@ -3,7 +3,9 @@
   "productName": "HLNA",
   "version": "0.1.0",
   "identifier": "com.hlna.desktop",
-  "build": { "frontendDist": "../ui/dist" },
+  "build": {
+    "frontendDist": "../ui/dist"
+  },
   "app": {
     "windows": [
       {
@@ -38,12 +40,24 @@
     ],
     "security": {
       "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' asset: data:; connect-src ipc: http://ipc.localhost",
-      "capabilities": ["hlna-desktop", "helena-overlay"]
+      "capabilities": [
+        "hlna-desktop",
+        "helena-overlay"
+      ]
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
-    "icon": ["icons/hlna-tray.png", "icons/hlna.ico"]
+    "targets": [
+      "nsis",
+      "msi"
+    ],
+    "icon": [
+      "icons/hlna-tray.png",
+      "icons/hlna.ico"
+    ],
+    "resources": [
+      "resources/python/"
+    ]
   }
 }

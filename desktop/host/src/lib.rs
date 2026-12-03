@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 use std::{
-    ffi::OsStr,
+    ffi::{OsStr, OsString},
     fs,
     io::{self, BufRead, BufReader, Write},
     path::Path,
@@ -45,15 +45,35 @@ impl SidecarClient {
         data_dir: impl AsRef<Path>,
         startup_timeout: Duration,
     ) -> Result<Self, BridgeError> {
+        Self::spawn_with_args(executable, &[], data_dir, startup_timeout)
+    }
+
+    /// Launch a trusted interpreter or executable with a fixed host-authored
+    /// argument vector. The data directory is always appended as the final
+    /// --data-dir argument; WebView input must never reach this method.
+    pub fn spawn_with_args(
+        executable: impl AsRef<OsStr>,
+        arguments: &[OsString],
+        data_dir: impl AsRef<Path>,
+        startup_timeout: Duration,
+    ) -> Result<Self, BridgeError> {
         fs::create_dir_all(data_dir.as_ref())
             .map_err(|error| BridgeError(format!("cannot create sidecar data directory: {error}")))?;
 
-        let mut child = Command::new(executable)
+        let mut command = Command::new(executable);
+        command.args(arguments)
             .arg("--data-dir")
             .arg(data_dir.as_ref())
+            .env_remove("PYTHONHOME")
+            .env_remove("PYTHONPATH")
+            .env_remove("PYTHONUSERBASE")
+            .env_remove("PYTHONSTARTUP")
+            .env_remove("PYTHONEXECUTABLE")
+            .env_remove("PYTHONINSPECT")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::inherit())
+            .stderr(Stdio::inherit());
+        let mut child = command
             .spawn()
             .map_err(|error| BridgeError(format!("cannot start HLNA sidecar: {error}")))?;
 
