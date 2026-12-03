@@ -966,3 +966,43 @@ For low resource use, begin with deterministic lexical/BM25 metadata search, not
 - Add tests for unknown/duplicate IDs, invalid JSON args, schema mismatch, unavailable tools, disabled tools, default-deny, approval mismatch/replay, cancellation and audit-sink failure.
 
 **Decision:** HLNA should not import Hermes' or Row-Bot's full registry/executor. The best donor value is their catalog design, passive metadata snapshots, progressive schema exposure, bounded discovery and persisted enablement patterns. HLNA's existing broker remains authoritative and is a product-specific boundary worth preserving.
+
+
+## 24. MCP protocol integration candidate — official Rust SDK
+
+### Candidate and pinned inspection
+
+- Project: `modelcontextprotocol/rust-sdk`, official Rust SDK, crate `rmcp`.
+- Inspected commit: `eae4a0f275ac4ec5feaca2f06604c96d2808ff61` (3 December 2026).
+- Repository adoption at inspection: approximately 4.2k stars; actively changing on the inspection date.
+- Workspace Rust MSRV: 1.88.
+- License is in transition: new code is Apache-2.0, but contributions not relicensed remain under their original MIT terms. The crate's LICENSE file documents this mixed provenance; package-level and transitive licence closure must be checked before shipping.
+- The crate is feature-gated. Its baseline has Tokio, futures, Serde/JSON, tracing, indexmap, thiserror and supporting protocol dependencies. HTTP, child-process transport, OAuth, macros, server, and skill filesystem features are separately enabled.
+- `transport-child-process` pulls Tokio process support and `process-wrap`; `transport-streamable-http-client-reqwest` adds HTTP client dependencies. The crate's default features include base64, chrono, macros and server; a client-only integration should disable defaults and explicitly select only needed features.
+
+### Fit for HLNA
+
+The official SDK is the strongest protocol implementation candidate if HLNA later needs to connect to MCP tools. It provides the protocol client, transports, schema types, lifecycle, cancellation and HTTP authentication mechanisms; implementing MCP JSON-RPC and transport behavior ourselves would be wasteful.
+
+However, adopting the SDK does not solve the trust problem:
+- A local stdio MCP server is an external process running with the user's OS identity unless separately sandboxed.
+- A remote HTTP server can receive data and credentials and return untrusted schemas/results.
+- The SDK's protocol-level capabilities are not HLNA authorization. Every discovered MCP tool still needs a host-owned identity, schema/size validation, explicit user enablement, and a brokered `ActionRequest` at call time.
+- Tool annotations or server claims must not automatically authorize destructive or network-sensitive actions.
+- OAuth token storage and refresh need a dedicated secret-storage design; never store tokens in skill files, conversation history or ordinary tool configuration.
+
+### Adoption decision
+
+**Record `rmcp` as the preferred MCP protocol SDK candidate, but do not add it to the current foundation or first usable release.** The current HLNA Tauri host is small and the present capability set needs no MCP client yet.
+
+When a concrete integration use case exists:
+1. Pin an exact SDK release/commit and verify the crate's actual license provenance and dependency closure.
+2. Use `default-features = false`; select only client + the required transport/auth features.
+3. Start with one explicitly configured server and one transport; do not auto-discover arbitrary executables or endpoints.
+4. Require an explicit server trust/install step, show command/arguments/environment or endpoint/origin, and never inherit secrets by default.
+5. Validate tool names, schemas, argument sizes, result sizes, server identity and protocol version.
+6. Convert every MCP invocation into a host-owned HLNA capability request; broker authorization is mandatory and independent of MCP annotations.
+7. Keep local child-process servers disabled until OS-level isolation is validated on Windows.
+8. Test disconnect/reconnect, cancellation, oversized/malformed frames, schema changes, server impersonation, credential handling, and process cleanup.
+
+**Decision:** use the official SDK rather than hand-implementing MCP if/when needed; defer all MCP runtime adoption until there is a user-facing integration requirement and a tested isolation/authorization design.
