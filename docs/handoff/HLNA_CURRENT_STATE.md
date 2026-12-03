@@ -88,3 +88,11 @@ The PowerShell runtime packager is subject to the machine's script execution pol
 - Hermes uses more selective exact-pinned core dependencies and optional feature environments, but its Electron desktop is a separate large application (Node >=26) and does not fit HLNA's first-party Tauri/overlay UI direction.
 - Current recommendation: keep HLNA's working Tauri/Rust host + Python sidecar + React/TS UI and capability broker. Use Hermes as primary donor for agent/skill/memory patterns, Row-Bot as secondary donor for mature feature implementations, and adopt standalone libraries/protocols where justified.
 - This is a research recommendation only. No foundation replacement, app-source import, dependency change, or installer change was made. The existing Windows build remains the rollback baseline.
+
+
+## Skills and adaptive-learning donor shortlist
+
+- Hermes skill loader is the primary behavior-pattern donor for progressive disclosure and bounded discovery; Row-Bot skill subsystem is a secondary donor for provenance and lifecycle states.
+- Hermes memory provider manager offers bounded provider/prefetch/egress patterns; Row-Bot memory evolution offers evidence/provenance/confidence/review concepts. Neither full subsystem is suitable as a drop-in.
+- Recommended HLNA learning path: user-approved structured preferences and workflow episodes, local FTS5 retrieval first, review/edit/forget, feedback-based adaptation without mandatory fine-tuning.
+- Detailed comparison is in audit section 28. No memory or skill runtime implementation/dependencies were changed.
