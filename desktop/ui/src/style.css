@@ -66,26 +66,26 @@ textarea { width: 100%; resize: vertical; min-height: 58px; max-height: 180px; b
 .overlay-grip { width: 24px; height: 3px; border-radius: 4px; background: #72ddec88; }
 .overlay-caption { flex: 1; text-align: left; color: #87a9bb; font-size: 8px; letter-spacing: .18em; }
 .icon-button { padding: 2px 7px; border: 0; background: transparent; color: #9ab5c3; font-size: 18px; }
-.orbital { width: 116px; height: 116px; display: grid; place-items: center; border-radius: 50%; border: 1px solid #7ceaff55; box-shadow: 0 0 30px #32d6f033, inset 0 0 24px #8a6cff22; position: relative; margin-top: 12px; }
+.orbital { width: 88px; height: 88px; display: grid; place-items: center; border-radius: 50%; border: 1px solid #7ceaff55; box-shadow: 0 0 30px #32d6f033, inset 0 0 24px #8a6cff22; position: relative; margin-top: 8px; }
 .orbital:before, .orbital:after { content: ""; position: absolute; inset: 8px -5px; border: 1px solid #7ceaff55; border-radius: 50%; transform: rotate(55deg); }
 .orbital:after { transform: rotate(-55deg); border-color: #a68aff66; }
-.orbital-core { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; color: #c7fbff; font-size: 30px; background: radial-gradient(circle, #72e6f766, #3a7e9b22 65%, transparent); box-shadow: 0 0 35px #61e8ff66; }
+.orbital-core { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; color: #c7fbff; font-size: 30px; background: radial-gradient(circle, #72e6f766, #3a7e9b22 65%, transparent); box-shadow: 0 0 35px #61e8ff66; }
 .orbital.speaking .orbital-core { animation: pulse-speech .8s ease-in-out infinite alternate; }
 .orbital.speaking { box-shadow: 0 0 42px #32d6f066, inset 0 0 28px #8a6cff44; }
 .orbit { position: absolute; inset: 5px -7px; border: 1px solid #7ceaff55; border-radius: 50%; pointer-events: none; }
 .orbit-one { transform: rotate(55deg); }
 .orbit-two { transform: rotate(-55deg); border-color: #a68aff66; }
-.helena-name { margin-top: 14px; letter-spacing: .28em; font-size: 12px; color: #bff8ff; }
+.helena-name { margin-top: 8px; letter-spacing: .28em; font-size: 12px; color: #bff8ff; }
 .helena-subtitle { margin-top: 5px; color: #9badd5; font-size: 10px; }
-.overlay-status { margin: 14px 0 8px; color: #a5bdca; font-size: 10px; }
-.overlay-response { width: 100%; min-height: 34px; max-height: 68px; overflow-y: auto; margin: 0 0 8px; color: #c7dce6; font-size: 10px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.overlay-status { margin: 8px 0 6px; color: #a5bdca; font-size: 10px; }
+.overlay-response { width: 100%; min-height: 28px; max-height: 50px; overflow-y: auto; margin: 0 0 6px; color: #c7dce6; font-size: 10px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .overlay-composer { width: 100%; display: grid; gap: 7px; margin-top: 2px; }
-.overlay-composer textarea { min-height: 48px; max-height: 90px; resize: vertical; padding: 9px 10px; border-radius: 10px; font-size: 11px; }
+.overlay-composer textarea { min-height: 40px; max-height: 70px; resize: vertical; padding: 9px 10px; border-radius: 10px; font-size: 11px; }
 .overlay-actions { width: 100%; display: flex; align-items: center; gap: 7px; }
 .overlay-action-spacer { flex: 1; }
 .overlay-actions button { font-size: 10px; padding: 7px 10px; }
 .overlay-actions #send { background: linear-gradient(120deg, #1e91a7, #6651a7); }
-.privacy { margin-top: 12px; color: #829ba8; font-size: 8px; }
+.privacy { margin-top: 8px; color: #829ba8; font-size: 8px; }
 @keyframes pulse-speech { from { transform: scale(.96); opacity: .82; } to { transform: scale(1.06); opacity: 1; } }
 @media (prefers-reduced-transparency: reduce) { .glass { backdrop-filter: none; background: #101d2a; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
