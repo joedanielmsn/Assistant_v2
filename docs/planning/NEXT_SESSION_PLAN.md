@@ -27,18 +27,18 @@ Both surfaces share one HLNA Core: model/provider sessions, conversations, memor
 
 The approved visual direction is a semi-transparent liquid-glass desktop UI with a dark cosmic background and ARK-inspired metallic neon accents. The overlay uses Helena's intended “The One Who Waits” holographic appearance, compact by default, with natural idle and speech-synchronised animations. Include position persistence, adjustable size/intensity, hide/pause, click-through and explicit microphone/listening indicators. Listening and screen awareness remain off by default; reduced-motion and high-contrast/low-transparency fallbacks are required.
 
-Detailed requirements: `docs/architecture/DUAL_SURFACE_DESKTOP_AND_HELENA_OVERLAY.md`.
+Detailed requirements: `docs/architecture/DUAL_SURFACE_DESKTOP_AND_HELENA_OVERLAY.md`. Tauri lifecycle, tray, per-window capability and shared-host implementation details: `docs/architecture/TAURI_DUAL_WINDOW_HOST_DESIGN.md`.
 
 ## Next proof milestone — dual-surface Tauri host shell
 
 Build a small vertical proof, not the full polished UI:
 
-1. Add a Tauri v2 host shell with two separately identified windows: the main desktop window and the Helena overlay window.
-2. Give each window its own visibility, focus, size/position and close behavior. Closing one window must not terminate the other or the shared core.
+1. Add a Tauri v2 host shell with two separately identified windows: `main` (HLNA Desktop) and `helena-overlay` (Helena Overlay).
+2. Give each window its own visibility, focus, size/position and close behavior. Intercept close as hide, keep the other surface and shared core alive, and add a native tray menu to reopen either window or explicitly quit HLNA.
 3. Keep one Rust-owned sidecar/backend instance and prove both windows can read/write the same conversation/model state without spawning duplicate runtimes.
 4. Define a narrow typed command/event allowlist. Validate caller window identity and arguments in Rust; grant the overlay only the capabilities it needs. Do not expose shell/process execution to either WebView.
 5. Resolve the packaged Python sidecar through fixed Tauri resource paths; do not depend on PATH or a system Python installation.
-6. Add lifecycle tests for closing/hiding/reopening each window, app-wide shutdown, sidecar crash and cleanup. Add a shared-state integration check.
+6. Add lifecycle tests for close-to-hide, tray reopen, both windows hidden, explicit app-wide shutdown, sidecar crash and cleanup. Add a shared-state integration check.
 7. Freeze the existing Python sidecar with PyInstaller and compare one-folder vs one-file startup, size, reliability and licence obligations. Do not select a packaging mode without measurements.
 8. Only after the dual-window/backend boundary passes review, implement the first usable chat surface and compact overlay interaction shell. Defer high-fidelity avatar animation until lifecycle, accessibility and resource impact are measured.
 
