@@ -9,6 +9,8 @@ param(
     [int]$Runs = 2,
     [ValidateRange(30, 1800)]
     [int]$TimeoutSec = 600,
+    [ValidateRange(32, 1024)]
+    [int]$MaxOutputTokens = 256,
     [ValidateNotNullOrEmpty()]
     [string]$Prompt = "Explain in a clear, detailed way why model loading time and token generation speed are different measurements. Give a practical example and keep the answer factual."
 )
@@ -43,6 +45,7 @@ $resolvedModel = $match[0].name
 
 Write-Host ("Benchmarking installed model: " + $resolvedModel)
 Write-Host ("Runs: " + $Runs + " (the first run may include model loading)")
+Write-Host ("Maximum generated tokens per run: " + $MaxOutputTokens)
 Write-Host "No model settings are changed; the model's existing Modelfile defaults are used."
 
 $measurements = @()
@@ -54,6 +57,7 @@ for ($run = 1; $run -le $Runs; $run++) {
             @{ role = "user"; content = $Prompt }
         )
         stream = $false
+        options = @{ num_predict = $MaxOutputTokens }
         keep_alive = "5m"
     }
     $body = $payload | ConvertTo-Json -Depth 5 -Compress
