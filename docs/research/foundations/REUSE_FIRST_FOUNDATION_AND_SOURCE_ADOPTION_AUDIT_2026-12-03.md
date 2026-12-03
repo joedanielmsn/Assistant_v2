@@ -416,3 +416,56 @@ The feature therefore cannot be honestly described as a lightweight, drop-in lea
 5. Defer its process sandbox, practice-task generation, experimental strategy comparisons, external Hugging Face workflow and personal-model training until each has an independent need, resource budget and OS-isolation proof.
 
 This preserves the most valuable adaptive behaviour without adopting the expensive and deeply integrated training/evaluation infrastructure before it is justified.
+
+
+## 14. Agentic interface component candidate — assistant-ui
+
+A further strong candidate emerged from inspecting Hermes Desktop's actual renderer. Hermes uses `@assistant-ui/react` rather than implementing every chat interaction itself. The upstream component/runtime library is independently maintained and can be connected to a custom backend.
+
+### Evidence at pinned source
+
+- Repository: [assistant-ui/assistant-ui](https://github.com/assistant-ui/assistant-ui)
+- Immutable revision inspected: `48afd2edc1a0dbb63996755a48ebd26fa8fb1614` (3 December 2026).
+- Licence: MIT.
+- Approximate GitHub adoption signal: 13.5k stars / 1.4k forks at inspection time; actively pushed on 3 December.
+- Current `@assistant-ui/react` package version at that revision: `0.15.38`.
+- React peer compatibility: React 18 or 19.
+- Runtime options include:
+  - `LocalRuntime` with a custom `ChatModelAdapter` for a custom API.
+  - `ExternalStoreRuntime` for an application that already owns message state and persistence.
+  - `AssistantTransport` for a backend that streams richer agent state and accepts commands, rather than only text deltas.
+- The library supplies composable chat/thread/composer primitives, streaming UX, message parts, tool-call and generative UI patterns, inline approval components and accessibility support.
+
+### HLNA fit
+
+HLNA already owns conversation history in SQLite and has a Rust/Tauri host with typed IPC. The most appropriate initial integration to prototype is likely `ExternalStoreRuntime` backed by the existing host IPC and SQLite history. This keeps HLNA's backend as the authority for conversation persistence and cancellation. As the agent loop grows to expose task plans, tool activity, approval requests and subagent state, evaluate `AssistantTransport` so the UI can render real agent state rather than reconstructing it from plain text.
+
+The library does **not** require adopting Hermes' Electron shell, gateway or Python runtime. Tauri can remain the native host. However, the current HLNA renderer is vanilla TypeScript, so using assistant-ui requires a controlled move to React (Vite React plugin and a React entry point). That is a meaningful renderer change, but it replaces a substantial amount of bespoke chat UI with a maintained component/runtime ecosystem.
+
+### Resource and scope caveats
+
+- This is UI-side JavaScript/React overhead, not model GPU usage. It must still be measured in the packaged Tauri app.
+- The package brings React and its own runtime dependencies (assistant-ui core/store/tap, assistant-stream, Radix UI, Zod, Zustand and supporting packages). Do not add Hermes Desktop's full dependency list, Electron, Tailwind v4, Nanostores or its entire component tree just to use assistant-ui.
+- Assistant-ui's approval components are presentation only. They do not enforce permission policy; every consequential action must still be approved and enforced by HLNA's host/broker.
+- Hermes' components themselves are coupled to Hermes gateway stores, profile/session state and internal design tokens. Reuse the standalone library and selected patterns, not Hermes' full desktop frontend.
+
+### Disposition
+
+**Priority UI proof-of-fit candidate** for replacing the hand-built chat surface while retaining Tauri and the existing Rust/Python backend. Do not migrate the whole renderer until a small prototype proves:
+1. streaming through the current `chat.start` / `chat.next_event` IPC,
+2. history hydration from SQLite,
+3. cancellation and errors,
+4. selected-skill receipts and future tool/approval UI,
+5. acceptable packaged memory/startup overhead,
+6. compatibility with HLNA's liquid-glass visual direction.
+
+Pinned primary sources:
+- [assistant-ui package metadata](https://github.com/assistant-ui/assistant-ui/blob/48afd2edc1a0dbb63996755a48ebd26fa8fb1614/packages/react/package.json)
+- [MIT license](https://github.com/assistant-ui/assistant-ui/blob/48afd2edc1a0dbb63996755a48ebd26fa8fb1614/LICENSE)
+- [LocalRuntime guide](https://github.com/assistant-ui/assistant-ui/blob/48afd2edc1a0dbb63996755a48ebd26fa8fb1614/apps/docs/content/docs/runtimes/custom/local-runtime.mdx)
+- [ExternalStoreRuntime guide](https://github.com/assistant-ui/assistant-ui/blob/48afd2edc1a0dbb63996755a48ebd26fa8fb1614/apps/docs/content/docs/runtimes/custom/external-store.mdx)
+- [AssistantTransport guide](https://github.com/assistant-ui/assistant-ui/blob/48afd2edc1a0dbb63996755a48ebd26fa8fb1614/apps/docs/content/docs/runtimes/custom/assistant-transport.mdx)
+
+### Updated agentic UI decision
+
+The best next UI direction is **Tauri + React + assistant-ui**, not Hermes Electron Desktop. It retains HLNA's native host and local backend while adopting a mature assistant UI runtime. The custom HLNA work should focus on the adapter, product-specific panels and visual identity, not basic chat/thread/streaming primitives.
