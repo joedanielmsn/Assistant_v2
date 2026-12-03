@@ -550,3 +550,13 @@ Detailed pinned-source findings: [Agent execution and adaptation comparison](../
 - Preserve the existing Calculation skill and current allowlist while defining the file-backed library contract.
 
 Detailed assessment: [Row-Bot skill parser proof-of-fit](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#17-skill-engine-implementation-proof-of-fit--row-bot-parser-versus-hlna-runtime).
+
+
+## 17. Controlled evolution implementation evidence
+
+- Row-Bot's pinned subsystem tests confirm proposal persistence/status transitions, duplicate suppression after terminal actions, filtering of invalid skill proposals, and that a proposed skill is absent until an explicitly approved apply action.
+- Reuse the **proposal lifecycle pattern**, not Row-Bot's engine or its insight/thread/skills dependencies.
+- HLNA's acceptance boundary: generating a proposal never mutates durable state; only a validated, directly user-approved action may change memory/settings/skills, with preview, provenance, audit record, verification and rollback where supported.
+- Skill-writing proposals remain deferred until file-backed packages and their trust/tool-authority boundary exist.
+
+Evidence and detailed HLNA flow: [Controlled evolution proof-of-fit](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#18-controlled-evolution--implementation-and-test-proof-of-fit).
