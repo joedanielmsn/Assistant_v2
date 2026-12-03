@@ -843,3 +843,37 @@ The next practical parser prototype should evaluate `turul-agent-skills` behind 
 7. Measure build/dependency size and runtime parse/discovery cost with a representative skill set.
 
 **Decision:** `turul-agent-skills` is now the leading small-parser prototype candidate, not an approved dependency. The parser should remain a host-side metadata reader; HLNA owns install/review/enable state, provenance, capability authorization, instruction loading policy, and all execution.
+
+
+## 22. Skill parser integration boundary in the current Tauri/Python architecture
+
+The current source confirms:
+- `desktop/app` is the Tauri v2 host crate; it owns window lifecycle and routes WebView requests through `host_request`.
+- `desktop/host` is a small Rust process bridge crate; it owns sidecar process startup, fixed interpreter arguments, bounded JSONL frames and request/response matching.
+- The Python sidecar is launched with `-I -S -B`, deliberately excluding ambient site-packages.
+- `desktop/app/Cargo.toml` currently has only Tauri, Serde and Serde JSON as direct application dependencies; the host bridge crate itself currently depends on Serde JSON only.
+
+### Integration consequence
+
+A Rust skill parser should not be added to the Python sidecar by enabling site-packages or adding PyYAML. That would undo the existing isolation decision and introduce a second dependency-management path into the embedded runtime.
+
+If the Rust parser candidate passes proof-of-fit, the cleanest architecture is a small host-side domain crate (or a tightly scoped module in the Tauri host initially) that:
+1. Accepts only host-configured skill roots; WebView input cannot choose arbitrary roots.
+2. Performs bounded discovery, canonical path validation and file-size checks before parsing.
+3. Returns typed metadata and diagnostics for the Skills UI; it never grants tools or executes scripts.
+4. Loads selected instruction/reference text only after a separate activation request, still under host path and size limits.
+5. Sends the validated, bounded activation payload to the existing Python sidecar through a narrowly defined typed IPC command.
+6. Leaves install/update/remove, trust state, permissions and approval records under HLNA-owned policy and persistence.
+
+Do not add a general-purpose filesystem command to WebView IPC. The UI must not supply arbitrary paths. The Rust host resolves known skill roots and canonical package IDs; the sidecar receives content only after host validation.
+
+### Boundary and compatibility checks
+
+- The parser's output is untrusted guidance, not trusted policy.
+- Any `allowed-tools` field remains inert; active tool IDs are intersected with the existing host-owned allowlist and permission broker.
+- Skill content must be size-bounded before it crosses IPC (the current JSONL frame cap is 1 MiB).
+- Activation must not implicitly open arbitrary references, run scripts, or follow symlinks outside the package root.
+- The desktop and overlay remain separate UI surfaces sharing the same authoritative backend; neither surface gains additional filesystem authority.
+- The parser must be isolated behind a trait/interface so HLNA can replace the crate or parser without changing the skill lifecycle or Python model loop.
+
+**Decision:** if a Rust parser is adopted, place it at the trusted Tauri host boundary and preserve the Python sidecar's isolated standard-library runtime. This is an architectural fit proposal only; no source or IPC change is made by this audit.
