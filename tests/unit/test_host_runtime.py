@@ -10,6 +10,21 @@ from hlna.providers import ChatEvent, ModelSummary, VersionInfo
 from hlna.security import Effect, PolicyEngine, PolicyRule, Risk
 
 
+class FakeStream:
+    def __init__(self, events):
+        self.events = iter(events)
+        self.closed = False
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        return next(self.events)
+
+    def close(self):
+        self.closed = True
+
+
 class HostRuntimeTests(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
@@ -25,10 +40,6 @@ class HostRuntimeTests(unittest.TestCase):
 
     def test_composes_local_services_and_default_calculator_policy(self):
         self.assertEqual(self.host.evaluate("(2 + 3) * 4"), 20)
-        self.assertEqual(
-            self.host.policy.evaluate,
-            self.host.policy.evaluate,
-        )
         self.assertTrue((Path(self.temp_dir.name) / "conversations.sqlite3").exists())
         self.assertTrue((Path(self.temp_dir.name) / "capability-audit.sqlite3").exists())
 
@@ -40,13 +51,12 @@ class HostRuntimeTests(unittest.TestCase):
 
     def test_conversation_chat_and_history_share_one_store(self):
         conversation = self.host.create_conversation(title="Test")
-        stream = Mock()
-        stream.__iter__ = Mock(return_value=iter([ChatEvent(content="Reply", done=True)]))
-        stream.close = Mock()
+        stream = FakeStream([ChatEvent(content="Reply", done=True)])
         self.client.chat_stream.return_value = stream
 
         events = list(self.host.stream_reply(conversation.id, "Question", "model"))
         self.assertEqual(events[0].content, "Reply")
+        self.assertTrue(stream.closed)
         self.assertEqual(
             [(item.role, item.content) for item in self.host.get_messages(conversation.id)],
             [("user", "Question"), ("assistant", "Reply")],

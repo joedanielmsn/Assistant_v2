@@ -14,7 +14,9 @@ from typing import Any, Iterator, Mapping
 
 from hlna.chat import ChatService
 from hlna.providers import ChatEvent, ModelSummary, OllamaClient, VersionInfo
-from hlna.security import Effect, PolicyEngine, PolicyRule, Risk, SQLiteAuditSink
+from hlna.security import (
+    CapabilityBroker, Effect, PolicyEngine, PolicyRule, Risk, SQLiteAuditSink,
+)
 from hlna.storage import Conversation, Message, SQLiteConversationStore
 from hlna.tools import CalculatorCapability
 
@@ -53,8 +55,13 @@ class HostRuntime:
         )
         try:
             self.audit = SQLiteAuditSink(self.data_dir / "capability-audit.sqlite3")
+            self.client = client or OllamaClient(
+                config.ollama_base_url, timeout=config.provider_timeout
+            )
         except Exception:
             self.conversations.close()
+            if hasattr(self, "audit"):
+                self.audit.close()
             raise
         self.policy = policy or PolicyEngine(
             [
@@ -67,14 +74,8 @@ class HostRuntime:
                 )
             ]
         )
-        self.broker = None
-        from hlna.security import CapabilityBroker
-
         self.broker = CapabilityBroker(self.policy, self.audit)
         self.calculator = CalculatorCapability(self.broker)
-        self.client = client or OllamaClient(
-            config.ollama_base_url, timeout=config.provider_timeout
-        )
         self.chat = ChatService(
             self.client,
             self.conversations,
