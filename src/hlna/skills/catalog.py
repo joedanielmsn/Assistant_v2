@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from hlna.discovery import CapabilityDocument, search_capabilities
 from hlna.tools import CALCULATOR_FUNCTION_NAME
 
 
@@ -51,6 +52,22 @@ if any(set(skill.tool_ids) - _SUPPORTED_TOOL_IDS for skill in _SKILLS):
 def list_skills() -> list[dict[str, Any]]:
     """Return user-visible metadata without exposing internal prompt text."""
     return [skill.public_dict() for skill in _SKILLS]
+
+
+def search_skills(query: str, *, limit: int = 3) -> list[dict[str, Any]]:
+    """Search skill metadata locally; never expose instruction text or execute skill content."""
+    documents = [
+        CapabilityDocument(
+            canonical_id=skill.skill_id,
+            name=skill.name,
+            source=skill.source,
+            description=skill.description,
+            tags=skill.tool_ids,
+        )
+        for skill in _SKILLS
+    ]
+    matches = search_capabilities(documents, query, limit=limit)
+    return [_SKILLS_BY_ID[item.canonical_id].public_dict() for item in matches]
 
 
 def active_skill_instructions(skill_ids: tuple[str, ...]) -> str | None:
