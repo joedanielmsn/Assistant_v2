@@ -196,3 +196,10 @@ Added scripts/benchmark_ollama_model.ps1 for later Windows model comparisons. It
 Added `scripts/test_ollama_context_windows.ps1` to compare temporary Ollama `options.num_ctx` settings for an already-installed model. Defaults sweep 8K, 16K, 24K and 32K with one short-prompt run each, capped at 64 generated tokens. The script is loopback-only, does not pull models or edit Modelfiles, and records `/api/ps` context length, model/VRAM allocation, generation throughput and timing. A matching `/api/ps` context length is required to consider a requested setting confirmed.
 
 **Measurement boundary:** this first pass checks context allocation and short-prompt throughput; it does not fill the context window, establish long-context quality, or guarantee stable operation at near-capacity. After selecting a stable allocation range, add a separate controlled long-prompt/capacity test. Do not infer total GPU utilization or total system memory from `/api/ps size_vram`.
+
+
+## Active engineering batch — host-owned model profiles (3 December 2026)
+
+A first host-owned model-profile layer is being introduced. The initial profiles define conservative inference defaults (Focused: 32K context; Gaming: 16K context) without hard-coding a model name or personal alias. The installed-model list remains authoritative for model availability, and the caller still supplies an explicit installed model identifier when starting chat.
+
+The host validates the inference option allowlist and numeric bounds before provider requests. Profile changes are rejected while any chat stream is active, preventing concurrent turns from silently crossing a profile transition. This initial slice keeps profile selection in the live host process; durable profile/model assignment and a user-facing profile selector are follow-up work.

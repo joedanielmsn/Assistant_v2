@@ -10,6 +10,7 @@ from typing import Any
 
 from hlna.app.contracts import ChatCancelRequest, ChatStartRequest
 from hlna.app.streaming import BackgroundChatRunner, ChatStreamHandle
+from hlna.app.model_profiles import ModelProfileManager
 from hlna.chat import ChatService
 from hlna.providers import ModelSummary, OllamaClient, VersionInfo
 from hlna.security import (
@@ -78,6 +79,7 @@ class HostRuntime:
         ])
         self.broker = CapabilityBroker(self.policy, self.audit)
         self.calculator = CalculatorCapability(self.broker)
+        self.model_profiles = ModelProfileManager()
         self.chat = ChatService(
             self.client, self.conversations,
             max_history_messages=config.max_history_messages,
@@ -129,15 +131,29 @@ class HostRuntime:
         self._ensure_open()
         if not isinstance(request, ChatStartRequest):
             raise TypeError("request must be a ChatStartRequest")
-        options = request.to_dict()["options"]
-        return self._workers.submit(
-            request.conversation_id,
-            lambda: self.chat.stream_reply(
-                request.conversation_id, request.content, request.model,
-                system_prompt=request.system_prompt, options=options,
-                keep_alive=request.keep_alive,
-            ),
-        )
+        with self._lock:
+            self._ensure_open()
+            profile = self.model_profiles.get_active()
+            options = self.model_profiles.resolve_options(profile.profile_id, request.to_dict()["options"])
+            return self._workers.submit(
+                request.conversation_id,
+                lambda: self.chat.stream_reply(
+                    request.conversation_id, request.content, request.model,
+                    system_prompt=request.system_prompt, options=options,
+                    keep_alive=request.keep_alive,
+                ),
+            )
+
+    def list_model_profiles(self) -> tuple[dict[str, Any], ...]:
+        self._ensure_open()
+        return self.model_profiles.list_profiles()
+
+    def select_model_profile(self, profile_id: str) -> dict[str, Any]:
+        with self._lock:
+            self._ensure_open()
+            if self._workers.active_count:
+                raise RuntimeError("cannot switch model profile while chat streams are active")
+            return self.model_profiles.select(profile_id)
 
     def cancel_chat(self, request: str | ChatCancelRequest) -> bool:
         self._ensure_open()

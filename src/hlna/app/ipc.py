@@ -98,6 +98,14 @@ class IpcCommandRouter:
         if command == "models.list":
             self._fields(payload, set())
             return [asdict(item) for item in self._host.list_models()]
+        if command == "profiles.list":
+            self._fields(payload, set())
+            return list(self._host.list_model_profiles())
+        if command == "profiles.select":
+            self._fields(payload, {"profile_id"})
+            return self._host.select_model_profile(
+                self._required_text(payload, "profile_id", 32)
+            )
         if command == "conversations.create":
             self._fields(payload, {"title"})
             title = payload.get("title")
