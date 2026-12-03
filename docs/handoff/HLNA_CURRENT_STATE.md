@@ -63,3 +63,10 @@ The PowerShell runtime packager is subject to the machine's script execution pol
 - Do not import Hermes/Row-Bot full registries or executors; their application coupling is too deep. Reuse catalog, passive metadata, bounded search and deferred-schema patterns only.
 - Assessed official Rust MCP SDK `rmcp` at `eae4a0f275ac4ec5feaca2f06604c96d2808ff61`. It is the preferred future protocol implementation if a concrete integration is needed, but not adopted now. Disable default features if used; license provenance is mixed during the project's MIT-to-Apache transition. Local stdio servers remain disabled until OS-level isolation is validated.
 - PR #9 remains draft/research-only; no application runtime, UI, dependency, installer or database schema changes have been made in this batch.
+
+
+## Capability ecosystem architecture contract
+
+- Added `docs/architecture/EXTENSIBLE_CAPABILITY_ECOSYSTEM.md` as the proposed HLNA-owned design for registry/catalog/policy/dispatcher, manifests, lifecycle, model exposure, trust boundaries, resource budgets and phased implementation.
+- Explicitly preserves HLNA-owned UI/visual language; external research is for backend patterns and protocol SDKs only.
+- Design only: no registry migration, parser, MCP runtime, installer, new dependency or UI code has been implemented.
