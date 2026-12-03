@@ -466,3 +466,215 @@ The final reuse boundaries, exact replacements, no-telemetry requirements, Low P
 - Developer setup: [WINDOWS_DEVELOPMENT_SETUP.md](WINDOWS_DEVELOPMENT_SETUP.md).
 - Exact Row-Bot frontend versions: Node v24.15.0 and npm 11.x. Full source installer build additionally needs Python 3.13.2, Visual Studio C++ Build Tools and Inno Setup 6.
 - No application source imported yet; current upstream submodule is audit-only.
+
+
+## 10. Reuse-first foundation re-evaluation — 3 December 2026
+
+A new audit at [REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md) supersedes the earlier assumption that the current HLNA-owned implementation should continue expanding before another whole-application comparison.
+
+### Hermes Agent + Desktop — priority whole-app proof-of-fit
+- Upstream: https://github.com/NousResearch/hermes-agent
+- Inspected immutable release: v0.23.6, commit `a6d60eda2aa6d0bf59189a79647ca8e35600a141`, published 2 December 2026.
+- Repository licence: MIT; exact files, assets, skills and transitive dependencies still require individual checks.
+- Current desktop: `apps/desktop`, Electron + React; README states it shares the agent, skills, memory and history with CLI/gateway. Windows package contract is MSIX. Desktop source build requires Node >=26.
+- Root Python package: Python >=3.11,<3.15; direct core dependencies are exact-pinned and optional integrations are split into extras.
+- Scale snapshot: about 268k stars, 61k forks, 1.59 GB repository size and 30,638 tree entries. These are popularity/size signals, not proof of quality or resource efficiency.
+- Security finding: `SECURITY.md` explicitly treats OS-level isolation as the only security boundary against an adversarial LLM; in-process approval gates/scanners are heuristics. The default terminal backend runs on the host. Any HLNA adoption must validate whole-process or terminal-backend isolation and default tool exposure.
+- Status: strongest maturity/breadth candidate; proof-of-fit only. No source copied or approved.
+
+### Reconfirm other candidates
+- Row-Bot v5.4.0 remains a priority candidate at pinned commit `29f38e47f76e41ba86e866b5d91454f4fd4899c1`; Apache-2.0 verified in its source audit. Its Windows installer is about 433.8 MB and its source/dependency footprint remains a key constraint.
+- LaRuche v1.7.0's checked LICENSE file is MPL-2.0, while GitHub API licence metadata returned NOASSERTION. Its small public adoption footprint and last observed push on 21 September mean it is not an automatic fallback.
+- Sentient v3 is AGPL-3.0 and alpha; Conduit is AGPL-3.0 and release-candidate; Interpreter Workstation's latest observed Windows installer is about 831.5 MB. Keep these as references unless their respective constraints change.
+
+No code adoption is authorized by this register entry. Pin exact files, inspect the full execution/security path and preserve provenance before copying or vendoring.
+
+
+## 11. Focused subsystem findings — 3 December 2026
+
+### Row-Bot adaptive Learning
+- Pinned source: `siddsachar/row-bot@29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
+- Strongest donor for correction-driven learning: records selected user work and correction signals, drafts lessons/ways of working/skill changes, tests changes on held-out tasks at equal budget, asks before use by default, supports undo and protects approvals/tools/permissions from learned changes.
+- The optional personal-model training path is unsuitable for the user's reported 4 GB VRAM: Row-Bot documents 16 GB NVIDIA VRAM to train and 8 GB to run. Do not adopt this engine.
+- Learning's non-training path uses the configured model for drafting/testing, has a default 2M-token monthly cap for model calls, and local model calls still consume compute. Keep HLNA learning opt-in and budgeted.
+- Full Row-Bot root dependencies include LangChain/LangGraph, several provider SDKs, NetworkX, NumPy, APScheduler and other broad dependencies. Learning modules are tightly integrated with Row-Bot contracts; perform module-closure work before considering direct reuse.
+
+### Hermes skill lifecycle and memory
+- Pinned source: `NousResearch/hermes-agent@a6d60eda2aa6d0bf59189a79647ca8e35600a141`.
+- Skills follow the Agent Skills-compatible `SKILL.md` format with optional references/templates/assets/scripts and progressive disclosure (metadata first, full content only when loaded).
+- Curator tracks agent-created skill use and can stale/archive unused skills recoverably; optional idle-time model review can propose consolidations/patches. Good low-overhead lifecycle design.
+- Built-in memory uses bounded, human-readable `MEMORY.md` and `USER.md` snapshots; good lightweight baseline.
+- Direct modules remain coupled to Hermes profile/config/tool/CLI APIs. Reuse format and lifecycle patterns first.
+
+### First direct-code donor candidate
+- Row-Bot `src/row_bot/capability_search.py` at the pinned commit is a provider-neutral, standard-library-only lexical search module used by tool and skill discovery. Upstream tests cover exact/prefix/substring match tiers, aliases, deterministic ties, stemming, bounded results and false positives.
+- Apache-2.0 applies at the repository level; if vendored, include a copy of the license, retain attribution/provenance and record any modifications. No code has been copied yet.
+- The larger Row-Bot discovery adapters depend on LangChain/Pydantic and Row-Bot agent-budget/profile contracts; do not import them wholesale.
+
+See [the detailed focused source audit](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#11-focused-source-inspection--adaptive-learning-skills-tools-and-memory).
+
+
+
+## 14. HLNA-owned interface — explicit decision
+
+- User decision: HLNA's interface is a first-party product differentiator and will be designed and implemented by us.
+- Do not adopt assistant-ui, Hermes Desktop's renderer, or another assistant-specific UI framework as the primary interface.
+- The pinned assistant-ui inspection remains a research reference for interaction/accessibility patterns only; no package import is approved.
+- HLNA owns chat, streaming presentation, navigation, overlay, agent/task activity, approvals, skills, memory, learning, automation, model/resource controls, permissions, visual identity and motion.
+- Keep Tauri and the existing host/backend/SQLite authority. Build HLNA-owned TypeScript surfaces on existing IPC; the current renderer is imperative TypeScript, and a framework migration is not pre-approved.
+- Continue reuse-first research for non-UI infrastructure. Generic low-level visual primitives may be considered only through separate proof-of-fit and must not dictate HLNA's product structure.
+- UI controls never enforce security; consequential actions remain host/broker-authorized and backend-state-driven.
+
+Detailed rationale and acceptance criteria: [HLNA-owned interface decision](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#14-hlna-owned-interface--explicit-product-boundary).
+
+
+## 15. Agent execution, adaptive learning and memory — current disposition
+
+- Hermes agent loop: **reference only**; internal context, registry, session and provider contracts make it unsuitable as a small drop-in runtime.
+- Row-Bot LangGraph runtime: **defer**; keep the working HLNA loop until a measured proof-of-fit supports migration.
+- Row-Bot turn budgets and no-progress protections: **adapt selectively**; prioritize bounded iterations, deterministic loop detection, cancellation and exactly-once finalization concepts.
+- Row-Bot durable parent/child orchestration: **defer**; it is a substantial checkpoint/task-store subsystem and not part of HLNA's default single-agent profile.
+- Row-Bot Controlled Self-Evolution: **adapt the proposal lifecycle**, not the engine; user-reviewed proposals, preview/diff, explicit approval, audit trail, rollback and rejection memory.
+- Row-Bot graph memory and Dream Cycle: **defer optional**; begin with SQLite and bounded lexical retrieval, then evaluate lazy vector/graph retrieval and idle-aware refinement only after resource measurement.
+
+Detailed pinned-source findings: [Agent execution and adaptation comparison](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#16-pinned-source-comparison--agent-execution-budgets-and-user-approved-adaptation).
+
+
+## 16. Skill package and parser proof-of-fit
+
+- **Adopt:** the ecosystem-compatible `SKILL.md` package convention and metadata-first/progressive-disclosure lifecycle.
+- **Do not import:** Row-Bot's complete `src/row_bot/skills.py`; it is coupled to Row-Bot config, registry, paths, provenance and application lifecycle.
+- **Do not add PyYAML yet:** Row-Bot's parser uses `yaml.safe_load`, while HLNA's embedded Python sidecar deliberately runs isolated with `-I -S -B` and a restricted standard-library runtime. Adding ambient site-packages would weaken the boundary.
+- **Next proof-of-fit:** compare a host-side Rust YAML parser with a strictly limited frontmatter format. Do not create a general-purpose home-grown YAML parser.
+- **Security contract:** skill instructions are untrusted guidance; manifest tool names never grant capabilities. Host/broker policy alone authorizes tools. References/assets must be path-confined; scripts remain disabled until OS-level isolation and explicit approvals exist.
+- Preserve the existing Calculation skill and current allowlist while defining the file-backed library contract.
+
+Detailed assessment: [Row-Bot skill parser proof-of-fit](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#17-skill-engine-implementation-proof-of-fit--row-bot-parser-versus-hlna-runtime).
+
+
+## 17. Controlled evolution implementation evidence
+
+- Row-Bot's pinned subsystem tests confirm proposal persistence/status transitions, duplicate suppression after terminal actions, filtering of invalid skill proposals, and that a proposed skill is absent until an explicitly approved apply action.
+- Reuse the **proposal lifecycle pattern**, not Row-Bot's engine or its insight/thread/skills dependencies.
+- HLNA's acceptance boundary: generating a proposal never mutates durable state; only a validated, directly user-approved action may change memory/settings/skills, with preview, provenance, audit record, verification and rollback where supported.
+- Skill-writing proposals remain deferred until file-backed packages and their trust/tool-authority boundary exist.
+
+Evidence and detailed HLNA flow: [Controlled evolution proof-of-fit](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#18-controlled-evolution--implementation-and-test-proof-of-fit).
+
+
+## 18. Standards and local retrieval baseline
+
+- Target the Agent Skills `SKILL.md` directory/frontmatter/body convention and progressive disclosure: https://agentskills.io/specification
+- Treat optional `allowed-tools` metadata as descriptive/untrusted only; HLNA's host/broker remains the sole capability authority.
+- Evaluate SQLite FTS5 as the first local memory-search candidate before embeddings or a separate vector store. Feature-detect the bundled SQLite build, benchmark it and preserve lexical fallback.
+- Index approved memory records and metadata only; do not automatically ingest all raw conversations.
+
+
+## 19. SQLite memory implementation fit
+
+- The current Python `SQLiteConversationStore` is a durable conversation-history store, not yet a user-memory system. It stores conversations/messages only and explicitly excludes credentials, raw tool arguments, attachments and generated execution instructions.
+- Keep it as the canonical SQLite authority; do not create a second database for memory.
+- FTS5 is the preferred first retrieval experiment because it can be accessed through the existing standard-library `sqlite3` connection without a new Python package, but production adoption is gated on an actual virtual-table probe in the packaged embedded CPython runtime.
+- Proposed future design: typed/provenance-bearing `memory_records` plus a derived FTS index, with transactional update/delete/expiry consistency and a deterministic lexical fallback.
+- Do not index raw conversations by default; index only approved/searchable memory projections. No schema change is approved yet.
+
+Detailed current-source mapping and migration gates: [SQLite memory proof-of-fit](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#20-hlna-sqlite-memory-proof-of-fit--current-implementation-versus-planned-design).
+
+## 20. Row-Bot capability-search adoption tracking
+
+- Separate draft PR #10 proposes a narrow vendoring of `src/row_bot/capability_search.py` at immutable commit `29f38e47f76e41ba86e866b5d91454f4fd4899c1`, with the Apache-2.0 license retained and attribution header.
+- Its scope is provider-neutral standard-library lexical discovery for the existing built-in skill metadata, plus bounded `skills.search` IPC and UI search.
+- This is not a foundation selection and does not import the Row-Bot agent runtime, LangGraph, memory, learning engine, or skill installer. It remains a separate unmerged PR and should be reviewed/tested independently.
+
+
+## 21. Rust skill parser candidate comparison
+
+- **Leading prototype candidate:** `aussierobots/turul-agent-skills` v0.1.4 at `104bc8d5c5d1540a221e010b4c77e7609311d41a`. Dual MIT/Apache; Rust-only parser closure (`unicode-normalization`, `unicode-properties`, `saphyr-parser`, `thiserror`); no async runtime/network/LLM dependency.
+- It has bounded discovery (depth 6 / 2,000 directories), rejects YAML aliases/tags/flow collections and nesting above 64, and checks directory symlink containment.
+- **Not approved as-is:** no per-file byte cap; `SKILL.md` file reads follow symlinks; full bundled-file enumeration is uncapped; project is very new and MSRV is Rust 1.94.
+- Require an HLNA wrapper for byte/count limits, canonical path/symlink checks (including `SKILL.md`), and strict host-owned authorization. Scripts remain disabled.
+- Govcraft `agent-skills` is not a better drop-in because its pinned manifest depends on `serde_yml 0.0.12`; Cersei similarly depends on deprecated `serde_yaml 0.9` and Cersei contracts.
+- Keep `serde-saphyr` as a general parser alternative, but it still requires HLNA-specific schema, path and lifecycle code.
+
+Detailed pinned source review: [Rust Agent Skills parser candidate](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#21-rust-agent-skills-parser-candidate--pinned-source-review).
+
+
+## 22. Tauri host integration boundary
+
+- If the Rust skill parser prototype is adopted, place it at the trusted Tauri host boundary, not inside the isolated Python sidecar. The sidecar remains launched with `-I -S -B`.
+- Prefer a small host-side domain crate/module that accepts only host-configured roots, applies file/count/path limits, returns typed metadata/diagnostics, and loads activation content only by canonical package ID.
+- The WebView must not provide arbitrary filesystem paths. The parser cannot grant tools; `allowed-tools` remains inert and the host/broker allowlist remains authoritative.
+- Activation content must be bounded before crossing the existing 1 MiB JSONL IPC frame limit. Scripts remain disabled.
+- This is a proposed boundary only; no IPC or runtime code has changed.
+
+Detailed mapping: [Tauri host parser integration boundary](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#22-skill-parser-integration-boundary-in-the-current-tauripython-architecture).
+
+
+## 23. Tool ecosystem source comparison
+
+- HLNA currently has one brokered calculator capability, one built-in Calculation skill, and no general tool registry, MCP runtime, plugin runtime or external tool marketplace.
+- Row-Bot's central registry/catalog offers useful patterns: persisted enablement, fail-closed unreadable configuration, passive metadata snapshots, unified source-aware catalog rows, revisions/pagination/truncation and separation of catalog display from handlers. Its registry is application-coupled and is not a drop-in.
+- Hermes offers useful patterns: declarative tool registration, explicit discovery tests, availability caching, deferred tool schemas and bounded BM25 metadata search. Its registry/executor is deeply coupled to Hermes runtime; the catalog uses `snowballstemmer`.
+- Adopt patterns only: separate registry/catalog/policy/dispatcher; passive bounded search; schema-on-demand; visible source/provenance/enablement; sequential execution by default. Every call still goes through HLNA's broker immediately before dispatch.
+- Do not import either full registry/executor or add MCP/plugin runtimes until isolation and permission mediation have passed separate proof-of-fit.
+
+Detailed source-level comparison: [Tool ecosystem proof-of-fit](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#23-tool-ecosystem-proof-of-fit--registry-catalog-discovery-and-execution).
+
+
+## 24. MCP protocol SDK candidate
+
+- Preferred future protocol implementation: official Rust SDK `modelcontextprotocol/rust-sdk`, crate `rmcp`, inspected at `eae4a0f275ac4ec5feaca2f06604c96d2808ff61` (3 Dec 2026), workspace MSRV 1.88.
+- Feature-gated transports allow a client-only/minimal build; disable default features and select only the needed transport/auth options if adopted.
+- Licensing is transitioning: new code Apache-2.0 while some non-relicensed contributions remain MIT. Verify exact crate and dependency license closure before shipping.
+- **Not adopted now:** no concrete HLNA MCP integration need; local stdio servers require OS-level isolation and remote servers require explicit trust/credential controls.
+- When needed, use the official SDK rather than implementing MCP protocol/transport ourselves, but route every tool call through HLNA's registry and capability broker. MCP annotations never grant authorization.
+
+Detailed assessment: [Official MCP Rust SDK](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#24-mcp-protocol-integration-candidate--official-rust-sdk).
+
+
+## 25. HLNA-owned extensible capability architecture
+
+- Added proposed architecture contract: `docs/architecture/EXTENSIBLE_CAPABILITY_ECOSYSTEM.md`.
+- It separates immutable registry definitions, passive catalog/search, existing broker policy, and host dispatcher.
+- Defines package metadata, install/review/enable/configure/invoke/update/remove lifecycle, schema-on-demand, bounded resource budgets and staged MCP adoption.
+- HLNA owns its complete UI and visual language. No external UI is selected or transplanted; donor research is limited to backend patterns and protocol implementations.
+- Status is design-only. No registry, manifest parser, package installer, MCP runtime, new dependency or UI code has been implemented.
+
+
+
+## 26. Phase A source mapping
+
+- Added `docs/architecture/CAPABILITY_ECOSYSTEM_SOURCE_MAPPING_AND_PHASE_A_PLAN.md`.
+- Maps the proposed registry/catalog/dispatcher to existing HLNA source files and preserves the current broker, exact policy engine, audit sink, calculator, chat loop, built-in skill catalog, Tauri surface gate and sidecar bridge.
+- Phase A is deliberately limited to registering the existing calculator and adding passive list/describe APIs; no new tool, MCP, package installer, dynamic imports, memory schema or UI redesign.
+- The dispatcher must enforce argument/result byte/depth limits not currently provided by `ActionRequest`; trusted host context alone supplies risk and interactive state.
+- **Not yet authorized for implementation:** the foundation choice and rollback point must be resolved first.
+
+
+## 27. Revised whole-foundation recommendation
+
+- Compared pinned Row-Bot `pyproject.toml` and lock closure with Hermes core/extra dependency policy and desktop package.
+- Row-Bot has a broad mandatory root dependency set (provider clients, LangChain/LangGraph, web server, search, scheduler, UI/system integrations and document/media support); heavier features are partly extras, but the full all-extras closure is substantial.
+- Hermes has a more selective exact-pinned core and optional/managed feature environments, but its Electron desktop is a large separate application requiring Node >=26 and conflicts with HLNA's first-party Tauri/overlay UI ownership.
+- **Recommended:** retain HLNA's working Tauri + Rust host + Python sidecar + React/TS UI and broker; selectively adopt Hermes patterns/components first, Row-Bot components second, and standalone protocol/parser libraries when justified.
+- Do not import either complete application, desktop shell, full agent executor or plugin runtime. Reconsider only after a pinned Windows/Ollama/resource/license/security proof-of-fit.
+- Existing Windows build remains rollback baseline; no application source replacement has occurred.
+
+
+## 28. Skill, memory and adaptive-learning donor shortlist
+
+- Hermes `skills_tool.py`: primary pattern donor for progressive skill listing/viewing, profile-scoped roots and bounded discovery cache; not a drop-in due runtime/config/plugin coupling.
+- Row-Bot `skills.py` and skill hub: secondary donor for SKILL.md parsing, source provenance, bundled/user precedence, enable/pin/on-demand states and review-before-install lifecycle.
+- Hermes `memory_manager.py`: reference for provider contracts, egress redaction, bounded prefetch and stuck-provider containment; defer external providers.
+- Row-Bot `memory.py` / `memory_evolution.py`: donor concepts for evidence, provenance, confidence, tiers, lifecycle/review and bounded evolution journal; graph/vector pipeline not adopted.
+- HLNA direction: local structured approved preferences and episodic workflows first; FTS5 before embeddings; reviewable adaptation without mandatory model-weight training.
+- Full source assessment in audit section 28.
+
+
+## 29. Agent loop and tool-registry donor findings
+
+- Hermes `agent/conversation_loop.py`: mature retry/tool-round/context/finalization lifecycle, but deeply coupled to Hermes sessions, prompt, provider, compaction and plugin systems. Reuse isolated algorithms only; do not transplant loop.
+- Hermes `tools/registry.py`: useful ToolEntry metadata (schema, handler, availability, timeout, result cap), centralized discovery and bounded errors. Avoid import-time registration; HLNA should explicitly register reviewed built-ins.
+- Row-Bot `src/row_bot/tools/registry.py`: useful fail-closed unreadable config, atomic revision-checked persistence and passive catalog snapshots; host-specific coupling prevents drop-in reuse.
+- Row-Bot `agent_orchestrator.py`: durable SQLite lifecycle/events/steering/recovery patterns; defer multi-agent orchestration until single-agent sequential execution is robust.
+- Detailed source assessment in research audit section 29.

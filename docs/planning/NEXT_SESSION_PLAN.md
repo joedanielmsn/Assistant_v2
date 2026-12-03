@@ -1,3 +1,20 @@
+# Strategy override — reuse-first foundation decision (3 December 2026)
+
+**This section is the current priority and supersedes older “next capability” instructions below until the foundation decision is made.**
+
+HLNA's next work is a source-adoption proof-of-fit, not another custom capability. See [REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md).
+
+- Keep the user-verified Windows build intact as the fallback.
+- Compare Hermes Agent + Desktop and Row-Bot v5.4.0 as whole-product candidates, with exact pinned revisions.
+- Reassess LaRuche rather than treating it as the automatic fallback; the checked v1.7.0 LICENSE is MPL-2.0 and its recent activity/adoption evidence is limited.
+- Inspect source-level tool execution, approval, OS isolation, memory, skills, local-only behaviour, dependency closure, licensing and resource costs.
+- Do not implement the proposed system-information skill or expand custom memory, task, browser, voice or tool-loop infrastructure until the comparison is complete.
+- Do not replace the installed app, change Ollama models/settings, or merge a foundation pivot before the replacement is proven and the decision is documented.
+
+**Live Git state:** `main` is `078cd91777200374f7cdfc198e1df3938fe9e21b`; `integration/row-bot-v5.4.0` is `62bf4aa37f7af8f92963a9d5d8f0478ed5a99082` and is two commits behind main. PR #5 remains open against the older integration branch and overlaps later handoff documentation; reconcile it before merging or closing.
+
+---
+
 # HLNA — next engineering batch
 
 **Repository:** joedanielmsn/Assistant_v2  
@@ -251,3 +268,136 @@ The source feature set now includes a bounded Ollama tool loop (three rounds, up
 Before adding another tool, inspect the current broker and roadmap, then define a minimal read-only system-information schema. Exclude usernames, hostnames, serial numbers, network identifiers, environment variables, process lists and filesystem paths. Do not query via PowerShell, shell, subprocess or arbitrary file reads. Add one typed host-owned capability with an exact default-deny policy rule, bounded output and audit coverage; keep it unavailable unless the policy explicitly allows it. Add focused tests for allowed fields, denied actions, malformed requests and data minimization. Revisit UI visibility only if the schema and policy are sound.
 
 Current-state and copyable continuation notes are in [HLNA_CURRENT_STATE.md](../handoff/HLNA_CURRENT_STATE.md) and [STRONGER_AI_AGENT_PROMPT.md](../handoff/STRONGER_AI_AGENT_PROMPT.md).
+
+
+## Immediate continuation — source-adoption proof-of-fit
+
+1. Finish CI and review [PR #10 — Row-Bot capability search](https://github.com/joedanielmsn/Assistant_v2/pull/10). It is a narrow, direct code-reuse batch; do not merge until all Windows/Linux checks are green.
+2. Keep the interface HLNA-owned. Do not prototype or adopt assistant-ui as the primary UI; use its pinned source only as an interaction/accessibility reference. Continue backend and non-UI source-adoption research without replacing HLNA's navigation, visual system or product surfaces.
+3. Complete a module-level Row-Bot Learning extraction map (capture, redaction, store, proposal, evaluation and sandbox boundaries) and identify which modules can be reused without importing the full agent runtime.
+4. Inspect Hermes skill-manager, skill-create and curator execution paths for model-call costs, script handling, security scans, reversible changes and Windows filesystem behaviour.
+5. Produce one consolidated adopt/vendor/adapt/reject decision for the agent runtime, skill library, learning engine and memory; record the HLNA-owned UI boundary separately. Do not start system-info, memory or automation feature implementation until the reuse choices are settled.
+
+No user-side command is currently required. Ask for a product decision only if the proof-of-fit indicates a meaningful architecture trade-off, such as migrating the renderer from vanilla TypeScript to React.
+
+
+## Visual direction captured
+
+- The user selected the supplied **HLNA Neon Space Assistant Interface** concept as the preferred visual reference, including its holographic Helena figure for the always-on overlay.
+- Follow [HLNA Visual Direction and Helena Overlay](../design/HLNA_VISUAL_DIRECTION_AND_HELENA_OVERLAY.md). This is a visual direction record, not approval for microphone capture or background listening.
+- Keep UI first-party; design the desktop and compact overlay as separate surfaces sharing backend state. Measure animation and rendering costs and provide reduced-effects/static fallbacks.
+
+
+## Agent and adaptive-learning audit update
+
+- Pinned source comparison now covers Hermes' agent loop/provider abstractions and Row-Bot's turn budgets, durable orchestration, Controlled Self-Evolution, knowledge graph and Dream Cycle.
+- Do not import either complete agent runtime or Row-Bot's multi-agent orchestrator at this stage. Preserve the working HLNA tool loop while mapping selective budget, no-progress, cancellation and finalization improvements onto existing contracts.
+- Design adaptive learning as user-approved proposals (memory correction, preference update, skill create/patch/consolidate) with preview, provenance, audit and rollback—not silent self-modification.
+- Keep SQLite + lexical memory as the baseline; embeddings, graph expansion and idle refinement remain optional pending resource measurements.
+- Next proof-of-fit should focus on exact dependency closures and security boundaries for a small skill package parser/validator and a minimal memory-provider contract, then reconcile these with the existing HLNA SQLite/IPC implementation before any import.
+
+
+## Skill package proof-of-fit follow-up
+
+- Row-Bot's `SKILL.md` parser and lifecycle were inspected at the pinned source revision. The package convention is reusable; its full Python skills module is not a drop-in.
+- Do not add PyYAML or relax HLNA's isolated embedded Python flags to adopt it. Compare a maintained host-side Rust YAML parser with a strictly limited frontmatter format; never implement general YAML ad hoc.
+- Define skill manifest, provenance, metadata-only search, explicit install/review/enable, path-constrained references, and host-owned tool authorization before implementing file-backed skills.
+- Scripts remain disabled until a separate OS-isolation and approval design is complete.
+
+
+## Controlled learning implementation boundary
+
+- The pinned Row-Bot tests confirm its proposal lifecycle, including that a skill proposal does not mutate the skill library until explicitly approved and applied.
+- HLNA's first learning implementation should be evidence-backed and proposal-only: correction/preference/workflow evidence → reviewable proposal → preview/diff → direct approval → validated apply → verification/audit/rollback.
+- Generating a proposal must never mutate durable state. Skill proposals remain deferred until file-backed skill packages and trust/tool authority separation are implemented.
+
+
+## Standards and memory-search follow-up
+
+- Align the file-backed skill package with the Agent Skills `SKILL.md` convention (name/description frontmatter, Markdown body, optional references/assets/scripts) while keeping tool permissions host-owned and scripts disabled by default.
+- Evaluate SQLite FTS5 as a local, no-separate-model retrieval index before embeddings. First verify feature support in the exact embedded SQLite runtime, then benchmark and test migrations/backup/deletion/fallback. Do not modify production schema until those checks pass.
+
+
+## SQLite memory proof-of-fit update
+
+- Existing `SQLiteConversationStore` stores conversation metadata/messages only; it is not a user-memory implementation. Preserve the current database as canonical authority.
+- Evaluate FTS5 by actually creating a temporary virtual table in a disposable connection in the exact packaged Windows embedded CPython runtime. Do not rely solely on compile-option reporting.
+- If supported, design a typed `memory_records` table and transactionally maintained FTS index; do not index raw conversations by default. Keep a deterministic lexical fallback.
+- No production schema migration until packaged-runtime probe, transactional migration, backup/restore, delete/expiry consistency, and representative resource benchmarks pass.
+- Track PR #10's Row-Bot capability-search donor separately; it is a narrow metadata-search integration proposal, not the whole foundation decision.
+
+
+## Rust skill parser proof-of-fit update
+
+- Leading prototype candidate is `aussierobots/turul-agent-skills` v0.1.4 at pinned commit `104bc8d5c5d1540a221e010b4c77e7609311d41a`; no adoption approved.
+- Before use, verify Rust 1.94 MSRV against CI/package toolchains, add strict per-file/aggregate byte limits, reject symlinked `SKILL.md` and all resource escapes, and cap total skills/resources.
+- Keep `allowed-tools` inert and scripts disabled; the host/broker remains the sole permission authority.
+- Compare parser conformance fixtures and measure build closure/discovery cost before deciding between this crate and a lower-level maintained YAML parser.
+
+
+## Tauri host-side parser integration boundary
+
+- A Rust parser belongs at the trusted Tauri host boundary, not inside the Python sidecar launched with `-I -S -B`.
+- Do not expose arbitrary filesystem paths through WebView IPC. Host-configured roots and canonical package IDs only.
+- Host validates file/count/byte/path limits, returns typed metadata, and loads selected activation text under separate bounded requests. Tool permissions remain host-owned; `allowed-tools` is inert; scripts remain disabled.
+- Bound activation payloads below the existing 1 MiB JSONL IPC frame limit. Keep parser behind an interface for replaceability.
+
+
+## Tool ecosystem proof-of-fit update
+
+- HLNA currently has one brokered calculator, one built-in skill, and no general registry/MCP/plugin runtime.
+- Do not import Hermes/Row-Bot full registries or executors. Reuse patterns: central immutable definitions, passive catalog projection, persisted enablement, bounded metadata search, schema-on-demand, and source-aware status.
+- Keep registry/catalog/policy/dispatcher separate. Existing HLNA broker remains sole authorization authority for every invocation.
+- Sequential execution by default. Defer external MCP/plugin runtimes until process isolation, connection trust, schema validation and broker mediation have passed independent tests.
+- Next: specify the versioned tool manifest and lifecycle, compare protocol-level MCP options only for concrete integration use cases, then create a minimal host-side catalog proof-of-fit without importing handlers or enabling new tools.
+
+
+## MCP integration decision
+
+- If/when a real MCP integration is required, prefer the official Rust `rmcp` SDK over a home-grown protocol implementation. Keep it out of the current foundation until a concrete use case exists.
+- Disable default features and select client + one required transport only; verify exact license provenance and dependency closure.
+- Local stdio servers remain disabled until Windows OS-level isolation is validated. Remote servers require explicit trust, origin, credential and data-sharing controls.
+- MCP discovery/schema/annotations never grant permissions: every invocation becomes a host-owned capability request and passes through the existing HLNA broker.
+
+
+## Capability ecosystem architecture contract
+
+- Read `docs/architecture/EXTENSIBLE_CAPABILITY_ECOSYSTEM.md` before implementation.
+- It is design-only: registry, passive catalog, broker and dispatcher remain separate; all invocations route through the existing broker.
+- HLNA owns the entire UI and visual language. Reuse external backend/protocol patterns only, not their desktop UI.
+- Next implementation planning should map the proposed interfaces to current source files and decide the smallest safe Phase A slice (calculator registry migration + passive catalog), with tests and no new external runtime/dependency.
+
+
+## Source mapping and Phase A plan
+
+- Review `docs/architecture/CAPABILITY_ECOSYSTEM_SOURCE_MAPPING_AND_PHASE_A_PLAN.md`.
+- Preserve existing broker/policy/audit, calculator evaluator, chat stream loop, static skill catalog, Tauri surface restrictions and sidecar framing.
+- Proposed Phase A only registers the existing calculator, routes it through a host-owned dispatcher, and adds passive bounded list/describe APIs. Do not add another model tool-search round trip while only one capability exists.
+- Resolve trusted interactive context, host-derived risk, argument/result size/depth limits, audit failure behavior, and approval UI lifecycle before implementation.
+- Do not start Phase A until the foundation decision and working-Windows rollback point are recorded.
+
+
+## Revised foundation direction
+
+- Current evidence favors retaining the working HLNA Tauri/Rust + Python sidecar + React/TS foundation rather than replacing it with the complete Row-Bot or Hermes application.
+- Row-Bot offers broad feature donors but a large mandatory dependency base; Hermes has more selective dependency/feature packaging and strong agent/skill patterns, but its Electron desktop conflicts with HLNA's own Tauri shell and bespoke UI.
+- Primary donor for agent/skill/memory patterns: Hermes. Secondary donor for mature feature implementations and operational patterns: Row-Bot. Reuse narrowly bounded components only after exact source/license/dependency/security review.
+- Keep HLNA UI and Helena Overlay first-party. Preserve the existing broker as the authorization boundary. Keep one primary agent and on-demand skills/tools; heavy optional features separately packaged.
+- Next: inventory Hermes/Row-Bot components by independently reusable boundaries and rank them by feature value, dependency delta, security risk, license clarity and migration effort. No whole-app replacement or merge without proof-of-fit.
+
+
+## Skill and learning donor shortlist
+
+- Use Hermes as primary reference for progressive skill loading and memory-provider operational controls; use Row-Bot as secondary reference for skill provenance/lifecycle and evidence-based memory evolution.
+- Do not copy full skill or memory subsystems; both are coupled to their host application and dependency graphs.
+- Design HLNA memory in stages: approved structured preferences, approved episodic workflow records, local FTS5 retrieval, review/edit/forget controls, then feedback-based adaptation. Keep transcript history separate.
+- Do not silently promote inferred facts to trusted memory, auto-execute generated scripts, or require model-weight fine-tuning.
+- Next: rank individually extractable source components with exact paths, licenses, dependency delta and tests; then finalize the first code slice after the foundation direction is accepted.
+
+
+## Agent loop and tool registry donor findings
+
+- Keep HLNA's existing chat/stream/cancel lifecycle; Hermes conversation loop is too coupled to transplant. Extract isolated retry, interruption and tool-round reliability ideas only.
+- Evolve Phase A registry using Hermes ToolEntry metadata patterns (availability, timeout, result caps) and Row-Bot passive catalog/fail-closed persistence patterns. Keep explicit registration; no import-time executable discovery.
+- Defer multi-agent orchestration and durable parent/child workflows. First harden one sequential agent with bounded tool calls, cancellation, recovery and resource budgets.
+- Audit section 29 records exact pinned-source findings.
