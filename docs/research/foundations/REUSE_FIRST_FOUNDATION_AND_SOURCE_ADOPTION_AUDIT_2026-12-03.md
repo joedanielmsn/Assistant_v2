@@ -603,3 +603,76 @@ Row-Bot's knowledge graph combines SQLite entities/relations, lexical search, op
 | Row-Bot graph + Dream Cycle | Defer optional | Keep lexical SQLite memory baseline; add graph/vector refinement only when measured useful |
 
 No agent runtime, LangGraph dependency, child-agent orchestrator, controlled-evolution engine, vector database, or background Dream Cycle is imported by this research update.
+
+
+## 17. Skill-engine implementation proof-of-fit — Row-Bot parser versus HLNA runtime
+
+### Pinned Row-Bot implementation inspected
+
+Source: `siddsachar/row-bot/src/row_bot/skills.py` at `29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
+
+The module provides more than a Markdown parser:
+- `Skill` data model with identity, display metadata, description, instruction body, linked tool names, version, tags, activation hints, author, source, path and enablement state.
+- YAML frontmatter parsed with `yaml.safe_load`; malformed/missing metadata and empty instruction bodies are rejected.
+- Bundled read-only and user-writable skill roots, with user skills overriding bundled names.
+- Persisted enable/disable and pin state, with migration behaviour and default rules.
+- Tool guides linked to active tools, on-demand workflows, prompt assembly and a cache that notices user-folder changes.
+- Activation checks can consult source provenance and reject blocked skills.
+
+### Dependency and runtime compatibility
+
+The Row-Bot parser imports PyYAML at module import time. Row-Bot's pinned `pyproject.toml` declares `pyyaml>=6.0,<7.0` among its broad application dependencies; the skill module itself does not isolate YAML as an optional extra.
+
+This is not a clean drop-in for HLNA's current Python sidecar:
+- HLNA intentionally starts embedded CPython with isolated flags (`-I -S -B`) and a restricted module path.
+- That runtime is designed around the standard library and explicitly avoids ambient site-packages/pip imports.
+- Adding PyYAML to the global interpreter or enabling site-packages would weaken the current runtime boundary and would not be a justified one-line dependency change.
+- Importing the complete Row-Bot skills module would also pull Row-Bot application paths, configuration, provenance, registry and runtime assumptions—not merely the parser.
+
+The reusable capability is therefore the **package contract and lifecycle semantics**, not the complete module.
+
+### HLNA existing implementation comparison
+
+The current HLNA skill catalog is intentionally much smaller:
+- metadata and instructions are defined as typed in-code records;
+- catalog listing returns metadata without exposing prompt text;
+- search uses the already-adopted provider-neutral local lexical search;
+- explicit skill IDs are resolved by the host and unknown IDs fail closed;
+- skill tool IDs are checked against a host-owned allowlist;
+- only the Calculation skill currently exists.
+
+This is a safe first-party baseline but not yet a user-installable, file-backed skill library. It lacks the full package lifecycle: discovery from directories, frontmatter parsing, provenance, version/update state, user enablement and reviewable installation.
+
+### Decision
+
+**Adopt the SKILL.md package convention and progressive-disclosure lifecycle; do not import Row-Bot's entire skills.py module.** Do not add PyYAML or relax the isolated Python runtime merely to parse frontmatter.
+
+Before implementing file-backed skills, compare two narrow parser options:
+1. A Rust-host parser using a maintained YAML implementation, returning a strictly validated, typed skill manifest over existing IPC.
+2. A small, deliberately restricted frontmatter format/parser that remains standard-library-only, if compatibility with the broader SKILL.md ecosystem can be preserved without accepting ambiguous YAML.
+
+Do not silently write a home-grown general YAML parser. If a restricted subset is selected, document the supported syntax, reject unsupported constructs and test malformed/oversized inputs.
+
+### Required skill package contract
+
+A future HLNA package should separate descriptive metadata from executable capability:
+- Required metadata: stable ID, display name, description, version, author/source and compatibility declaration.
+- Instruction body: untrusted guidance text; it cannot grant tool IDs, permissions or filesystem/network access.
+- Optional references/templates/assets: loaded only on explicit need and confined to the canonical package root after resolving symlinks.
+- Optional scripts: disabled by default and not run in-process; require separate review, explicit user enablement, host-mediated permissions and OS-level isolation.
+- Tool access: granted only by HLNA's host/broker allowlist and current user policy, never by a manifest's `tools` field alone.
+- Provenance: source URI/registry, publisher identity where available, exact revision/hash, licence, install date and trust/review status.
+- Lifecycle: discover metadata → inspect full instructions/files → install/review → enable → activate for a task → disable/uninstall; each stage is explicit and auditable.
+- Runtime: metadata-only search; load only selected instructions and references; hard limits on file count, byte size, recursion and prompt tokens.
+
+### Migration plan
+
+1. Keep the current in-code Calculation skill working.
+2. Define a versioned neutral skill manifest and package contract in docs/tests before parser implementation.
+3. Prototype parser alternatives in isolation; do not weaken the Python sidecar flags.
+4. Add directory discovery and metadata-only search behind a feature flag, without auto-enabling third-party packages.
+5. Add explicit review/enable controls and provenance before any external skill installation.
+6. Add references/assets with canonical path confinement and size limits.
+7. Consider scripts only after a separately reviewed isolation design.
+
+No parser, YAML dependency, marketplace, external skill installer or executable-skill support is imported by this research update.
