@@ -736,3 +736,55 @@ A first implementation should index only approved memory records and metadata, n
 - Benchmark index size, insert/update cost and query latency with representative local data.
 - Verify migrations, backup/restore, deletion propagation and fallback behaviour.
 - Do not add FTS5 virtual tables to production schema until the runtime probe and migration tests pass.
+
+
+## 20. HLNA SQLite memory proof-of-fit — current implementation versus planned design
+
+### What exists in source today
+
+The current `src/hlna/storage/conversations.py` is a deliberately narrow `SQLiteConversationStore`:
+- One SQLite connection protected by an `RLock`, with foreign keys, WAL and FULL synchronous mode.
+- Durable `conversations` and `messages` tables, a foreign-key cascade, chronological sequence and activity indexes.
+- Transactional message append with `BEGIN IMMEDIATE`, rollback on failure and monotonic activity timestamps.
+- Plain-text chat history only; the module explicitly excludes credentials, raw tool arguments, attachments and model-generated execution instructions.
+- No memory-fact table, memory provider interface, FTS5 virtual table, embedding index, or skill package store exists in this module today.
+
+The existing schema is a useful canonical SQLite foundation, but **conversation history is not yet a user-memory system**. The architecture document's broader memory design remains a proposal, not implemented functionality.
+
+### FTS5 integration fit
+
+The store already uses Python's standard-library `sqlite3` connection. FTS5 can therefore be evaluated without adding a Python package or a second database, provided the exact SQLite library bundled with the embedded CPython build includes FTS5.
+
+Recommended validation is a runtime capability probe that attempts to create and drop a temporary FTS5 virtual table inside a disposable in-memory connection. Do not rely only on `sqlite_compileoption_used('ENABLE_FTS5')`: compile-option reporting can be incomplete for builds where FTS5 is enabled through a bundled extension/build configuration. The actual virtual-table creation is the decisive test.
+
+If supported, FTS5 can index a dedicated memory-record table in the same database. It should not index raw conversation messages by default.
+
+### Proposed memory-record boundary (design only)
+
+Keep one canonical record table and one derived search index:
+- `memory_records`: stable ID, category, statement/value, normalized searchable text, project scope, provenance/source reference, confidence, confirmation state, created/updated/expiry timestamps, and lifecycle status.
+- FTS5 index: only the approved/searchable projection of active records; never store credentials or unrestricted raw conversation text in the index.
+- Optional later `memory_evidence`: links a record to one or more message/task/document references without duplicating their contents.
+- FTS5 triggers or transactionally maintained index updates must keep insert/update/delete in sync. Deletion and expiry must remove the search entry in the same transaction.
+- Query results must be filtered by category, project scope, active status, confirmation/trust state and retention policy before any prompt projection is constructed.
+- Enforce a small result count and token/character budget; ranking must not override policy or user intent.
+
+Do not put all user/project/task memory into one untyped text blob. Keep categories and provenance queryable, and distinguish user-confirmed facts from model-suggested candidates.
+
+### If FTS5 is unavailable
+
+Keep the same canonical records and API. Fall back to deterministic bounded lexical matching over pre-normalized terms/metadata, or the already adopted provider-neutral capability-search primitive for metadata-only catalogs. Do not install a separate search service or embedding model merely to compensate for a missing FTS5 module.
+
+### Migration and measurement gates
+
+Before production adoption:
+1. Probe FTS5 in the exact packaged Windows CPython runtime, not only the developer's system Python.
+2. Verify the probe does not modify the user's real database.
+3. Add a versioned, transactional schema migration and backup/restore coverage.
+4. Test insert/update/delete/expiry consistency between canonical rows and FTS index.
+5. Test Unicode, punctuation, short queries, phrase/prefix matching, and false-positive behavior.
+6. Benchmark query latency, write/update cost, index size and idle CPU with representative data.
+7. Confirm that deleting a memory record also removes it from every derived index/cache covered by the retention contract.
+8. Keep a deterministic fallback and test it independently.
+
+**Decision:** FTS5 remains the preferred first experiment because it can share the existing SQLite runtime and does not require another model or database. It is not approved for production schema yet. The current conversation store remains unchanged until the packaged-runtime probe and migration tests pass.
