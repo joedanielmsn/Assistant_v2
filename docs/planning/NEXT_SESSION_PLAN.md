@@ -366,3 +366,12 @@ No user-side command is currently required. Ask for a product decision only if t
 - It is design-only: registry, passive catalog, broker and dispatcher remain separate; all invocations route through the existing broker.
 - HLNA owns the entire UI and visual language. Reuse external backend/protocol patterns only, not their desktop UI.
 - Next implementation planning should map the proposed interfaces to current source files and decide the smallest safe Phase A slice (calculator registry migration + passive catalog), with tests and no new external runtime/dependency.
+
+
+## Source mapping and Phase A plan
+
+- Review `docs/architecture/CAPABILITY_ECOSYSTEM_SOURCE_MAPPING_AND_PHASE_A_PLAN.md`.
+- Preserve existing broker/policy/audit, calculator evaluator, chat stream loop, static skill catalog, Tauri surface restrictions and sidecar framing.
+- Proposed Phase A only registers the existing calculator, routes it through a host-owned dispatcher, and adds passive bounded list/describe APIs. Do not add another model tool-search round trip while only one capability exists.
+- Resolve trusted interactive context, host-derived risk, argument/result size/depth limits, audit failure behavior, and approval UI lifecycle before implementation.
+- Do not start Phase A until the foundation decision and working-Windows rollback point are recorded.
