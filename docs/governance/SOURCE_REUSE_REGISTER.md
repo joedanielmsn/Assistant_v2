@@ -521,7 +521,7 @@ See [the detailed focused source audit](../research/foundations/REUSE_FIRST_FOUN
 - Do not adopt assistant-ui, Hermes Desktop's renderer, or another assistant-specific UI framework as the primary interface.
 - The pinned assistant-ui inspection remains a research reference for interaction/accessibility patterns only; no package import is approved.
 - HLNA owns chat, streaming presentation, navigation, overlay, agent/task activity, approvals, skills, memory, learning, automation, model/resource controls, permissions, visual identity and motion.
-- Keep Tauri and the existing host/backend/SQLite authority. Build HLNA-owned React/TypeScript surfaces on existing IPC.
+- Keep Tauri and the existing host/backend/SQLite authority. Build HLNA-owned TypeScript surfaces on existing IPC; the current renderer is imperative TypeScript, and a framework migration is not pre-approved.
 - Continue reuse-first research for non-UI infrastructure. Generic low-level visual primitives may be considered only through separate proof-of-fit and must not dictate HLNA's product structure.
 - UI controls never enforce security; consequential actions remain host/broker-authorized and backend-state-driven.
 
