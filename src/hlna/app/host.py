@@ -60,6 +60,8 @@ class HostRuntime:
         self._resource_lock = threading.Lock()
         self._closed = False
         self._resources_closed = False
+        # Validate persisted profile state before opening long-lived database resources.
+        self.model_profiles = ModelProfileManager(state_path=self.data_dir / "model-profiles.json")
         self.conversations = SQLiteConversationStore(self.data_dir / "conversations.sqlite3")
         try:
             self.audit = SQLiteAuditSink(self.data_dir / "capability-audit.sqlite3")
@@ -79,7 +81,6 @@ class HostRuntime:
         ])
         self.broker = CapabilityBroker(self.policy, self.audit)
         self.calculator = CalculatorCapability(self.broker)
-        self.model_profiles = ModelProfileManager(state_path=self.data_dir / "model-profiles.json")
         self.chat = ChatService(
             self.client, self.conversations,
             max_history_messages=config.max_history_messages,
