@@ -21,7 +21,7 @@ struct BackendStatus { available: bool, detail: String }
 
 fn sidecar_executable(resource_dir: PathBuf) -> PathBuf {
     if cfg!(target_os = "windows") {
-        resource_dir.join("python").join("python.exe")
+        resource_dir.join("resources").join("python").join("python.exe")
     } else {
         resource_dir.join("binaries").join("hlna-sidecar-unsupported")
     }
