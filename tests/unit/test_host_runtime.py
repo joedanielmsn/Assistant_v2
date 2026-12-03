@@ -102,6 +102,31 @@ class HostRuntimeTests(unittest.TestCase):
         list(self.host.start_chat(ChatStartRequest(conversation.id, "Question", "stale-ui-model")))
         self.assertEqual(self.client.chat_stream.call_args.args[0], "installed-model")
 
+    def test_profile_switch_unloads_only_a_model_started_by_this_host(self):
+        conversation = self.host.create_conversation()
+        self.client.list_models.return_value = (ModelSummary("focused-model"),)
+        self.host.assign_profile_model("focused", "focused-model")
+        self.client.chat_stream.return_value = FakeStream([ChatEvent(done=True)])
+        list(self.host.start_chat(ChatStartRequest(conversation.id, "Question", "focused-model")))
+        self.client.list_models.return_value = (ModelSummary("focused-model"),)
+        self.host.select_model_profile("gaming")
+        self.client.unload_model.assert_called_once_with("focused-model")
+
+    def test_profile_switch_does_not_unload_models_not_started_by_hlna(self):
+        self.host.select_model_profile("gaming")
+        self.client.unload_model.assert_not_called()
+
+    def test_unload_failure_keeps_the_previous_profile_selected(self):
+        conversation = self.host.create_conversation()
+        self.client.list_models.return_value = (ModelSummary("focused-model"),)
+        self.host.assign_profile_model("focused", "focused-model")
+        self.client.chat_stream.return_value = FakeStream([ChatEvent(done=True)])
+        list(self.host.start_chat(ChatStartRequest(conversation.id, "Question", "focused-model")))
+        self.client.unload_model.side_effect = RuntimeError("unload failed")
+        with self.assertRaisesRegex(RuntimeError, "unload failed"):
+            self.host.select_model_profile("gaming")
+        self.assertEqual(self.host.model_profiles.get_active_id(), "focused")
+
     def test_profile_model_missing_from_ollama_fails_before_chat_starts(self):
         self.client.list_models.return_value = ()
         with self.assertRaisesRegex(ValueError, "not installed in Ollama"):

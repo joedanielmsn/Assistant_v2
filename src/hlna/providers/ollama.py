@@ -1,7 +1,7 @@
 """Small standard-library Ollama REST client.
 
-The adapter deliberately supports only health, installed-model listing and
-streaming chat. It does not download models, invoke tools or route to cloud APIs.
+The adapter supports health, installed-model listing, streaming chat and explicit
+unloading of models started by HLNA. It does not download models, invoke tools or route to cloud APIs.
 """
 
 from __future__ import annotations
@@ -235,6 +235,24 @@ class OllamaClient:
                 )
             )
         return tuple(result)
+
+    def unload_model(self, model: str) -> None:
+        """Ask Ollama to release one model; this never pulls or modifies model files."""
+        if (
+            not isinstance(model, str) or not model.strip()
+            or len(model) > 256 or any(ord(char) < 32 for char in model)
+        ):
+            raise ValueError("model must be a valid model name")
+        response = self._open(
+            "/api/generate",
+            payload={"model": model, "prompt": "", "stream": False, "keep_alive": 0},
+        )
+        try:
+            data = _decode_json(response.read(), "model unload response")
+        finally:
+            response.close()
+        if data.get("done") is not True:
+            raise OllamaProtocolError("Ollama did not confirm model unload")
 
     def chat_stream(
         self,

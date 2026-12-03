@@ -215,3 +215,8 @@ A narrow `profiles.assign_model` IPC command verifies the requested model agains
 ## Follow-up batch — desktop model profile controls
 
 The desktop surface now exposes the Focused/Gaming selector and installed-model picker through the Rust-owned command allowlist. The desktop can list/select profiles and assign an installed Ollama model to the active profile. Model assignment is saved when the user sends a message, while explicit profile changes are persisted immediately. If a previously assigned model is missing, the desktop asks the user to choose another installed model rather than silently falling back. The overlay remains unable to alter model/profile settings; it shares the active backend profile automatically.
+
+
+## Follow-up batch — explicit model release during profile changes
+
+The Ollama adapter now supports the documented local generate endpoint with `keep_alive: 0` to unload a model without downloading, deleting or modifying model files. The host tracks only model names it has actually started through its own chat service. When the active profile changes or its assigned model is replaced, the host releases those tracked models that are no longer selected. It deliberately does not unload arbitrary models that may belong to another Ollama client or application. If Ollama does not confirm unload, the profile/assignment change fails and the prior selection remains active. This is an explicit release mechanism, not automatic GPU/game detection.

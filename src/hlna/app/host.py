@@ -62,6 +62,8 @@ class HostRuntime:
         self._resources_closed = False
         # Validate persisted profile state before opening long-lived database resources.
         self.model_profiles = ModelProfileManager(state_path=self.data_dir / "model-profiles.json")
+        # Only unload models that this host has actually started; Ollama may be shared.
+        self._managed_models: set[str] = set()
         self.conversations = SQLiteConversationStore(self.data_dir / "conversations.sqlite3")
         try:
             self.audit = SQLiteAuditSink(self.data_dir / "capability-audit.sqlite3")
@@ -146,7 +148,7 @@ class HostRuntime:
                     )
                 selected_model = assigned_model
             options = self.model_profiles.resolve_options(profile_id, request.to_dict()["options"])
-            return self._workers.submit(
+            handle = self._workers.submit(
                 request.conversation_id,
                 lambda: self.chat.stream_reply(
                     request.conversation_id, request.content, selected_model,
@@ -154,6 +156,8 @@ class HostRuntime:
                     keep_alive=request.keep_alive,
                 ),
             )
+            self._managed_models.add(selected_model)
+            return handle
 
     def list_model_profiles(self) -> tuple[dict[str, Any], ...]:
         self._ensure_open()
@@ -164,6 +168,10 @@ class HostRuntime:
             self._ensure_open()
             if self._workers.active_count:
                 raise RuntimeError("cannot switch model profile while chat streams are active")
+            previous_profile = self.model_profiles.get_active_id()
+            next_model = self.model_profiles.get_assigned_model(profile_id)
+            if profile_id != previous_profile:
+                self._unload_managed_models(except_model=next_model)
             return self.model_profiles.select(profile_id)
 
     def assign_profile_model(self, profile_id: str, model_name: str) -> dict[str, Any]:
@@ -174,7 +182,18 @@ class HostRuntime:
             installed = {item.name for item in self.client.list_models()}
             if model_name not in installed:
                 raise ValueError(f"model is not installed in Ollama: {model_name}")
+            previous_model = self.model_profiles.get_assigned_model(profile_id)
+            if profile_id == self.model_profiles.get_active_id() and previous_model != model_name:
+                self._unload_managed_models(except_model=model_name)
             return self.model_profiles.assign_model(profile_id, model_name)
+
+    def _unload_managed_models(self, *, except_model: str | None = None) -> None:
+        """Release only models started by this host, never unrelated Ollama sessions."""
+        for model_name in tuple(self._managed_models):
+            if model_name == except_model:
+                continue
+            self.client.unload_model(model_name)
+            self._managed_models.discard(model_name)
 
     def cancel_chat(self, request: str | ChatCancelRequest) -> bool:
         self._ensure_open()
