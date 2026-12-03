@@ -152,6 +152,7 @@ class HostRuntimeTests(unittest.TestCase):
             self.host.select_model_profile("gaming")
         stream.release.set()
         list(handle)
+        self.client.list_models.return_value = (ModelSummary("installed-model"),)
         selected = self.host.select_model_profile("gaming")
         self.assertEqual(selected["profile_id"], "gaming")
         self.assertTrue(selected["active"])
