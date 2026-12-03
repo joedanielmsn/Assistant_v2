@@ -183,7 +183,7 @@ class CapabilityBroker:
         ).encode("utf-8")
 
     def _mint_registry_entry(
-        self, nonce: str, payload: bytes, fingerprint: str
+        self, nonce: str, payload: bytes, fingerprint: str, approved_by: str
     ) -> None:
         with self._lock:
             self._issued[nonce] = (payload, fingerprint, approved_by)
