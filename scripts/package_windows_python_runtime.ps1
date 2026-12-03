@@ -183,7 +183,15 @@ try {
 
 # Record approximate CI-only measurements after the actual packaged runtime has
 # reached readiness. These are regression signals, not release-machine promises.
-$manifest.runtime_payload_bytes = [long](($fileRecords | Measure-Object -Property size_bytes -Sum).Sum)
+$manifest.runtime_payload_bytes = [long](($stagedFiles | Measure-Object -Property Length -Sum).Sum)
+if ($manifest.runtime_payload_bytes -le 0) {
+    throw "Staged runtime payload size could not be measured"
+}
+$manifest.microsoft_runtime_dlls = @(
+    $stagedFiles |
+        Where-Object { $_.Name -match "^(vcruntime|msvcp).*\\.dll$" } |
+        ForEach-Object { $_.Name }
+)
 $manifest.cold_start_to_ready_ms = [math]::Round($startupTimer.Elapsed.TotalMilliseconds, 2)
 $manifest.idle_working_set_bytes = $idleWorkingSetBytes
 $manifestPath = Join-Path $resourceRoot "runtime-manifest.json"
@@ -193,5 +201,6 @@ Write-Host "Packaged CPython $pythonVersion sidecar staged and smoke-tested."
 Write-Host "Resource directory: $resourceRoot"
 Write-Host "Runtime archive SHA-256: $archiveSha256"
 Write-Host "Staged runtime bytes: $($manifest.runtime_payload_bytes)"
+Write-Host "Microsoft runtime DLLs: $($manifest.microsoft_runtime_dlls -join ', ')"
 Write-Host "Cold start to ready (CI): $($manifest.cold_start_to_ready_ms) ms"
 Write-Host "Idle working set sample (CI): $($manifest.idle_working_set_bytes) bytes"

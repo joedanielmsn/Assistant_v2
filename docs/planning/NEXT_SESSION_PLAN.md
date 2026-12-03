@@ -149,3 +149,12 @@ The staging script cleanup path has been hardened so a failed smoke test termina
 ### CI resource measurements
 
 The Windows staging script now records the staged runtime payload size, cold-start time to the JSONL readiness frame, and one idle working-set sample in runtime-manifest.json. These are CI regression indicators only; they are not substitutes for measurements on a clean, representative Windows machine. The exact embedded Microsoft runtime DLL inventory and redistribution requirements remain a release gate.
+
+
+### First CI performance sample (Windows runner)
+
+The first packaged-runtime CI smoke test recorded:
+- Cold process start to the JSONL ready handshake: **718.01 ms**
+- Idle working-set sample after readiness: **28,078,080 bytes** (about 26.8 MiB)
+
+These are single-sample GitHub-hosted Windows runner measurements, not product performance guarantees. The first runtime-size field was incorrectly calculated as zero because PowerShell's measurement was applied to the ordered manifest records rather than the staged file objects. The staging script now measures the actual staged files directly and fails if the result is zero. It also records the names of any bundled Microsoft runtime DLLs for licence and clean-machine review. Do not publish a runtime-size figure until the corrected CI run passes.
