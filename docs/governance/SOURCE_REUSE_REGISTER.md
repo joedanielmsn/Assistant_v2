@@ -630,3 +630,13 @@ Detailed source-level comparison: [Tool ecosystem proof-of-fit](../research/foun
 - When needed, use the official SDK rather than implementing MCP protocol/transport ourselves, but route every tool call through HLNA's registry and capability broker. MCP annotations never grant authorization.
 
 Detailed assessment: [Official MCP Rust SDK](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#24-mcp-protocol-integration-candidate--official-rust-sdk).
+
+
+## 25. HLNA-owned extensible capability architecture
+
+- Added proposed architecture contract: `docs/architecture/EXTENSIBLE_CAPABILITY_ECOSYSTEM.md`.
+- It separates immutable registry definitions, passive catalog/search, existing broker policy, and host dispatcher.
+- Defines package metadata, install/review/enable/configure/invoke/update/remove lifecycle, schema-on-demand, bounded resource budgets and staged MCP adoption.
+- HLNA owns its complete UI and visual language. No external UI is selected or transplanted; donor research is limited to backend patterns and protocol implementations.
+- Status is design-only. No registry, manifest parser, package installer, MCP runtime, new dependency or UI code has been implemented.
+
