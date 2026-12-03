@@ -220,3 +220,8 @@ The desktop surface now exposes the Focused/Gaming selector and installed-model 
 ## Follow-up batch — explicit model release during profile changes
 
 The Ollama adapter now supports the documented local generate endpoint with `keep_alive: 0` to unload a model without downloading, deleting or modifying model files. The host tracks only model names it has actually started through its own chat service. When the active profile changes or its assigned model is replaced, the host releases those tracked models that are no longer selected. It deliberately does not unload arbitrary models that may belong to another Ollama client or application. If Ollama does not confirm unload, the profile/assignment change fails and the prior selection remains active. This is an explicit release mechanism, not automatic GPU/game detection.
+
+
+## Follow-up implementation — compact interactive Helena overlay
+
+The overlay now has a deliberately narrow, read-only profile view and uses the active profile's assigned, installed model. It can create/reuse a recent conversation in the shared SQLite store, send a text message, display streamed responses with speech-state animation, and stop its own active response. It cannot change profiles or model assignments. Microphone/listening remains off. A follow-up UI check should verify that concurrent desktop/overlay streams remain visually attributable and that the overlay's selected conversation semantics are clear.

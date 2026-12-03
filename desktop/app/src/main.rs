@@ -117,6 +117,8 @@ async fn host_request(
             let _ = event_app.emit("hlna://chat-started", result.clone());
         } else if event_command == "chat.next_event" {
             let _ = event_app.emit("hlna://chat-event", result.clone());
+        } else if event_command == "profiles.select" || event_command == "profiles.assign_model" {
+            let _ = event_app.emit("hlna://profile-changed", result.clone());
         }
         Ok(result)
     })

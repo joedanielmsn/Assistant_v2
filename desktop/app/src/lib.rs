@@ -10,7 +10,7 @@ const DESKTOP_COMMANDS: &[&str] = &[
     "calculator.evaluate",
 ];
 const OVERLAY_COMMANDS: &[&str] = &[
-    "host.health", "models.list", "conversations.create", "conversations.list",
+    "host.health", "models.list", "profiles.list", "conversations.create", "conversations.list",
     "conversations.messages", "chat.start", "chat.cancel", "chat.next_event",
 ];
 
@@ -42,7 +42,7 @@ mod tests {
     fn overlay_has_a_strict_subset_of_desktop_commands() {
         assert!(surface_allows(OVERLAY_SURFACE, "chat.start"));
         assert!(!surface_allows(OVERLAY_SURFACE, "calculator.evaluate"));
-        assert!(!surface_allows(OVERLAY_SURFACE, "profiles.list"));
+        assert!(surface_allows(OVERLAY_SURFACE, "profiles.list"));
         assert!(!surface_allows(OVERLAY_SURFACE, "profiles.select"));
         assert!(!surface_allows(OVERLAY_SURFACE, "profiles.assign_model"));
         assert!(!surface_allows(OVERLAY_SURFACE, "shell.execute"));

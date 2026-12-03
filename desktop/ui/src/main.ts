@@ -23,7 +23,7 @@ root.innerHTML = `
     <main class="workspace">
       <header class="topbar"><div><span class="eyebrow">PERSONAL ASSISTANT</span><h1>Good to have you back.</h1><p class="muted">A quiet space to think, create and get things done.</p></div><button id="open-overlay" class="quiet">Open Helena Overlay</button></header>
       <section class="chat glass">
-        <div class="chat-heading"><div><span class="eyebrow">WORKSPACE</span><h2>Conversation</h2></div><div class="chat-tools"><label class="model-picker">Profile <select id="profile" aria-label="Assistant profile"><option value="focused">Focused</option><option value="gaming">Gaming</option></select></label><label class="model-picker">Model <select id="model" aria-label="Model"><option value="">Checking models…</option></select></label><button id="new-chat" class="primary">New conversation</button></div></div>
+        <div class="chat-heading"><div><span class="eyebrow">WORKSPACE</span><h2>Conversation</h2></div><div class="chat-tools"><label class="model-picker profile-picker">Profile <select id="profile" aria-label="Assistant profile"><option value="focused">Focused</option><option value="gaming">Gaming</option></select></label><label class="model-picker">Model <select id="model" aria-label="Model"><option value="">Checking models…</option></select></label><button id="new-chat" class="primary">New conversation</button></div></div>
         <div id="status" class="status" role="status" aria-live="polite">Connecting to the shared HLNA backend…</div>
         <div id="messages" class="messages" aria-live="polite"><p class="muted empty">Create a conversation to begin.</p></div>
         <form id="composer" class="composer">
