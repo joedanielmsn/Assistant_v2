@@ -333,3 +333,11 @@ No user-side command is currently required. Ask for a product decision only if t
 - Before use, verify Rust 1.94 MSRV against CI/package toolchains, add strict per-file/aggregate byte limits, reject symlinked `SKILL.md` and all resource escapes, and cap total skills/resources.
 - Keep `allowed-tools` inert and scripts disabled; the host/broker remains the sole permission authority.
 - Compare parser conformance fixtures and measure build closure/discovery cost before deciding between this crate and a lower-level maintained YAML parser.
+
+
+## Tauri host-side parser integration boundary
+
+- A Rust parser belongs at the trusted Tauri host boundary, not inside the Python sidecar launched with `-I -S -B`.
+- Do not expose arbitrary filesystem paths through WebView IPC. Host-configured roots and canonical package IDs only.
+- Host validates file/count/byte/path limits, returns typed metadata, and loads selected activation text under separate bounded requests. Tool permissions remain host-owned; `allowed-tools` is inert; scripts remain disabled.
+- Bound activation payloads below the existing 1 MiB JSONL IPC frame limit. Keep parser behind an interface for replaceability.
