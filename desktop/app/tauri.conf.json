@@ -58,6 +58,9 @@
     ],
     "resources": [
       "resources/python/"
-    ]
+    ],
+    "windows": {
+      "bundleVCRuntime": true
+    }
   }
 }

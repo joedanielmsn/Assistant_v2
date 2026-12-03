@@ -44,3 +44,8 @@ jobs:
         run: cargo test --manifest-path desktop/app/Cargo.toml
       - name: Check Tauri application
         run: cargo check --manifest-path desktop/app/Cargo.toml
+      - name: Build Windows NSIS and MSI installers
+        if: runner.os == 'Windows'
+        working-directory: desktop/app
+        shell: pwsh
+        run: npx --yes --package @tauri-apps/cli@2.12.1 tauri build --bundles nsis,msi

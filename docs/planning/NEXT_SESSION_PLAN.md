@@ -158,3 +158,10 @@ The first packaged-runtime CI smoke test recorded:
 - Idle working-set sample after readiness: **28,078,080 bytes** (about 26.8 MiB)
 
 These are single-sample GitHub-hosted Windows runner measurements, not product performance guarantees. The first runtime-size field was incorrectly calculated as zero because PowerShell's measurement was applied to the ordered manifest records rather than the staged file objects. The staging script now measures the actual staged files directly and fails if the result is zero. It also records the names of any bundled Microsoft runtime DLLs for licence and clean-machine review. Do not publish a runtime-size figure until the corrected CI run passes.
+
+
+## Windows installer packaging gate added
+
+- Tauri config now enables `bundle.windows.bundleVCRuntime=true`. The CPython embeddable package does not include the Microsoft C Runtime; Tauri bundler 2.10.0+ can place the Visual C++ runtime DLLs alongside MSI and NSIS installers.
+- The Windows Tauri CI job now builds both NSIS and MSI installers using pinned Tauri CLI 2.12.1 after the runtime staging and app checks.
+- CI installer build must pass before treating resource packaging as complete. The resulting installer contents still require inspection and a clean-machine install/start test, including WebView2 behavior.

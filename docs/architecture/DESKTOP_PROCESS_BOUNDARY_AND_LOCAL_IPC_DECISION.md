@@ -187,7 +187,7 @@ For the first Windows packaging experiment, prefer the official CPython 3.14.10 
 - The app can carry the HLNA Python source as a versioned application archive and set the embeddable ._pth search path explicitly. Do not enable site or pip.
 - Rust must launch the interpreter using a fixed, reviewed argument vector (interpreter flags, fixed module/script entry point, then trusted app-data path). The WebView must never influence the executable, flags, module path or data directory.
 - Rename the interpreter executable only if a Windows proof confirms CPython still resolves the matching DLL and ._pth files correctly; otherwise keep the official name and make the fixed resource path explicit.
-- Inspect the exact archive's Microsoft runtime DLL inventory and applicable redistribution terms. Validate on clean Windows images rather than assuming either that the embeddable archive is fully self-contained or that a suitable system runtime is installed. If a separate redistributable is required, provision or document it using Microsoft's redistribution terms.
+- The CPython embeddable package does not include the Microsoft C Runtime; the application installer must provide it. Tauri bundler 2.10.0+ supports bundling Visual C++ runtime DLLs into Windows MSI and NSIS installers through bundle.windows.bundleVCRuntime. HLNA now enables this setting and pins Tauri CLI 2.12.1 for the Windows installer proof. The exact DLL inventory and redistribution terms still need to be checked in the generated installers, followed by clean-machine validation. Sources: https://docs.python.org/3.13/using/windows.html#the-embeddable-package and https://v2.tauri.app/reference/config/#bundlevcruntime
 - Include the applicable PSF license and third-party notices from the exact downloaded distribution. Pin an exact supported CPython security release and verify its official SHA-256 before staging. The selected x64 archive is https://www.python.org/ftp/python/3.14.10/python-3.14.10-embeddable-amd64.zip with SHA-256 b553e7dac884469b40e0740bb527271c3378f700b427e0485835f1bb6424361c.
 
 The official Python documentation describes this package as an application-local embedded runtime and documents its isolation, omitted components and C-runtime responsibility: https://docs.python.org/3.14/using/windows.html#the-embeddable-package
@@ -242,3 +242,10 @@ The Windows staging script now:
 The Rust bridge has a host-authored argument-vector spawn method while retaining the original spawn API. The Windows Tauri bundle includes the staged runtime resource directory. Linux continues to compile/test the desktop host but does not yet package a Python runtime.
 
 **Still outstanding:** run the new Windows staging/smoke test in CI; validate the exact packaged child through the Rust bridge (rather than only a direct process smoke test); measure runtime size/startup/idle memory; validate the Microsoft C runtime and WebView2 behavior on a clean Windows image; then build and inspect NSIS/MSI installers. No installer or user-machine validation is claimed yet.
+
+
+## Windows installer proof — Visual C++ runtime inclusion
+
+The embeddable Python package does not include the Microsoft C Runtime, so a fresh-machine installer must provide it. Tauri's bundler added `bundle.windows.bundleVCRuntime` support in 2.10.0 to copy the Visual C++ runtime DLLs alongside Windows MSI and NSIS installers. HLNA now sets this option to `true` and the Windows CI workflow invokes the pinned Tauri CLI 2.12.1 to build both installer formats after staging the CPython runtime.
+
+This is a packaging proof, not yet a clean-machine acceptance test. Inspect the generated MSI/NSIS contents for the required runtime DLLs and notices, verify the installed application starts on a clean Windows image without a preinstalled Visual C++ Redistributable, and validate the WebView2 bootstrap/recovery path before release.
