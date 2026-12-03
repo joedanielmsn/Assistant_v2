@@ -249,6 +249,31 @@ class ChatServiceTests(unittest.TestCase):
             [("user", "Calculate 1 + 1.")],
         )
 
+    def test_selected_builtin_skill_adds_static_guidance(self):
+        self.client.chat_stream.return_value = FakeStream([
+            ChatEvent(content="The answer is 42.", done=True),
+        ])
+
+        list(self.service.stream_reply(
+            self.conversation.id, "What is 6 * 7?", "model",
+            skill_ids=("calculation",),
+        ))
+
+        system_message = self.client.chat_stream.call_args.args[1][0].content
+        self.assertIn("user explicitly enabled", system_message)
+        self.assertIn("HLNA built-in v1", system_message)
+        self.assertIn("calculator_evaluate", system_message)
+        self.assertIn("all tool calls remain host-controlled and brokered", system_message)
+
+    def test_unknown_skill_is_rejected_before_persisting_the_user_message(self):
+        with self.assertRaisesRegex(ValueError, "unknown skill_id"):
+            list(self.service.stream_reply(
+                self.conversation.id, "Question", "model",
+                skill_ids=("external-code",),
+            ))
+        self.assertEqual(self.store.get_messages(self.conversation.id), ())
+        self.client.chat_stream.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

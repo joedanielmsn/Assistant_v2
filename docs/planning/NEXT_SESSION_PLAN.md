@@ -232,6 +232,8 @@ The Ollama adapter now parses structured function calls and can round-trip assis
 
 Focused mocked-provider tests cover serialization, full tool-result round trip, audit logging, policy denial and rejection of unknown tool names. A one-shot host-level live smoke against the already-resident local model invoked the brokered calculator once, recorded an allowed audit event and returned `437`; this does not prove reliable tool selection or installed-UI integration. Perform a harmless installed-UI calculator request and confirm its audit event before treating live tool use as complete.
 
-### Next brain-feature slice — safe first-party skills
+### Active brain-feature slice — safe first-party skills
 
-Implement a small, versioned, declarative skill catalog after validating the tool loop. Skills may guide the model to use explicitly allowlisted stable tool IDs, but must not execute skill-provided code, load arbitrary filesystem prompts, mint approvals or bypass the broker. Keep skill provenance and activation visible; default to no third-party skill imports. Follow with read-only system-information tools only after they have typed schemas and exact broker policy coverage.
+The desktop now exposes an opt-in, per-turn Calculation skill from a versioned built-in catalog. It displays provenance and brokered tool IDs, sends only catalog IDs through IPC, rejects unknown IDs before starting work, and adds static guidance without introducing executable skill files or new tool handlers. The overlay retains the shared chat path and sends no skill unless it gains an explicit selector.
+
+Keep third-party skill imports disabled. Future skills must stay declarative, visibly sourced and explicitly bound to stable tool IDs; they must never execute skill-provided code, load arbitrary filesystem prompts, mint approvals or bypass the broker. The next capability slice should be a read-only system-information tool only after typed schemas, data minimization and exact broker policy coverage are designed and tested.

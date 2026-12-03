@@ -20,13 +20,31 @@ pub fn sidecar_executable_path(resource_dir: &Path) -> PathBuf {
 }
 
 const DESKTOP_COMMANDS: &[&str] = &[
-    "host.health", "models.list", "profiles.list", "profiles.select", "profiles.assign_model", "conversations.create", "conversations.list",
-    "conversations.messages", "chat.start", "chat.cancel", "chat.next_event",
+    "host.health",
+    "models.list",
+    "profiles.list",
+    "skills.list",
+    "profiles.select",
+    "profiles.assign_model",
+    "conversations.create",
+    "conversations.list",
+    "conversations.messages",
+    "chat.start",
+    "chat.cancel",
+    "chat.next_event",
     "calculator.evaluate",
 ];
 const OVERLAY_COMMANDS: &[&str] = &[
-    "host.health", "models.list", "profiles.list", "conversations.create", "conversations.list",
-    "conversations.messages", "chat.start", "chat.cancel", "chat.next_event",
+    "host.health",
+    "models.list",
+    "profiles.list",
+    "skills.list",
+    "conversations.create",
+    "conversations.list",
+    "conversations.messages",
+    "chat.start",
+    "chat.cancel",
+    "chat.next_event",
 ];
 
 /// The overlay has a deliberately narrower command allowlist than the desktop.
@@ -50,6 +68,7 @@ mod tests {
         assert!(surface_allows(DESKTOP_SURFACE, "profiles.list"));
         assert!(surface_allows(DESKTOP_SURFACE, "profiles.select"));
         assert!(surface_allows(DESKTOP_SURFACE, "profiles.assign_model"));
+        assert!(surface_allows(DESKTOP_SURFACE, "skills.list"));
         assert!(!surface_allows(DESKTOP_SURFACE, "shell.execute"));
     }
 
@@ -58,6 +77,7 @@ mod tests {
         assert!(surface_allows(OVERLAY_SURFACE, "chat.start"));
         assert!(!surface_allows(OVERLAY_SURFACE, "calculator.evaluate"));
         assert!(surface_allows(OVERLAY_SURFACE, "profiles.list"));
+        assert!(surface_allows(OVERLAY_SURFACE, "skills.list"));
         assert!(!surface_allows(OVERLAY_SURFACE, "profiles.select"));
         assert!(!surface_allows(OVERLAY_SURFACE, "profiles.assign_model"));
         assert!(!surface_allows(OVERLAY_SURFACE, "shell.execute"));

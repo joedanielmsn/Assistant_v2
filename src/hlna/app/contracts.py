@@ -49,6 +49,7 @@ class ChatStartRequest:
     system_prompt: str | None = None
     options: Mapping[str, Any] = field(default_factory=dict)
     keep_alive: str | int | None = None
+    skill_ids: tuple[str, ...] = ()
     contract_version: int = 1
 
     def __post_init__(self) -> None:
@@ -58,6 +59,21 @@ class ChatStartRequest:
                 raise ValueError(f"{name} must be a non-empty string")
         if self.system_prompt is not None and not isinstance(self.system_prompt, str):
             raise TypeError("system_prompt must be a string or None")
+        if not isinstance(self.skill_ids, (tuple, list)) or len(self.skill_ids) > 8:
+            raise ValueError("skill_ids must be a sequence containing at most 8 IDs")
+        skill_ids = tuple(self.skill_ids)
+        if any(
+            not isinstance(skill_id, str)
+            or not skill_id
+            or len(skill_id) > 64
+            or not skill_id.isascii()
+            or not skill_id.replace("-", "").replace("_", "").replace(".", "").isalnum()
+            for skill_id in skill_ids
+        ):
+            raise ValueError("skill_ids must contain valid ASCII identifiers")
+        if len(set(skill_ids)) != len(skill_ids):
+            raise ValueError("skill_ids must not contain duplicates")
+        object.__setattr__(self, "skill_ids", skill_ids)
         object.__setattr__(self, "options", _snapshot_json(self.options, "options"))
         if self.keep_alive is not None and (
             isinstance(self.keep_alive, bool) or not isinstance(self.keep_alive, (str, int))
@@ -72,6 +88,7 @@ class ChatStartRequest:
             "conversation_id": self.conversation_id,
             "content": self.content,
             "model": self.model,
+            "skill_ids": list(self.skill_ids),
             "system_prompt": self.system_prompt,
             "options": _plain_json(self.options),
             "keep_alive": self.keep_alive,

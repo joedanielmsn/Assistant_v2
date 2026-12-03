@@ -9,6 +9,7 @@ from typing import Any
 
 from hlna.app.contracts import ChatCancelRequest, ChatStartRequest
 from hlna.app.host import HostRuntime
+from hlna.skills import list_skills
 
 
 MAX_REQUEST_BYTES = 1024 * 1024
@@ -101,6 +102,9 @@ class IpcCommandRouter:
         if command == "profiles.list":
             self._fields(payload, set())
             return list(self._host.list_model_profiles())
+        if command == "skills.list":
+            self._fields(payload, set())
+            return list_skills()
         if command == "profiles.select":
             self._fields(payload, {"profile_id"})
             return self._host.select_model_profile(
@@ -136,11 +140,12 @@ class IpcCommandRouter:
                 )
             ]
         if command == "chat.start":
-            self._fields(payload, {"conversation_id", "content", "model", "system_prompt", "options", "keep_alive"})
+            self._fields(payload, {"conversation_id", "content", "model", "skill_ids", "system_prompt", "options", "keep_alive"})
             request = ChatStartRequest(
                 conversation_id=self._required_text(payload, "conversation_id", 128),
                 content=self._required_text(payload, "content", MAX_TEXT_BYTES),
                 model=self._required_text(payload, "model", 256),
+                skill_ids=payload.get("skill_ids", ()),
                 system_prompt=payload.get("system_prompt"),
                 options=payload.get("options", {}),
                 keep_alive=payload.get("keep_alive"),

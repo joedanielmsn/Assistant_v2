@@ -37,7 +37,9 @@ This is not a general-purpose Python evaluator and is not an OS sandbox. Shell, 
 
 The model supplies only a proposed tool name and JSON arguments. The trusted chat service maps the one known name to the calculator adapter; the adapter constructs the `ActionRequest` and the broker applies policy and writes the audit event. Model output cannot choose a handler, policy effect, risk level or approval token. Tool-call/result messages are ephemeral provider context; only the completed user-facing assistant reply is persisted.
 
-Skills are not implemented yet. The next skills slice should be first-party, declarative guidance bound to an explicit list of stable tool IDs. It must not import or execute arbitrary files, expose approval minting, or bypass the capability broker.
+## First-party skills
+
+The versioned built-in catalog currently contains an optional Calculation skill. The desktop lists its provenance, version, guidance summary and stable tool IDs; users opt in per turn. Only catalog IDs are accepted, and unknown IDs are rejected before a worker starts or a user message is persisted. Skill instructions are static first-party data, not executable code or arbitrary filesystem prompts. Their tool IDs reuse the host's supported function-name constant; skills add guidance but never add handlers or alter broker policy. The overlay may continue to send chats without selecting a skill.
 
 ## Validation
 

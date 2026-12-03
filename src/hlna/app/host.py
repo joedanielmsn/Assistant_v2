@@ -16,6 +16,7 @@ from hlna.providers import ModelSummary, OllamaClient, VersionInfo
 from hlna.security import (
     CapabilityBroker, Effect, PolicyEngine, PolicyRule, Risk, SQLiteAuditSink,
 )
+from hlna.skills import active_skill_instructions
 from hlna.storage import Conversation, Message, SQLiteConversationStore
 from hlna.tools import CalculatorCapability
 
@@ -135,6 +136,7 @@ class HostRuntime:
         self._ensure_open()
         if not isinstance(request, ChatStartRequest):
             raise TypeError("request must be a ChatStartRequest")
+        active_skill_instructions(request.skill_ids)
         with self._lock:
             self._ensure_open()
             profile = self.model_profiles.get_active()
@@ -153,6 +155,7 @@ class HostRuntime:
                 request.conversation_id,
                 lambda: self.chat.stream_reply(
                     request.conversation_id, request.content, selected_model,
+                    skill_ids=request.skill_ids,
                     system_prompt=request.system_prompt, options=options,
                     keep_alive=request.keep_alive,
                 ),

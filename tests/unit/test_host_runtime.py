@@ -120,6 +120,16 @@ class HostRuntimeTests(unittest.TestCase):
             [("user", "What is 6 * 7?"), ("assistant", "The result is 42.")],
         )
 
+    def test_unknown_skill_is_rejected_before_a_chat_worker_is_started(self):
+        conversation = self.host.create_conversation()
+        with self.assertRaisesRegex(ValueError, "unknown skill_id"):
+            self.host.start_chat(ChatStartRequest(
+                conversation.id, "Question", "installed-model",
+                skill_ids=("untrusted-skill",),
+            ))
+        self.assertEqual(self.host._workers.active_count, 0)
+        self.assertEqual(self.host.get_messages(conversation.id), ())
+
     def test_model_tool_call_respects_a_blocked_capability_policy(self):
         self.host.close()
         restrictive = PolicyEngine([

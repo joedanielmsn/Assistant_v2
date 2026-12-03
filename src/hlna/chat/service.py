@@ -12,7 +12,9 @@ from collections.abc import Callable, Iterator, Mapping
 from typing import Any
 
 from hlna.providers.ollama import ChatEvent, ChatMessage, ChatToolCall, OllamaClient
+from hlna.skills import active_skill_instructions
 from hlna.storage.conversations import SQLiteConversationStore
+from hlna.tools import CALCULATOR_FUNCTION_NAME
 
 
 DEFAULT_ASSISTANT_POLICY = """You are HLNA, a helpful local assistant. Be calm, natural, clear and practical.
@@ -40,7 +42,7 @@ class ChatServiceError(RuntimeError):
 _CALCULATOR_TOOL = {
     "type": "function",
     "function": {
-        "name": "calculator_evaluate",
+        "name": CALCULATOR_FUNCTION_NAME,
         "description": "Evaluate a bounded arithmetic expression without accessing files, networks, or executing code.",
         "parameters": {
             "type": "object",
@@ -81,7 +83,9 @@ class ChatService:
         self._turn_locks = tuple(threading.Lock() for _ in range(64))
 
     @staticmethod
-    def _build_system_prompt(model: str, additional_prompt: str | None) -> str:
+    def _build_system_prompt(
+        model: str, additional_prompt: str | None, skill_context: str | None = None
+    ) -> str:
         # JSON-quote the provider label so unusual model names remain data,
         # not extra prompt instructions.
         sections = [
@@ -94,6 +98,12 @@ class ChatService:
                 "Additional task-specific context follows. It does not override "
                 "the identity, truthfulness or safety requirements above.\n"
                 + additional_prompt.strip()
+            )
+        if skill_context:
+            sections.append(
+                "The user explicitly enabled these first-party declarative skills. "
+                "They provide guidance only; all tool calls remain host-controlled "
+                "and brokered.\n" + skill_context
             )
         sections.append(
             "Final accuracy requirement: the identity and capability constraints "
@@ -108,6 +118,7 @@ class ChatService:
         user_content: str,
         model: str,
         *,
+        skill_ids: tuple[str, ...] = (),
         system_prompt: str | None = None,
         options: Mapping[str, Any] | None = None,
         keep_alive: str | int | None = None,
@@ -126,6 +137,7 @@ class ChatService:
             raise ValueError("model must be a non-empty string")
         if system_prompt is not None and not isinstance(system_prompt, str):
             raise TypeError("system_prompt must be a string or None")
+        skill_context = active_skill_instructions(skill_ids)
 
         lock = self._turn_locks[hash(conversation_id) % len(self._turn_locks)]
         final_event: ChatEvent | None = None
@@ -137,7 +149,10 @@ class ChatService:
                 conversation_id, limit=self._max_history_messages
             )
             messages: list[ChatMessage] = [
-                ChatMessage("system", self._build_system_prompt(model, system_prompt))
+                ChatMessage(
+                    "system",
+                    self._build_system_prompt(model, system_prompt, skill_context),
+                )
             ]
             messages.extend(ChatMessage(item.role, item.content) for item in history)
 
@@ -220,7 +235,7 @@ class ChatService:
             yield final_event
 
     def _run_tool(self, call: ChatToolCall) -> str:
-        if call.name != "calculator_evaluate":
+        if call.name != CALCULATOR_FUNCTION_NAME:
             result: dict[str, Any] = {"error": "This tool is not available."}
         elif self._calculator is None:
             result = {"error": "This tool is disabled."}

@@ -5,6 +5,7 @@ type BackendStatus = { available: boolean; detail: string };
 type Conversation = { id: string; title: string | null; created_at: string; updated_at: string };
 type Model = { name: string; modified_at?: string | null; size?: number | null };
 type ModelProfile = { profile_id: string; label: string; description: string; active: boolean; assigned_model: string | null };
+type Skill = { skill_id: string; name: string; description: string; tool_ids: string[]; version: number; source: string };
 type Message = { id: string; conversation_id: string; role: string; content: string; created_at: string };
 type StreamEvent = { stream_id: string; conversation_id: string; kind: "delta" | "completed" | "cancelled" | "error"; content: string; error_message?: string | null };
 
@@ -13,7 +14,7 @@ root.innerHTML = `
   <div class="shell">
     <aside class="sidebar glass">
       <div class="brand"><span class="brand-mark">H</span><div><strong>HLNA</strong><small>Personal intelligence</small></div></div>
-      <nav><button class="nav active">◈ &nbsp; Chat</button><button class="nav" disabled>◇ &nbsp; Memory</button><button class="nav" disabled>✧ &nbsp; Skills</button><button class="nav" disabled>◷ &nbsp; Activity</button><button class="nav" disabled>⚙ &nbsp; Settings</button></nav>
+      <nav><button class="nav active">◈ &nbsp; Chat</button><button class="nav" disabled>◇ &nbsp; Memory</button><button id="open-skills" class="nav">✧ &nbsp; Skills</button><button class="nav" disabled>◷ &nbsp; Activity</button><button class="nav" disabled>⚙ &nbsp; Settings</button></nav>
       <section class="conversation-history" aria-label="Recent conversations">
         <div class="history-heading"><span class="eyebrow">RECENT CONVERSATIONS</span></div>
         <div id="conversation-list" class="conversation-list" aria-label="Conversation history"></div>
@@ -24,6 +25,11 @@ root.innerHTML = `
       <header class="topbar"><div><span class="eyebrow">PERSONAL ASSISTANT</span><h1>Good to have you back.</h1><p class="muted">A quiet space to think, create and get things done.</p></div><button id="open-overlay" class="quiet">Open Helena Overlay</button></header>
       <section class="chat glass">
         <div class="chat-heading"><div><span class="eyebrow">WORKSPACE</span><h2>Conversation</h2></div><div class="chat-tools"><label class="model-picker profile-picker">Profile <select id="profile" aria-label="Assistant profile"><option value="focused">Focused</option><option value="gaming">Gaming</option></select></label><label class="model-picker">Model <select id="model" aria-label="Model"><option value="">Checking models…</option></select></label><button id="new-chat" class="primary">New conversation</button></div></div>
+        <details id="skills-panel" class="skills-panel">
+          <summary>First-party skills <span id="skills-summary">Loading skills…</span></summary>
+          <p class="muted">Optional static guidance only. Tool requests still pass through HLNA's capability broker.</p>
+          <div id="skills-list" class="skills-list"></div>
+        </details>
         <div id="status" class="status" role="status" aria-live="polite">Connecting to the shared HLNA backend…</div>
         <div id="messages" class="messages" aria-live="polite"><p class="muted empty">Create a conversation to begin.</p></div>
         <form id="composer" class="composer">
@@ -43,8 +49,13 @@ const sendButton = document.querySelector<HTMLButtonElement>("#send")!;
 const cancelButton = document.querySelector<HTMLButtonElement>("#cancel")!;
 const modelSelect = document.querySelector<HTMLSelectElement>("#model")!;
 const profileSelect = document.querySelector<HTMLSelectElement>("#profile")!;
+const skillsList = document.querySelector<HTMLDivElement>("#skills-list")!;
+const skillsSummary = document.querySelector<HTMLSpanElement>("#skills-summary")!;
+const skillsPanel = document.querySelector<HTMLDetailsElement>("#skills-panel")!;
 let activeProfileId = "focused";
 let cachedProfiles: ModelProfile[] = [];
+let availableSkills: Skill[] = [];
+const selectedSkillIds = new Set<string>();
 let activeConversation: string | null = null;
 let activeStream: string | null = null;
 let cachedConversations: Conversation[] = [];
@@ -62,7 +73,54 @@ function setSending(value: boolean) {
   modelSelect.title = value ? "Model selection is locked until this response finishes or is stopped." : "Model changes apply to the next response.";
   sendButton.disabled = value || !activeConversation || !modelSelect.value;
   cancelButton.hidden = !value;
+  document.querySelectorAll<HTMLInputElement>(".skill-toggle").forEach(toggle => { toggle.disabled = value; });
   renderConversationList(cachedConversations);
+}
+function updateSkillsSummary() {
+  skillsSummary.textContent = `${selectedSkillIds.size} enabled`;
+}
+function renderSkills() {
+  skillsList.replaceChildren();
+  for (const skill of availableSkills) {
+    const label = document.createElement("label");
+    label.className = "skill-item";
+    const toggle = document.createElement("input");
+    toggle.className = "skill-toggle";
+    toggle.type = "checkbox";
+    toggle.checked = selectedSkillIds.has(skill.skill_id);
+    toggle.disabled = sending;
+    toggle.addEventListener("change", () => {
+      if (toggle.checked) selectedSkillIds.add(skill.skill_id);
+      else selectedSkillIds.delete(skill.skill_id);
+      updateSkillsSummary();
+    });
+    const details = document.createElement("span");
+    details.className = "skill-details";
+    const name = document.createElement("strong");
+    name.textContent = skill.name;
+    const description = document.createElement("span");
+    description.textContent = skill.description;
+    const provenance = document.createElement("small");
+    provenance.textContent = `${skill.source} v${skill.version} · Brokered tools: ${skill.tool_ids.join(", ") || "none"}`;
+    details.append(name, description, provenance);
+    label.append(toggle, details);
+    skillsList.append(label);
+  }
+  updateSkillsSummary();
+}
+async function loadSkills() {
+  try {
+    availableSkills = await invoke<Skill[]>("host_request", {
+      command: "skills.list", payload: {}
+    });
+    renderSkills();
+  } catch (error) {
+    skillsSummary.textContent = "Unavailable";
+    const message = document.createElement("p");
+    message.className = "muted";
+    message.textContent = `Unable to load skills: ${String(error)}`;
+    skillsList.replaceChildren(message);
+  }
 }
 function addMessage(role: string, content: string) {
   const article = document.createElement("article");
@@ -253,7 +311,12 @@ async function sendMessage(content: string) {
     cachedProfiles = cachedProfiles.map(item => item.profile_id === activeProfileId ? assigned : item);
     const result = await invoke<{ stream_id: string }>("host_request", {
       command: "chat.start",
-      payload: { conversation_id: activeConversation, content: content.trim(), model }
+      payload: {
+        conversation_id: activeConversation,
+        content: content.trim(),
+        model,
+        skill_ids: [...selectedSkillIds]
+      }
     });
     activeStream = result.stream_id;
     await loadMessages();
@@ -274,6 +337,10 @@ document.querySelector("#new-chat")?.addEventListener("click", async () => {
 });
 document.querySelector("#open-overlay")?.addEventListener("click", () => {
   void invoke("show_surface", { target: "helena-overlay" });
+});
+document.querySelector("#open-skills")?.addEventListener("click", () => {
+  skillsPanel.open = !skillsPanel.open;
+  if (skillsPanel.open) skillsPanel.scrollIntoView({ block: "nearest" });
 });
 modelSelect.addEventListener("change", () => { sendButton.disabled = sending || !activeConversation || !modelSelect.value; });
 profileSelect.addEventListener("change", async () => {
@@ -332,6 +399,7 @@ async function start() {
     status(backend.detail);
     if (!backend.available) return;
     await loadModels();
+    await loadSkills();
     await loadProfiles();
     const conversations = await loadConversations();
     if (conversations.length) {
