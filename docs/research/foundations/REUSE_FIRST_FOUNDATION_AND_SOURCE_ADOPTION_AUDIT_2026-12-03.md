@@ -257,3 +257,106 @@ The resource budget must be measured from real Windows builds; do not promise a 
 Hermes remains the **reference product and priority source-pattern donor**, but its complete Electron + agent stack is not the default adoption choice. The next comparison should test whether its agent/skill/memory components can be reused independently, and whether Row-Bot provides a more efficient host foundation. Also consider focused mature libraries where they avoid importing an entire large subsystem.
 
 The preferred result may be a thin HLNA desktop shell plus one established agent runtime and selected Hermes-style skill/memory components. This is a hypothesis to test, not a preselected architecture. Do not begin feature implementation until the source-level and resource proof supports it.
+
+
+## 11. Focused source inspection — adaptive learning, skills, tools and memory
+
+This section records the next source-level pass at the exact pinned revisions above. It distinguishes reusable concepts from code that is safe and economical to import directly.
+
+### 11.1 Row-Bot adaptive learning: strongest functional donor
+
+Pinned source: `siddsachar/row-bot@29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
+
+The Learning feature is explicitly marked preview in the source. It is materially more than memory or fine-tuning:
+
+- Captures the user's own work and correction signals (Teach, retry, stop, failure and denied action) into a local learning record.
+- During quiet hours, looks for recurring problems and drafts one of three change types: a lesson, a way of working, or a new/updated skill.
+- Tests proposed changes against the same assistant without the change, at equal budgets, on held-out/unseen tasks. The implementation uses hidden corrected work, task packs and repeat runs.
+- Presents passing changes for user review, with edit/retest, decline and undo paths. An optional automatic-apply mode exists, but the default is Ask first.
+- Explicitly excludes changes to approvals, tools, permissions, spending and who can reach the assistant. Proposed content is checked for attempts to add recipients, links, credentials or permissions.
+- Experimental learning (practice tasks, quick questions and comparison of learning strategies) is opt-in.
+- Uses the configured default model for learning calls and exposes a monthly token limit (default 2M); local-model calls are not counted against that token limit, but they still consume local compute.
+- Learning can be paused or disabled; it has separate delete-data controls and per-chat exclusions. Capture includes secret redaction before content is written.
+
+**Hardware finding:** the optional personal-model training is not a viable target for this laptop. Row-Bot's own pinned documentation says on-device training needs an NVIDIA GPU with at least 16 GB and running a trained model needs at least 8 GB. The user's reported RTX 3050 Laptop GPU has 4 GB. Do not adopt or attempt to run this training engine. The rest of the Learning feature does not require that personal-model training engine; it uses the configured assistant model to draft and test changes.
+
+**Resource/dependency finding:** Row-Bot's root `pyproject.toml` declares a broad mandatory dependency set, including LangChain, LangGraph, multiple hosted-provider SDKs, NetworkX, NumPy, APScheduler and other integrations. The optional personal-model training engine is separately installed and documented as approximately 2.2 GB of Windows wheels, plus a separate Python runtime, llama.cpp tools and model weights. Optional training is therefore not part of a lightweight HLNA baseline. The learning subsystem itself is tightly integrated with Row-Bot's agent, evolution, evaluation, redaction, task and data-path contracts; a wholesale copy would bring substantial coupling and would not be a small drop-in library.
+
+**Disposition:** Row-Bot is the strongest source reference for the *behaviour and evaluation discipline* of adaptive learning. Do not transplant the whole Learning package until its exact module closure and dependencies are measured. Prefer a staged extraction of the low-cost correction → proposal → held-out evaluation → user approval/undo workflow. Keep learning opt-in in HLNA, never record all conversations by default, and never allow learning to modify tool permissions or security policy.
+
+Primary pinned sources:
+- [Learning overview](https://github.com/siddsachar/row-bot/blob/29f38e47f76e41ba86e866b5d91454f4fd4899c1/docs-site/docs/learning/index.mdx)
+- [How Row-Bot learns](https://github.com/siddsachar/row-bot/blob/29f38e47f76e41ba86e866b5d91454f4fd4899c1/docs-site/docs/learning/how-row-bot-learns.mdx)
+- [Learning changes and tests](https://github.com/siddsachar/row-bot/blob/29f38e47f76e41ba86e866b5d91454f4fd4899c1/src/row_bot/learning/changes.py)
+- [Learning settings](https://github.com/siddsachar/row-bot/blob/29f38e47f76e41ba86e866b5d91454f4fd4899c1/docs-site/docs/settings/learning.mdx)
+- [Personal model hardware requirements](https://github.com/siddsachar/row-bot/blob/29f38e47f76e41ba86e866b5d91454f4fd4899c1/docs-site/docs/learning/personal-model.mdx)
+- [Learning engine payload and telemetry audit](https://github.com/siddsachar/row-bot/blob/29f38e47f76e41ba86e866b5d91454f4fd4899c1/docs/LEARNING_ENGINE_TELEMETRY.md)
+
+### 11.2 Hermes: best low-overhead skill lifecycle and curation patterns
+
+Pinned source: `NousResearch/hermes-agent@a6d60eda2aa6d0bf59189a79647ca8e35600a141`.
+
+Hermes provides three complementary patterns:
+
+1. **Agent Skills-compatible packages.** A skill is an on-demand `SKILL.md` document with metadata and instructions, plus optional `references/`, `templates/`, `assets/` and `scripts/`. Discovery returns short names/descriptions first; the full document and supporting files are loaded only when selected. This is a strong, portable format for HLNA. Skill instructions are not themselves permissions. Script-bearing skills are executable code and must not be run merely because a skill was discovered or installed.
+2. **Curator and usage lifecycle.** Hermes records skill usage separately from user-authored skill files. Its curator deterministically marks unused agent-created skills stale and archives old ones (recoverably, never deleting them), and may spawn an auxiliary-model review to propose consolidations or patches. It runs after inactivity rather than on every message. This is a good low-overhead library-maintenance model, but LLM review should be optional and all proposed edits should be inspectable and reversible.
+3. **Bounded memory.** Hermes' built-in memory separates agent notes from the user profile, keeps strict character limits, loads a frozen snapshot at session start and supports explicit add/patch/remove. This is inexpensive and easy to inspect. It is a useful starting layer; semantic retrieval and external memory providers can remain optional.
+
+The desktop's learning journey visualizes skills and memory, but it is not equivalent to Row-Bot's hidden-test learning loop. Hermes' self-improvement loop creates skills from experience and the curator maintains them; Row-Bot's Learning system adds a more explicit proposal/evaluation/approval process. HLNA can combine these patterns rather than claim one project already supplies the whole desired learning experience.
+
+Hermes source references:
+- [Skills system](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/website/docs/user-guide/features/skills.md)
+- [Curator](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/website/docs/user-guide/features/curator.md)
+- [Persistent memory](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/website/docs/user-guide/features/memory.md)
+- [Skill progressive disclosure implementation](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/tools/skills_tool.py)
+- [Skill usage and provenance](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/tools/skill_usage.py)
+- [Memory provider interface](https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/agent/memory_provider.py)
+
+### 11.3 Row-Bot progressive tool/skill discovery: strong design, mixed direct-reuse fit
+
+Row-Bot's documented progressive discovery keeps only common tools bound on every turn. Less-used tools are found through `tool_search` / `tool_invoke`; relevant skills are found and loaded through `skill_search` / `skill_load`. Discovery must not enable disabled integrations or bypass profile filtering, execution budgets, prompt-injection handling or approval rules. Skill activation is task-scoped and bounded (up to five auto-loaded skills per task in the inspected docs).
+
+The high-level approach is excellent for smaller local models because it reduces the tool-schema and skill-instruction context sent on every request. However, Row-Bot's full discovery adapters depend on LangChain StructuredTool and Pydantic, and integrate with Row-Bot's own profile and agent-budget systems. Do not import those adapters wholesale.
+
+**Concrete low-dependency reuse candidate:** `src/row_bot/capability_search.py` is a provider-neutral lexical search module shared by Row-Bot's tool and skill discovery. Its entire import list is Python standard library only (collections, dataclasses, functools, math, re and typing). Its tests cover exact/prefix/substring tiers, aliases, deterministic ties, stemming, bounded result counts and unrelated-query false positives. It has no provider, network or telemetry dependency. This is the first concrete code-level donor to evaluate for direct vendoring into HLNA, subject to retaining the Row-Bot Apache-2.0 license and attribution. The larger `tools/discovery.py` and `skill_discovery.py` adapters are not drop-in because of their LangChain/Pydantic/agent contracts.
+
+Pinned references:
+- [Capability search implementation](https://github.com/siddsachar/row-bot/blob/29f38e47f76e41ba86e866b5d91454f4fd4899c1/src/row_bot/capability_search.py)
+- [Capability search tests](https://github.com/siddsachar/row-bot/blob/29f38e47f76e41ba86e866b5d91454f4fd4899c1/tests/subsystem/tools/test_capability_search.py)
+- [Progressive tools and skills](https://github.com/siddsachar/row-bot/blob/29f38e47f76e41ba86e866b5d91454f4fd4899c1/docs-site/docs/guides/progressive-tools-and-skills.mdx)
+- [Tool discovery adapter](https://github.com/siddsachar/row-bot/blob/29f38e47f76e41ba86e866b5d91454f4fd4899c1/src/row_bot/tools/discovery.py)
+- [Skill discovery adapter](https://github.com/siddsachar/row-bot/blob/29f38e47f76e41ba86e866b5d91454f4fd4899c1/src/row_bot/skill_discovery.py)
+
+### 11.4 Memory trade-offs
+
+Row-Bot's memory/knowledge model separates conversation history, structured memories, documents, a knowledge graph and generated wiki pages. It supports lexical, vector and graph retrieval, provenance, correction and a dream-cycle consolidation process. Its knowledge graph eagerly imports NetworkX and NumPy according to the existing static import audit; local embedding support is an optional dependency group. This is powerful but too much to make mandatory in the first HLNA memory release.
+
+Hermes' bounded Markdown memory is much lighter and human-readable, but has a smaller built-in retrieval model. HLNA should begin with a small, inspectable local memory store and a provider interface, then add optional semantic retrieval if measurement demonstrates value. Do not copy a graph database or embedding stack into the always-on baseline.
+
+### 11.5 Agentic interface: what is reusable
+
+Hermes Desktop and Row-Bot both provide proven interaction patterns (live tool activity, task/subagent status, skill activation receipts, approval cards, task histories, pause/stop and recovery). Their desktop shells are deeply coupled to their respective Electron/gateway or webview/client-platform contracts. Replacing HLNA's Tauri shell wholesale is not justified by the current evidence. Reuse interaction patterns and isolated React components only after dependency and IPC boundaries are mapped; do not port either entire frontend shell.
+
+HLNA's current interface is a small custom Tauri/TypeScript surface, not a mature component framework. The future agentic interface should be based on a selected upstream component library or carefully isolated upstream components, rather than a hand-built collection of one-off panels. Preserve the separate Desktop and Helena Overlay surfaces.
+
+## 12. Updated subsystem-level reuse decision
+
+| Subsystem | Best source / decision | Direct code adoption status |
+|---|---|---|
+| Skill package format and progressive loading | Hermes Agent Skills-compatible `SKILL.md` + support directories; Row-Bot progressive activation patterns | **Adopt the format/pattern**; inspect minimal loader code before vendoring |
+| Skill curation and lifecycle | Hermes Curator usage tracking, stale/archive, reversible review | **Adopt design**; direct code still coupled to Hermes config/CLI |
+| Adaptive learning from corrections | Row-Bot Learning proposal/evaluation/review/undo flow | **Priority donor for staged extraction**; not a drop-in package |
+| Personal model fine-tuning | Row-Bot optional training engine | **Reject for this hardware class**; 16 GB train / 8 GB run GPU requirement |
+| Tool discovery/search | Row-Bot `capability_search.py` | **First concrete direct-vendoring candidate**; stdlib-only, Apache-2.0 |
+| Full dynamic tool bridge | Row-Bot `tools/discovery.py` | Reuse architecture only until LangChain/Pydantic and policy coupling are proven acceptable |
+| Long-term memory | Hermes bounded memory as low-cost baseline; Row-Bot provenance and graph concepts as optional later layers | Do not import Row-Bot graph stack into baseline |
+| Agentic UI | Reuse Hermes/Row-Bot interaction patterns; keep HLNA Tauri host until a whole-app proof wins | No whole-shell transplant approved |
+| Task orchestration | Row-Bot durable task/agent orchestrator is a strong reference; inspect isolated module closure and runtime coupling next | Not a drop-in yet |
+
+### Next source-adoption work
+
+1. Trace the exact Row-Bot Learning package dependency closure, separating the lightweight capture/store/redaction/proposal layer from agent/evaluation/sandbox/training integration.
+2. Inspect Hermes' skill create/manage and curator review execution path, including which model calls it makes and whether it executes skill scripts.
+3. Audit the standalone Row-Bot capability search module and its tests for direct vendoring; if imported, preserve its Apache-2.0 license and upstream commit/path provenance.
+4. Compare the minimal task/mission state machines and approval activity models from Row-Bot against Hermes Desktop's task UI, without importing a whole shell.
+5. Produce a subsystem-by-subsystem adopt/vendor/adapt/reject map and a staged migration plan. Only then begin the first source import batch.
