@@ -1,19 +1,16 @@
-"""Trusted host composition root for HLNA's first local runtime.
-
-The host owns storage, audit, policy, provider and capability lifetimes. It
-exposes a deliberately small facade; UI integrations must consume chat streams
-on a worker thread because the Ollama adapter performs blocking socket reads.
-"""
+"""Trusted host composition root for HLNA's first local runtime."""
 
 from __future__ import annotations
 
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterator, Mapping
+from typing import Any
 
+from hlna.app.contracts import ChatCancelRequest, ChatStartRequest
+from hlna.app.streaming import BackgroundChatRunner, ChatStreamHandle
 from hlna.chat import ChatService
-from hlna.providers import ChatEvent, ModelSummary, OllamaClient, VersionInfo
+from hlna.providers import ModelSummary, OllamaClient, VersionInfo
 from hlna.security import (
     CapabilityBroker, Effect, PolicyEngine, PolicyRule, Risk, SQLiteAuditSink,
 )
@@ -27,12 +24,21 @@ class HostConfig:
     ollama_base_url: str = "http://127.0.0.1:11434"
     provider_timeout: float = 30.0
     max_history_messages: int = 500
+    max_concurrent_chats: int = 2
+    stream_queue_capacity: int = 64
+    shutdown_timeout: float = 5.0
 
     def __post_init__(self) -> None:
         if self.provider_timeout <= 0:
             raise ValueError("provider_timeout must be positive")
         if not 1 <= self.max_history_messages <= 5000:
             raise ValueError("max_history_messages must be between 1 and 5000")
+        if not 1 <= self.max_concurrent_chats <= 16:
+            raise ValueError("max_concurrent_chats must be between 1 and 16")
+        if not 1 <= self.stream_queue_capacity <= 4096:
+            raise ValueError("stream_queue_capacity must be between 1 and 4096")
+        if self.shutdown_timeout < 0:
+            raise ValueError("shutdown_timeout must not be negative")
 
 
 class HostRuntime:
@@ -49,7 +55,9 @@ class HostRuntime:
         self.data_dir = Path(config.data_dir).expanduser().resolve()
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
+        self._resource_lock = threading.Lock()
         self._closed = False
+        self._resources_closed = False
         self.conversations = SQLiteConversationStore(
             self.data_dir / "conversations.sqlite3"
         )
@@ -66,10 +74,7 @@ class HostRuntime:
         self.policy = policy or PolicyEngine(
             [
                 PolicyRule(
-                    "calculator",
-                    "evaluate",
-                    Effect.ALLOW,
-                    Risk.READ,
+                    "calculator", "evaluate", Effect.ALLOW, Risk.READ,
                     "Pure bounded arithmetic is allowed by the local host policy.",
                 )
             ]
@@ -77,9 +82,13 @@ class HostRuntime:
         self.broker = CapabilityBroker(self.policy, self.audit)
         self.calculator = CalculatorCapability(self.broker)
         self.chat = ChatService(
-            self.client,
-            self.conversations,
+            self.client, self.conversations,
             max_history_messages=config.max_history_messages,
+        )
+        self._workers = BackgroundChatRunner(
+            max_concurrent=config.max_concurrent_chats,
+            queue_capacity=config.stream_queue_capacity,
+            on_idle=self._close_resources,
         )
 
     def health(self) -> VersionInfo:
@@ -102,38 +111,52 @@ class HostRuntime:
         self._ensure_open()
         return self.conversations.get_messages(conversation_id, limit=limit)
 
-    def stream_reply(
-        self,
-        conversation_id: str,
-        content: str,
-        model: str,
-        *,
-        system_prompt: str | None = None,
-        options: Mapping[str, Any] | None = None,
-        keep_alive: str | int | None = None,
-    ) -> Iterator[ChatEvent]:
-        """Return a blocking stream; iterate it from a host-managed worker thread."""
+    def start_chat(self, request: ChatStartRequest) -> ChatStreamHandle:
         self._ensure_open()
-        return self.chat.stream_reply(
-            conversation_id,
-            content,
-            model,
-            system_prompt=system_prompt,
-            options=options,
-            keep_alive=keep_alive,
+        if not isinstance(request, ChatStartRequest):
+            raise TypeError("request must be a ChatStartRequest")
+        options = request.to_dict()["options"]
+        return self._workers.submit(
+            request.conversation_id,
+            lambda: self.chat.stream_reply(
+                request.conversation_id,
+                request.content,
+                request.model,
+                system_prompt=request.system_prompt,
+                options=options,
+                keep_alive=request.keep_alive,
+            ),
         )
+
+    def cancel_chat(self, request: str | ChatCancelRequest) -> bool:
+        self._ensure_open()
+        stream_id = request.stream_id if isinstance(request, ChatCancelRequest) else request
+        if not isinstance(stream_id, str) or not stream_id.strip():
+            raise ValueError("stream_id must be a non-empty string")
+        return self._workers.cancel(stream_id)
 
     def evaluate(self, expression: str) -> float | int:
         self._ensure_open()
         return self.calculator.evaluate(expression)
 
-    def close(self) -> None:
+    def close(self) -> bool:
+        """Stop accepting work and defer DB close if a provider read is blocked."""
         with self._lock:
             if self._closed:
+                return self._resources_closed
+            self._closed = True
+        idle = self._workers.shutdown(wait_timeout=self.config.shutdown_timeout)
+        if idle:
+            self._close_resources()
+        return idle
+
+    def _close_resources(self) -> None:
+        with self._resource_lock:
+            if self._resources_closed:
                 return
             self.conversations.close()
             self.audit.close()
-            self._closed = True
+            self._resources_closed = True
 
     def _ensure_open(self) -> None:
         with self._lock:
