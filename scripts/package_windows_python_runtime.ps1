@@ -108,9 +108,6 @@ $manifest = [ordered]@{
     license_notice = "LICENSE.txt"
     files = @($fileRecords)
 }
-$manifestPath = Join-Path $resourceRoot "runtime-manifest.json"
-$manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $manifestPath -Encoding utf8
-
 # Exercise the actual staged runtime from a path containing spaces and Unicode,
 # with hostile global Python environment variables. No system Python is used.
 $smokeRoot = Join-Path ([System.IO.Path]::GetTempPath()) "HLNA Runtime Ω Smoke Test"
@@ -130,6 +127,8 @@ $env:PYTHONPATH = Join-Path $env:TEMP "untrusted-python-path"
 $env:PYTHONUSERBASE = Join-Path $env:TEMP "untrusted-python-userbase"
 $process = $null
 $processStarted = $false
+$startupTimer = [System.Diagnostics.Stopwatch]::StartNew()
+$idleWorkingSetBytes = 0L
 try {
     $start = [System.Diagnostics.ProcessStartInfo]::new()
     $start.FileName = Join-Path $smokeRoot "python.exe"
@@ -159,6 +158,8 @@ try {
     if ($ready.kind -ne "ready" -or $ready.protocol_version -ne 1) {
         throw "Packaged Python sidecar returned an invalid readiness frame: $readyLine"
     }
+    $startupTimer.Stop()
+    $idleWorkingSetBytes = [long]$process.WorkingSet64
     $process.StandardInput.Close()
     if (-not $process.WaitForExit(10000)) {
         $process.Kill($true)
@@ -180,6 +181,17 @@ try {
     $env:PATH = $oldPath
 }
 
+# Record approximate CI-only measurements after the actual packaged runtime has
+# reached readiness. These are regression signals, not release-machine promises.
+$manifest.runtime_payload_bytes = [long](($fileRecords | Measure-Object -Property size_bytes -Sum).Sum)
+$manifest.cold_start_to_ready_ms = [math]::Round($startupTimer.Elapsed.TotalMilliseconds, 2)
+$manifest.idle_working_set_bytes = $idleWorkingSetBytes
+$manifestPath = Join-Path $resourceRoot "runtime-manifest.json"
+$manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $manifestPath -Encoding utf8
+
 Write-Host "Packaged CPython $pythonVersion sidecar staged and smoke-tested."
 Write-Host "Resource directory: $resourceRoot"
 Write-Host "Runtime archive SHA-256: $archiveSha256"
+Write-Host "Staged runtime bytes: $($manifest.runtime_payload_bytes)"
+Write-Host "Cold start to ready (CI): $($manifest.cold_start_to_ready_ms) ms"
+Write-Host "Idle working set sample (CI): $($manifest.idle_working_set_bytes) bytes"

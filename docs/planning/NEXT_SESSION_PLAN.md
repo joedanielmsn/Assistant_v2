@@ -144,3 +144,8 @@ A Windows-only Rust integration test now starts the staged CPython executable th
 The Python/Rust CI workflow now stages and smoke-tests the CPython runtime on Windows before the Rust bridge tests. The Tauri workflow separately stages the runtime before checking the app resource configuration.
 
 The staging script cleanup path has been hardened so a failed smoke test terminates the child before disposing its process handle and restores PATH/Python environment variables even on failure.
+
+
+### CI resource measurements
+
+The Windows staging script now records the staged runtime payload size, cold-start time to the JSONL readiness frame, and one idle working-set sample in runtime-manifest.json. These are CI regression indicators only; they are not substitutes for measurements on a clean, representative Windows machine. The exact embedded Microsoft runtime DLL inventory and redistribution requirements remain a release gate.
