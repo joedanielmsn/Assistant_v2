@@ -350,3 +350,11 @@ No user-side command is currently required. Ask for a product decision only if t
 - Keep registry/catalog/policy/dispatcher separate. Existing HLNA broker remains sole authorization authority for every invocation.
 - Sequential execution by default. Defer external MCP/plugin runtimes until process isolation, connection trust, schema validation and broker mediation have passed independent tests.
 - Next: specify the versioned tool manifest and lifecycle, compare protocol-level MCP options only for concrete integration use cases, then create a minimal host-side catalog proof-of-fit without importing handlers or enabling new tools.
+
+
+## MCP integration decision
+
+- If/when a real MCP integration is required, prefer the official Rust `rmcp` SDK over a home-grown protocol implementation. Keep it out of the current foundation until a concrete use case exists.
+- Disable default features and select client + one required transport only; verify exact license provenance and dependency closure.
+- Local stdio servers remain disabled until Windows OS-level isolation is validated. Remote servers require explicit trust, origin, credential and data-sharing controls.
+- MCP discovery/schema/annotations never grant permissions: every invocation becomes a host-owned capability request and passes through the existing HLNA broker.
