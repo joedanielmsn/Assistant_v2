@@ -418,54 +418,50 @@ The feature therefore cannot be honestly described as a lightweight, drop-in lea
 This preserves the most valuable adaptive behaviour without adopting the expensive and deeply integrated training/evaluation infrastructure before it is justified.
 
 
-## 14. Agentic interface component candidate — assistant-ui
 
-A further strong candidate emerged from inspecting Hermes Desktop's actual renderer. Hermes uses `@assistant-ui/react` rather than implementing every chat interaction itself. The upstream component/runtime library is independently maintained and can be connected to a custom backend.
+## 14. HLNA-owned interface — explicit product boundary
 
-### Evidence at pinned source
+The user has explicitly chosen to design and implement HLNA's interface ourselves because the UI is a major part of the product and needs room for substantial HLNA-specific experiences.
 
-- Repository: [assistant-ui/assistant-ui](https://github.com/assistant-ui/assistant-ui)
-- Immutable revision inspected: `48afd2edc1a0dbb63996755a48ebd26fa8fb1614` (3 December 2026).
-- Licence: MIT.
-- Approximate GitHub adoption signal: 13.5k stars / 1.4k forks at inspection time; actively pushed on 3 December.
-- Current `@assistant-ui/react` package version at that revision: `0.15.38`.
-- React peer compatibility: React 18 or 19.
-- Runtime options include:
-  - `LocalRuntime` with a custom `ChatModelAdapter` for a custom API.
-  - `ExternalStoreRuntime` for an application that already owns message state and persistence.
-  - `AssistantTransport` for a backend that streams richer agent state and accepts commands, rather than only text deltas.
-- The library supplies composable chat/thread/composer primitives, streaming UX, message parts, tool-call and generative UI patterns, inline approval components and accessibility support.
+### Decision
 
-### HLNA fit
+**Do not adopt assistant-ui or another assistant-specific UI framework as HLNA's primary interface.** Do not transplant Hermes Desktop's renderer or component tree. The assistant-ui source inspection remains useful as research into interaction patterns and accessibility, but it is not an approved dependency or implementation direction.
 
-HLNA already owns conversation history in SQLite and has a Rust/Tauri host with typed IPC. The most appropriate initial integration to prototype is likely `ExternalStoreRuntime` backed by the existing host IPC and SQLite history. This keeps HLNA's backend as the authority for conversation persistence and cancellation. As the agent loop grows to expose task plans, tool activity, approval requests and subagent state, evaluate `AssistantTransport` so the UI can render real agent state rather than reconstructing it from plain text.
+HLNA owns:
+- visual language, layout system, navigation and window composition;
+- chat and conversation experience, including streaming, message rendering and composer behaviour;
+- Helena Overlay and its distinct interaction model;
+- agent/task activity, plans, tool traces, approval prompts and recovery surfaces;
+- skill discovery, installation/review, configuration and lifecycle screens;
+- memory, learning, automation, model/resource profile and permission controls;
+- motion, animation, accessibility and responsive behaviour across HLNA surfaces.
 
-The library does **not** require adopting Hermes' Electron shell, gateway or Python runtime. Tauri can remain the native host. However, the current HLNA renderer is vanilla TypeScript, so using assistant-ui requires a controlled move to React (Vite React plugin and a React entry point). That is a meaningful renderer change, but it replaces a substantial amount of bespoke chat UI with a maintained component/runtime ecosystem.
+### What may still be reused
 
-### Resource and scope caveats
+The custom UI does not mean rebuilding backend infrastructure. Keep evaluating mature non-UI libraries and engines for agent execution, tool protocols, skill metadata/loading, memory retrieval, scheduling and safe task orchestration. UI-independent protocols, schemas and accessibility guidance may inform HLNA's implementation, but no external assistant UI package is required.
 
-- This is UI-side JavaScript/React overhead, not model GPU usage. It must still be measured in the packaged Tauri app.
-- The package brings React and its own runtime dependencies (assistant-ui core/store/tap, assistant-stream, Radix UI, Zod, Zustand and supporting packages). Do not add Hermes Desktop's full dependency list, Electron, Tailwind v4, Nanostores or its entire component tree just to use assistant-ui.
-- Assistant-ui's approval components are presentation only. They do not enforce permission policy; every consequential action must still be approved and enforced by HLNA's host/broker.
-- Hermes' components themselves are coupled to Hermes gateway stores, profile/session state and internal design tokens. Reuse the standalone library and selected patterns, not Hermes' full desktop frontend.
+A general-purpose visual primitive may be considered only if it does not dictate HLNA's product structure or visual identity and offers a clear maintenance/accessibility advantage. Any such dependency requires a separate, explicit proof-of-fit; it must not silently grow into a UI-framework adoption.
 
-### Disposition
+### Implementation boundary
 
-**Priority UI proof-of-fit candidate** for replacing the hand-built chat surface while retaining Tauri and the existing Rust/Python backend. Do not migrate the whole renderer until a small prototype proves:
-1. streaming through the current `chat.start` / `chat.next_event` IPC,
-2. history hydration from SQLite,
-3. cancellation and errors,
-4. selected-skill receipts and future tool/approval UI,
-5. acceptable packaged memory/startup overhead,
-6. compatibility with HLNA's liquid-glass visual direction.
+Keep Tauri as the native host and retain the existing backend/SQLite authority. Build the interface as HLNA-owned React/TypeScript components and state flows; avoid a wholesale UI rewrite merely to match another assistant. Reuse existing HLNA IPC and host-enforced broker policy.
 
-Pinned primary sources:
-- [assistant-ui package metadata](https://github.com/assistant-ui/assistant-ui/blob/48afd2edc1a0dbb63996755a48ebd26fa8fb1614/packages/react/package.json)
-- [MIT license](https://github.com/assistant-ui/assistant-ui/blob/48afd2edc1a0dbb63996755a48ebd26fa8fb1614/LICENSE)
-- [LocalRuntime guide](https://github.com/assistant-ui/assistant-ui/blob/48afd2edc1a0dbb63996755a48ebd26fa8fb1614/apps/docs/content/docs/runtimes/custom/local-runtime.mdx)
-- [ExternalStoreRuntime guide](https://github.com/assistant-ui/assistant-ui/blob/48afd2edc1a0dbb63996755a48ebd26fa8fb1614/apps/docs/content/docs/runtimes/custom/external-store.mdx)
-- [AssistantTransport guide](https://github.com/assistant-ui/assistant-ui/blob/48afd2edc1a0dbb63996755a48ebd26fa8fb1614/apps/docs/content/docs/runtimes/custom/assistant-transport.mdx)
+The interface must render authoritative backend state rather than invent agent progress. Approvals are requested and enforced by the host/broker; UI controls are not security boundaries.
 
-### Updated agentic UI decision
+### Acceptance criteria
 
-The best next UI direction is **Tauri + React + assistant-ui**, not Hermes Electron Desktop. It retains HLNA's native host and local backend while adopting a mature assistant UI runtime. The custom HLNA work should focus on the adapter, product-specific panels and visual identity, not basic chat/thread/streaming primitives.
+1. HLNA's visual identity and interaction model remain fully controlled by HLNA.
+2. Chat streaming, history, cancellation, error handling and overlay behaviour continue to use existing host-owned state and IPC.
+3. New agentic surfaces can be added without importing another assistant's navigation, session model or design system.
+4. Tool activity and approval state are sourced from typed backend events; UI presentation never grants capabilities.
+5. UI responsiveness, startup and packaged memory use are measured on the target Windows laptop.
+6. External UI packages are optional, narrowly scoped primitives only; no assistant-specific UI runtime is adopted by default.
+
+### Research disposition
+
+The pinned assistant-ui inspection is retained as a reference only:
+- Repository: https://github.com/assistant-ui/assistant-ui
+- Inspected revision: 48afd2edc1a0dbb63996755a48ebd26fa8fb1614
+- Its composable runtime, streaming and approval patterns may inform design research, but its package is **not approved for adoption**.
+
+This is a product boundary, not a temporary technical limitation: HLNA's interface is a first-party differentiator and will be built as HLNA.
