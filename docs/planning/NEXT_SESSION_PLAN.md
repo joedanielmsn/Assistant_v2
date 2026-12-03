@@ -384,3 +384,12 @@ No user-side command is currently required. Ask for a product decision only if t
 - Primary donor for agent/skill/memory patterns: Hermes. Secondary donor for mature feature implementations and operational patterns: Row-Bot. Reuse narrowly bounded components only after exact source/license/dependency/security review.
 - Keep HLNA UI and Helena Overlay first-party. Preserve the existing broker as the authorization boundary. Keep one primary agent and on-demand skills/tools; heavy optional features separately packaged.
 - Next: inventory Hermes/Row-Bot components by independently reusable boundaries and rank them by feature value, dependency delta, security risk, license clarity and migration effort. No whole-app replacement or merge without proof-of-fit.
+
+
+## Skill and learning donor shortlist
+
+- Use Hermes as primary reference for progressive skill loading and memory-provider operational controls; use Row-Bot as secondary reference for skill provenance/lifecycle and evidence-based memory evolution.
+- Do not copy full skill or memory subsystems; both are coupled to their host application and dependency graphs.
+- Design HLNA memory in stages: approved structured preferences, approved episodic workflow records, local FTS5 retrieval, review/edit/forget controls, then feedback-based adaptation. Keep transcript history separate.
+- Do not silently promote inferred facts to trusted memory, auto-execute generated scripts, or require model-weight fine-tuning.
+- Next: rank individually extractable source components with exact paths, licenses, dependency delta and tests; then finalize the first code slice after the foundation direction is accepted.
