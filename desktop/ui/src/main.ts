@@ -51,6 +51,9 @@ let cachedConversations: Conversation[] = [];
 let sending = false;
 
 function status(message: string) { statusNode.textContent = message; }
+function confirmModelRelease() {
+  return window.confirm("HLNA may ask the shared Ollama service to unload a model started during this session. Other apps using that same model may be affected. Continue?");
+}
 function setSending(value: boolean) {
   sending = value;
   input.disabled = value || !activeConversation;
@@ -241,10 +244,13 @@ async function sendMessage(content: string) {
     if (!model) { status("Select an available local model before sending."); return false; }
     setSending(true);
     status("Helena is thinking…");
-    await invoke<ModelProfile>("host_request", {
+    const previousAssignment = cachedProfiles.find(item => item.profile_id === activeProfileId)?.assigned_model;
+    if (previousAssignment && previousAssignment !== model && !confirmModelRelease()) return false;
+    const assigned = await invoke<ModelProfile>("host_request", {
       command: "profiles.assign_model",
       payload: { profile_id: activeProfileId, model_name: model }
     });
+    cachedProfiles = cachedProfiles.map(item => item.profile_id === activeProfileId ? assigned : item);
     const result = await invoke<{ stream_id: string }>("host_request", {
       command: "chat.start",
       payload: { conversation_id: activeConversation, content: content.trim(), model }
@@ -273,6 +279,12 @@ modelSelect.addEventListener("change", () => { sendButton.disabled = sending || 
 profileSelect.addEventListener("change", async () => {
   if (sending) return;
   const requested = profileSelect.value;
+  const previousAssignment = cachedProfiles.find(item => item.profile_id === activeProfileId)?.assigned_model;
+  const nextAssignment = cachedProfiles.find(item => item.profile_id === requested)?.assigned_model;
+  if (previousAssignment && previousAssignment !== nextAssignment && !confirmModelRelease()) {
+    profileSelect.value = activeProfileId;
+    return;
+  }
   try {
     const selected = await invoke<ModelProfile>("host_request", {
       command: "profiles.select", payload: { profile_id: requested }
