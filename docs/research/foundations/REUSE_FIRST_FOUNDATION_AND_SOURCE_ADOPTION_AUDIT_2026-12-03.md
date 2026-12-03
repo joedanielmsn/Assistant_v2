@@ -524,3 +524,82 @@ This comparison uses the pinned donor revisions, not moving default branches:
 | Autonomous self-modifying learning | Do not enable by default | User-approved corrections and reviewed proposals are safer, more predictable and cheaper. |
 
 This is a source-level direction, not a claim that the listed subsystems have been imported. No skill package parser, memory provider, graph store, embedding model or autonomous learning loop is added by this research update.
+
+
+## 16. Pinned source comparison — agent execution, budgets and user-approved adaptation
+
+This section is based on the pinned Row-Bot architecture document and pinned Hermes source files:
+- Row-Bot `docs/ARCHITECTURE.md`, commit `29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
+- Hermes `agent/conversation_loop.py`, `agent/memory_provider.py`, `agent/memory_manager.py`, and `tools/registry.py`, commit `a6d60eda2aa6d0bf59189a79647ca8e35600a141`.
+
+### Agent loop and tool execution
+
+**Hermes**
+- The pinned runtime has a substantial integrated agent loop. The conversation loop, turn phases, tool execution, provider handling, prompt/context management and persistence are coordinated across a large set of internal modules.
+- Its memory and tool abstractions depend on Hermes-specific context, registry, configuration, provider and session contracts. These are not drop-in libraries merely because individual files are modular.
+- Importing the loop would mean adopting a large portion of Hermes' runtime assumptions and dependency graph, not just copying a small agent loop.
+
+**Row-Bot**
+- Its documented runtime is built around LangGraph, a ReAct agent, explicit context preparation, provider-aware model readiness, cancellation, checkpointing and progressive capability discovery.
+- The most useful reusable ideas are product-level contracts: a single authoritative parent turn, explicit turn budgets, deterministic tool discovery, exact-name invocation, cancellation propagation, and checkpoint-safe recovery.
+- Durable parent/child orchestration is a major subsystem with a task database, leases, inboxes, event ordering, checkpoint snapshots, retries and concurrency queues. It is not a lightweight dependency to import independently.
+
+**HLNA disposition**
+- Do not replace the current working HLNA tool loop with either complete runtime at this stage.
+- Treat Hermes' loop as a reference implementation and Row-Bot's explicit budgets/recovery contracts as a design donor.
+- Continue with one primary agent and bounded sequential tool execution by default. Multi-agent delegation remains an optional later layer, not a baseline requirement.
+- Any future runtime adoption must prove compatibility with HLNA's Tauri/Rust host, Python sidecar, Ollama loopback, typed IPC, host-owned permissions, streaming and cancellation before migration is considered.
+
+### Budgets, concurrency and recovery
+
+Row-Bot documents several particularly valuable mechanisms:
+- A per-logical-turn model-iteration budget with durable usage accounting.
+- A single tool-free finalization pass when the budget is exhausted.
+- Repeated identical tool-call detection using a process-keyed HMAC digest rather than storing raw arguments for loop detection.
+- FIFO admission against both per-parent and global child concurrency limits.
+- Snapshot semantics so changing settings affects new runs, not active or interrupted runs.
+- Cancellation and explicit recovery that do not blindly replay abandoned tool calls.
+
+These mechanisms are strong design references, but their full implementation depends on Row-Bot's LangGraph checkpoints, agent-run store and orchestrator. **Do not copy the orchestration subsystem wholesale.** First map the minimum budget, no-progress, cancellation and durable task-state requirements onto HLNA's existing generation and SQLite contracts.
+
+### Adaptive learning and controlled evolution
+
+Row-Bot's pinned `Controlled Self-Evolution` design is explicitly proposal-driven rather than an unrestricted code-rewrite loop:
+- insights and repeated workflows can produce reviewable proposals;
+- proposals have durable states such as draft, ready, approved, applied, verified, rejected and failed;
+- supported proposal types include skill creation/patching, skill consolidation, settings changes and memory corrections;
+- skill mutations are bounded, backed up and approval-gated;
+- rejected proposals are remembered to avoid repeatedly presenting the same rejected change.
+
+This is a close conceptual match for the user's desired adaptive assistant, but the complete engine is tied to Row-Bot's insights, skill library, settings, status tools and persistence.
+
+**HLNA disposition**
+- Adopt the proposal lifecycle as a design pattern; do not import `evolution.py` wholesale.
+- HLNA learning should first capture explicit corrections, confirmed preferences and successful workflows, then offer reviewable memory or skill proposals.
+- Applying a proposal must be an explicit user action with a visible diff/preview, provenance, audit history and rollback where mutation is supported.
+- Never let a skill, memory or model-generated suggestion silently grant tools, permissions, network access or filesystem scope.
+- Keep autonomous self-modification and unattended code changes out of the default product.
+
+### Resource-aware memory refinement
+
+Row-Bot's knowledge graph combines SQLite entities/relations, lexical search, optional FAISS embeddings, graph expansion, confidence/evidence/recency scoring, and a five-phase Dream Cycle. The Dream Cycle runs only in a configured idle window, checks that the app is idle, records a journal, and can be disabled or manually triggered. Its graph/vector and model-based refinement are useful advanced capabilities, but they add background model calls and extra storage/indexing.
+
+**HLNA disposition**
+- Start with SQLite-backed structured memory and deterministic lexical retrieval.
+- Keep vector embeddings and graph expansion optional and lazy; do not require a separate embedding model for core memory.
+- Make consolidation event-driven and explicitly idle-aware, with a user-visible pause/disable setting and bounded work per cycle.
+- Prefer reviewable proposed merges/corrections over silent memory rewrites.
+- Measure idle CPU/RAM and model residency before enabling any background refinement by default.
+
+### Source adoption matrix update
+
+| Subsystem | Decision | What HLNA takes |
+|---|---|---|
+| Hermes agent loop | Reference only | Patterns and failure cases; no runtime import now |
+| Row-Bot LangGraph agent runtime | Defer | Explicit contracts inform design; current HLNA loop remains until a proof-of-fit warrants replacement |
+| Row-Bot turn budgets/no-progress guards | Adapt selectively | Bounded iterations, deterministic loop detection, exactly-once finalization concepts |
+| Row-Bot durable multi-agent orchestrator | Defer | Optional future capability; too coupled and substantial for default laptop runtime |
+| Row-Bot controlled evolution | Adapt pattern | User-approved proposals, preview, audit, rollback and rejection memory |
+| Row-Bot graph + Dream Cycle | Defer optional | Keep lexical SQLite memory baseline; add graph/vector refinement only when measured useful |
+
+No agent runtime, LangGraph dependency, child-agent orchestrator, controlled-evolution engine, vector database, or background Dream Cycle is imported by this research update.
