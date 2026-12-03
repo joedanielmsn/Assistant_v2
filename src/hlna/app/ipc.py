@@ -106,6 +106,12 @@ class IpcCommandRouter:
             return self._host.select_model_profile(
                 self._required_text(payload, "profile_id", 32)
             )
+        if command == "profiles.assign_model":
+            self._fields(payload, {"profile_id", "model_name"})
+            return self._host.assign_profile_model(
+                self._required_text(payload, "profile_id", 32),
+                self._required_text(payload, "model_name", 256),
+            )
         if command == "conversations.create":
             self._fields(payload, {"title"})
             title = payload.get("title")

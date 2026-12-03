@@ -92,6 +92,21 @@ class HostRuntimeTests(unittest.TestCase):
         options = self.client.chat_stream.call_args.kwargs["options"]
         self.assertEqual(options, {"num_ctx": 32768, "num_predict": 1024, "temperature": 0.7})
 
+    def test_profile_model_assignment_requires_an_installed_model_and_is_used_for_chat(self):
+        conversation = self.host.create_conversation()
+        self.client.list_models.return_value = (ModelSummary("installed-model"),)
+        assigned = self.host.assign_profile_model("focused", "installed-model")
+        self.assertEqual(assigned["assigned_model"], "installed-model")
+        stream = FakeStream([ChatEvent(done=True)])
+        self.client.chat_stream.return_value = stream
+        list(self.host.start_chat(ChatStartRequest(conversation.id, "Question", "stale-ui-model")))
+        self.assertEqual(self.client.chat_stream.call_args.args[0], "installed-model")
+
+    def test_profile_model_missing_from_ollama_fails_before_chat_starts(self):
+        self.client.list_models.return_value = ()
+        with self.assertRaisesRegex(ValueError, "not installed in Ollama"):
+            self.host.assign_profile_model("focused", "missing-model")
+
     def test_profile_switch_is_rejected_while_a_chat_is_active(self):
         conversation = self.host.create_conversation()
         stream = BlockingStream()

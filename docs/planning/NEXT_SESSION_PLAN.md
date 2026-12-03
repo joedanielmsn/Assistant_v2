@@ -203,3 +203,10 @@ Added `scripts/test_ollama_context_windows.ps1` to compare temporary Ollama `opt
 A first host-owned model-profile layer is being introduced. The initial profiles define conservative inference defaults (Focused: 32K context; Gaming: 16K context) without hard-coding a model name or personal alias. The installed-model list remains authoritative for model availability, and the caller still supplies an explicit installed model identifier when starting chat.
 
 The host validates the inference option allowlist and numeric bounds before provider requests. Profile changes are rejected while any chat stream is active, preventing concurrent turns from silently crossing a profile transition. This initial slice keeps profile selection in the live host process; durable profile/model assignment and a user-facing profile selector are follow-up work.
+
+
+## Follow-up batch — persistent profile assignments
+
+The model-profile layer now persists the active profile and per-profile Ollama model assignments in a dedicated, bounded, atomically replaced `model-profiles.json` file under the host-owned data directory. The profile store rejects malformed, duplicate-key, oversized, unknown-version and unknown-profile documents rather than silently resetting preferences.
+
+A narrow `profiles.assign_model` IPC command verifies the requested model against the current Ollama installed-model list before saving it. Chat startup uses the model assigned to the active profile, checks that it remains installed, and fails clearly if it has been removed; it does not silently fall back to a different model. Profile selection and assignment remain blocked while chat streams are active. UI controls and a dedicated model lifecycle controller (unload/load and recovery policy) remain follow-up work.

@@ -95,6 +95,11 @@ class IpcCommandRouterTests(unittest.TestCase):
         selected = self.call("profiles.select", {"profile_id": "gaming"})
         self.assertTrue(selected["ok"])
         self.assertEqual(selected["result"]["profile_id"], "gaming")
+        self.client.list_models.return_value = ()
+        unavailable = self.call("profiles.assign_model", {
+            "profile_id": "gaming", "model_name": "missing-model",
+        })
+        self.assertFalse(unavailable["ok"])
         invalid = self.call("chat.start", {
             "conversation_id": self.conversation.id,
             "content": "Question", "model": "local-model",

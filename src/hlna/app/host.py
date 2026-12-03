@@ -79,7 +79,7 @@ class HostRuntime:
         ])
         self.broker = CapabilityBroker(self.policy, self.audit)
         self.calculator = CalculatorCapability(self.broker)
-        self.model_profiles = ModelProfileManager()
+        self.model_profiles = ModelProfileManager(state_path=self.data_dir / "model-profiles.json")
         self.chat = ChatService(
             self.client, self.conversations,
             max_history_messages=config.max_history_messages,
@@ -134,11 +134,21 @@ class HostRuntime:
         with self._lock:
             self._ensure_open()
             profile = self.model_profiles.get_active()
-            options = self.model_profiles.resolve_options(profile.profile_id, request.to_dict()["options"])
+            profile_id = profile.profile_id
+            assigned_model = self.model_profiles.get_assigned_model(profile_id)
+            selected_model = request.model
+            if assigned_model is not None:
+                installed = {item.name for item in self.client.list_models()}
+                if assigned_model not in installed:
+                    raise ValueError(
+                        f"model assigned to the {profile_id} profile is not installed: {assigned_model}"
+                    )
+                selected_model = assigned_model
+            options = self.model_profiles.resolve_options(profile_id, request.to_dict()["options"])
             return self._workers.submit(
                 request.conversation_id,
                 lambda: self.chat.stream_reply(
-                    request.conversation_id, request.content, request.model,
+                    request.conversation_id, request.content, selected_model,
                     system_prompt=request.system_prompt, options=options,
                     keep_alive=request.keep_alive,
                 ),
@@ -154,6 +164,16 @@ class HostRuntime:
             if self._workers.active_count:
                 raise RuntimeError("cannot switch model profile while chat streams are active")
             return self.model_profiles.select(profile_id)
+
+    def assign_profile_model(self, profile_id: str, model_name: str) -> dict[str, Any]:
+        with self._lock:
+            self._ensure_open()
+            if self._workers.active_count:
+                raise RuntimeError("cannot change profile models while chat streams are active")
+            installed = {item.name for item in self.client.list_models()}
+            if model_name not in installed:
+                raise ValueError(f"model is not installed in Ollama: {model_name}")
+            return self.model_profiles.assign_model(profile_id, model_name)
 
     def cancel_chat(self, request: str | ChatCancelRequest) -> bool:
         self._ensure_open()
