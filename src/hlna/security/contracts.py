@@ -158,4 +158,5 @@ class AuditEvent:
     fingerprint: str
     agent_id: str
     mission_id: str | None
+    approved_by: str | None = None
     # Raw arguments, secrets, and filesystem targets are deliberately excluded.

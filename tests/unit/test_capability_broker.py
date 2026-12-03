@@ -92,6 +92,7 @@ class CapabilityBrokerTests(unittest.TestCase):
         second = self.broker.authorize(proposed, token)
         self.assertEqual(first.effect, Effect.ALLOW)
         self.assertEqual(second.effect, Effect.BLOCK)
+        self.assertEqual(self.audit.events()[-2].approved_by, "local-user")
 
     def test_changed_arguments_invalidate_approval(self) -> None:
         proposed = request(operation="write", arguments={"path": "notes/today.md", "text": "hello"}, risk=Risk.WRITE)

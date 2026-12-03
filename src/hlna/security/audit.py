@@ -53,7 +53,8 @@ class SQLiteAuditSink:
                 reason TEXT NOT NULL,
                 fingerprint TEXT NOT NULL,
                 agent_id TEXT NOT NULL,
-                mission_id TEXT
+                mission_id TEXT,
+                approved_by TEXT
             )
             """
         )
@@ -75,8 +76,8 @@ class SQLiteAuditSink:
                 """
                 INSERT INTO capability_events (
                     occurred_at, request_id, tool_id, operation, risk, effect,
-                    reason, fingerprint, agent_id, mission_id
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    reason, fingerprint, agent_id, mission_id, approved_by
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     event.occurred_at,
@@ -89,6 +90,7 @@ class SQLiteAuditSink:
                     event.fingerprint,
                     event.agent_id,
                     event.mission_id,
+                    event.approved_by,
                 ),
             )
             self._connection.commit()

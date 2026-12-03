@@ -310,3 +310,31 @@ git status --short --branch
 ```
 
 Send the regenerated Markdown and JSON reports. Then build only a disposable minimal Python 3.13 environment for the six-module Ollama boundary and run targeted import probes. Do not install all extras, download models, or import the full application. No Row-Bot source has been imported into HLNA and no runtime import probe has yet been performed.
+
+
+## HLNA-owned code implementation — capability broker slice (3 December 2026)
+
+The first application code now exists under `src/hlna/security/`. It is original HLNA-owned Python code, with no Row-Bot source copied into the application tree.
+
+Implemented:
+- Stable JSON-only action contracts and deeply immutable argument snapshots.
+- Exact-match policy rules, bounded risk ceilings and default-deny behavior.
+- One-time, short-lived, HMAC-authenticated approvals bound to the exact request fingerprint.
+- Interactive-only approval; unattended Ask requests are blocked.
+- SQLite decision journal with immutable-row triggers; raw arguments and targets are not stored.
+- Focused unit tests for the authorization and audit invariants.
+
+Important limitation: this is a trusted-host policy library, not an OS sandbox. Do not expose its approval method to models, skills, plugins, MCP servers or background agents. Do not enable shell/code execution or untrusted subprocesses until a real OS isolation backend passes negative tests. The code is not yet wired into Row-Bot's tool-dispatch surfaces or desktop UI.
+
+### Windows validation requested
+
+After pulling the latest branch, run:
+
+```powershell
+Set-Location "$HOME\Projects\Assistant_v2"
+$env:PYTHONPATH = "src"
+py -3.13 -m unittest discover -s tests/unit -v
+git status --short --branch
+```
+
+Send the complete test output. No dependency installation or model download is required for this test slice.

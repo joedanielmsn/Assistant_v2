@@ -29,6 +29,7 @@ class ApprovalToken:
     fingerprint: str
     expires_at: float
     nonce: str
+    approved_by: str
     signature: str
 
 
@@ -50,7 +51,7 @@ class CapabilityBroker:
             raise ValueError("signing_key must contain at least 32 bytes")
         self._clock = clock
         self._used_nonces: set[str] = set()
-        self._issued: dict[str, tuple[bytes, str]] = {}
+        self._issued: dict[str, tuple[bytes, str, str]] = {}
         self._lock = threading.Lock()
 
     def approve(self, request: ActionRequest, *, approved_by: str, ttl_seconds: int = 90) -> ApprovalToken:
@@ -74,12 +75,13 @@ class CapabilityBroker:
             request.request_id, decision.fingerprint, expires_at, nonce, approved_by
         )
         signature = hmac.new(self._key, payload, hashlib.sha256).hexdigest()
-        self._mint_registry_entry(nonce, payload, decision.fingerprint)
+        self._mint_registry_entry(nonce, payload, decision.fingerprint, approved_by)
         return ApprovalToken(
             request_id=request.request_id,
             fingerprint=decision.fingerprint,
             expires_at=expires_at,
             nonce=nonce,
+            approved_by=approved_by,
             signature=signature,
         )
 
@@ -87,10 +89,12 @@ class CapabilityBroker:
         self, request: ActionRequest, approval: ApprovalToken | None = None
     ) -> Decision:
         decision = self._policy.evaluate(request)
+        approved_by = None
         if decision.effect is Effect.ASK:
             if approval is None:
                 final = decision
             elif self._valid_approval(request, decision, approval):
+                approved_by = approval.approved_by
                 final = Decision(
                     Effect.ALLOW,
                     "Exact action approved once by the user.",
@@ -106,7 +110,7 @@ class CapabilityBroker:
                 )
         else:
             final = decision
-        self._record(request, final)
+        self._record(request, final, approved_by=approved_by)
         return final
 
     def dispatch(
@@ -136,8 +140,8 @@ class CapabilityBroker:
             record = self._issued.get(token.nonce)
             if record is None or token.nonce in self._used_nonces:
                 return False
-            expected_payload, approved_fingerprint = record
-            if approved_fingerprint != decision.fingerprint:
+            expected_payload, approved_fingerprint, expected_approver = record
+            if approved_fingerprint != decision.fingerprint or token.approved_by != expected_approver:
                 return False
             expected = hmac.new(self._key, expected_payload, hashlib.sha256).hexdigest()
             if not hmac.compare_digest(expected, token.signature):
@@ -146,7 +150,9 @@ class CapabilityBroker:
             self._issued.pop(token.nonce, None)
             return True
 
-    def _record(self, request: ActionRequest, decision: Decision) -> None:
+    def _record(
+        self, request: ActionRequest, decision: Decision, *, approved_by: str | None
+    ) -> None:
         self._audit.append(
             AuditEvent(
                 occurred_at=self._clock(),
@@ -159,6 +165,7 @@ class CapabilityBroker:
                 fingerprint=decision.fingerprint,
                 agent_id=request.agent_id,
                 mission_id=request.mission_id,
+                approved_by=approved_by,
             )
         )
 
@@ -179,4 +186,4 @@ class CapabilityBroker:
         self, nonce: str, payload: bytes, fingerprint: str
     ) -> None:
         with self._lock:
-            self._issued[nonce] = (payload, fingerprint)
+            self._issued[nonce] = (payload, fingerprint, approved_by)
