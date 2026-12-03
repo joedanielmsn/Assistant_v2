@@ -286,3 +286,12 @@ No user-side command is currently required. Ask for a product decision only if t
 - The user selected the supplied **HLNA Neon Space Assistant Interface** concept as the preferred visual reference, including its holographic Helena figure for the always-on overlay.
 - Follow [HLNA Visual Direction and Helena Overlay](../design/HLNA_VISUAL_DIRECTION_AND_HELENA_OVERLAY.md). This is a visual direction record, not approval for microphone capture or background listening.
 - Keep UI first-party; design the desktop and compact overlay as separate surfaces sharing backend state. Measure animation and rendering costs and provide reduced-effects/static fallbacks.
+
+
+## Agent and adaptive-learning audit update
+
+- Pinned source comparison now covers Hermes' agent loop/provider abstractions and Row-Bot's turn budgets, durable orchestration, Controlled Self-Evolution, knowledge graph and Dream Cycle.
+- Do not import either complete agent runtime or Row-Bot's multi-agent orchestrator at this stage. Preserve the working HLNA tool loop while mapping selective budget, no-progress, cancellation and finalization improvements onto existing contracts.
+- Design adaptive learning as user-approved proposals (memory correction, preference update, skill create/patch/consolidate) with preview, provenance, audit and rollback—not silent self-modification.
+- Keep SQLite + lexical memory as the baseline; embeddings, graph expansion and idle refinement remain optional pending resource measurements.
+- Next proof-of-fit should focus on exact dependency closures and security boundaries for a small skill package parser/validator and a minimal memory-provider contract, then reconcile these with the existing HLNA SQLite/IPC implementation before any import.
