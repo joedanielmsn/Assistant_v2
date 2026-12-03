@@ -44,13 +44,16 @@ $measurements = @()
 for ($run = 1; $run -le $Runs; $run++) {
     $payload = @{
         model = $resolvedModel
-        prompt = $Prompt
+        messages = @(
+            @{ role = "system"; content = "You are HLNA. Be accurate; do not invent model specifications or capabilities. State uncertainty when facts are unavailable." },
+            @{ role = "user"; content = $Prompt }
+        )
         stream = $false
         keep_alive = "5m"
     }
     $body = $payload | ConvertTo-Json -Depth 5 -Compress
     $watch = [System.Diagnostics.Stopwatch]::StartNew()
-    $result = Invoke-RestMethod -Method Post -Uri ($origin + "/api/generate") -ContentType "application/json" -Body $body -TimeoutSec $TimeoutSec
+    $result = Invoke-RestMethod -Method Post -Uri ($origin + "/api/chat") -ContentType "application/json" -Body $body -TimeoutSec $TimeoutSec
     $watch.Stop()
 
     if ($null -eq $result.eval_count -or $null -eq $result.eval_duration) {
