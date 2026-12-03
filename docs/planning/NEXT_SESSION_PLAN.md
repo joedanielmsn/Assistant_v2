@@ -325,3 +325,11 @@ No user-side command is currently required. Ask for a product decision only if t
 - If supported, design a typed `memory_records` table and transactionally maintained FTS index; do not index raw conversations by default. Keep a deterministic lexical fallback.
 - No production schema migration until packaged-runtime probe, transactional migration, backup/restore, delete/expiry consistency, and representative resource benchmarks pass.
 - Track PR #10's Row-Bot capability-search donor separately; it is a narrow metadata-search integration proposal, not the whole foundation decision.
+
+
+## Rust skill parser proof-of-fit update
+
+- Leading prototype candidate is `aussierobots/turul-agent-skills` v0.1.4 at pinned commit `104bc8d5c5d1540a221e010b4c77e7609311d41a`; no adoption approved.
+- Before use, verify Rust 1.94 MSRV against CI/package toolchains, add strict per-file/aggregate byte limits, reject symlinked `SKILL.md` and all resource escapes, and cap total skills/resources.
+- Keep `allowed-tools` inert and scripts disabled; the host/broker remains the sole permission authority.
+- Compare parser conformance fixtures and measure build closure/discovery cost before deciding between this crate and a lower-level maintained YAML parser.
