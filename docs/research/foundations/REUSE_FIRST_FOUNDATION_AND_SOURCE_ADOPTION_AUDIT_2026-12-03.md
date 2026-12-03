@@ -1,0 +1,196 @@
+# HLNA — Reuse-First Foundation and Source Adoption Audit
+
+**Research date:** 3 December 2026  
+**Repository:** `joedanielmsn/Assistant_v2`  
+**Baseline:** `main` at `078cd91777200374f7cdfc198e1df3938fe9e21b`  
+**Scope:** Re-evaluate whether HLNA should adopt an established assistant application/runtime instead of continuing to implement major subsystems itself.  
+**Status:** Research and source-screening only. No application code is copied, replaced, or removed by this change.
+
+## 1. Decision summary
+
+The current development strategy has drifted too far toward implementing assistant infrastructure inside HLNA. That is not the user's intended approach.
+
+**New governing rule: reuse first; build only the integration and product-specific gaps.**
+
+Before implementing another capability (including the proposed system-information skill), compare whole-app and agent-runtime candidates at source level. The current working Windows build must remain intact as the fallback while this evaluation happens.
+
+The strongest whole-product candidates to evaluate first are:
+
+1. **Hermes Agent + Hermes Desktop** — strongest maturity and breadth signal. It now has an official native desktop app, native Windows support, shared agent/memory/skills across surfaces, MIT licensing, a very large user/developer community, and a stable release published 2 December 2026. It is the most important candidate missing from the previous foundation review.
+2. **Row-Bot v5.4.0** — strongest existing personal-assistant fit among the already-audited candidates, Apache-2.0, active development, and the user's previously approved conditional direction. Its source and release payload are large, and its dependency graph needs selective adoption.
+3. **LaRuche v1.7.0** — retain as a technical reference, not an automatic fallback. Its Rust architecture and compact Windows release are attractive, but its small public footprint, release activity, and MPL-2.0 licence need to be reflected accurately.
+
+No candidate is selected by this audit alone. The next step is a bounded proof-of-fit comparison of Hermes and Row-Bot, not another HLNA feature implementation.
+
+## 2. Current HLNA baseline: what already exists
+
+The current app is a working Windows proof, not a blank repository:
+
+- Tauri v2 desktop host and a separate Helena Overlay window.
+- Rust-owned sidecar lifecycle and bounded JSONL IPC.
+- Bundled CPython runtime.
+- Python host composition root, Ollama adapter and streaming chat.
+- SQLite conversation persistence.
+- Host-owned Focused/Gaming model profiles and model assignment.
+- Default-deny capability broker and SQLite audit log.
+- Bounded Ollama tool-call loop and opt-in Calculation skill.
+- User-confirmed Windows installation, chat replies, Calculation skill and conversation persistence after restart.
+
+The existing implementation is comparatively narrow, but it already duplicates the beginnings of provider orchestration, tool dispatch, skill selection, storage, process management and UI. **Do not expand these custom subsystems until the foundation comparison decides which ones should be replaced by upstream implementations.**
+
+Keep the current installed build usable during evaluation. Do not remove or overwrite it.
+
+## 3. Whole-application candidates
+
+The following metadata is a screening snapshot, not a quality or security certification. Stars, forks, release cadence and package size are indicators only.
+
+| Candidate | Evidence checked on 3 Dec 2026 | Advantages | Main concerns | Disposition |
+|---|---|---|---|---|
+| [Hermes Agent + Desktop](https://github.com/NousResearch/hermes-agent) | MIT; stable v0.23.6 published 2 Dec; approx. 268k stars / 61k forks; native Windows desktop; repository about 1.59 GB and 30,638 tree entries | Broad agent, skills, memory, scheduling, subagents, provider support, native desktop; unusually strong maintenance/community signal | Electron desktop; desktop build requires Node >=26; large repository; Python runtime/dependency payload; security policy explicitly says OS isolation—not in-process approval heuristics—is the security boundary; actual idle/resource cost on HLNA target hardware unmeasured | **Priority 1 proof-of-fit** |
+| [Row-Bot v5.4.0](https://github.com/siddsachar/row-bot/tree/29f38e47f76e41ba86e866b5d91454f4fd4899c1) | Apache-2.0 at pinned revision; approx. 1.7k stars / 208 forks; v5.4.0 released 29 Nov; Windows installer about 433.8 MB; repository about 355 MB | Closest existing personal-assistant feature set; approvals, memory, learning, workflows, browser/computer use, voice, channels and local providers | Large runtime payload and dependency graph; some features pull LangChain/LangGraph, NumPy/NetworkX and optional heavyweight stacks; exact capability enforcement and payload/licence gates remain; no HLNA source has been imported | **Priority 2 proof-of-fit** |
+| [LaRuche v1.7.0](https://github.com/infinition/LaRuche/tree/v1.7.0) | Rust; v1.7.0 released 14 Sep; approx. 35 stars / 1 fork; last push observed 21 Sep; Windows Bureau installer about 13.9 MB; checked LICENSE file is MPL-2.0 | Compact Rust-oriented local assistant, SQLite memory, agent loop, browser/computer features | Small public footprint and slower recent activity than the leading candidates; GitHub API license metadata returned NOASSERTION while LICENSE text says MPL-2.0; exact source paths and dependencies still need review | **Reference / reserve candidate; not a presumed fallback** |
+| [Sentient v3](https://github.com/existence-master/Sentient) | AGPL-3.0; v3.0.0-beta.1; approx. 736 stars / 140 forks; Windows installer about 257.8 MB; README explicitly labels v3 alpha | Strong personal-assistant feature coverage: one loop for chat/tasks/voice, user-correctable memory, scheduled work and skills | Alpha; AGPL-3.0 distribution implications; installer and stack footprint; not yet source-audited for HLNA's threat model | Architecture reference unless licence and maturity gates change |
+| [Goose / oi-kit](https://github.com/block/goose) | Apache-2.0; prior inspected Goose release v1.61.1 Windows installer about 155.9 MB; oi-kit agent crate is alpha-versioned | Established agent ecosystem; Rust runtime option, Ollama provider and explicit approval operation extension point | oi-kit is alpha; approval is optional and must be enforced by the host; leaves UI, storage, lifecycle and product assembly to HLNA | Runtime donor candidate, not whole-app first choice |
+| [Interpreter Workstation](https://github.com/openinterpreter/interpreter-workstation) | Apache-2.0; v0.2.275 published 3 Dec; approx. 52 stars / 10 forks; Windows installer about 831.5 MB | Mature-feeling artifact/workstation UX, approvals, Windows UIA and extensive packaging evidence | Very large installer/runtime; Electron and broad build surface; not a lightweight baseline | Selective UX/reference only |
+| [Conduit](https://github.com/runningpixels/conduit) | AGPL-3.0; v1.0.0-rc.41; approx. 8 stars / 1 fork; Windows installer about 21.4 MB | Tauri + Rust + React, local SQLite, workflows and approval inbox; compact installer | Release-candidate maturity and very small adoption signal; AGPL-3.0; security and platform isolation need independent proof | Watchlist, not an established foundation |
+| [PersonalAI](https://github.com/lucianhanga/personal-ai) | Apache-2.0; latest GitHub release observed v0.8.3; approx. 1 star / 2 forks; README quickstart says macOS/Linux and WSL2 on Windows | Structured-output-first, security-first tool/MCP gateway, document RAG and controllable memory | Very early adoption; PostgreSQL/pgvector and service-heavy setup; no native Windows baseline established; README/release version discrepancy | Design/code reference only |
+
+### 3.1 Hermes: why it must be re-evaluated
+
+Hermes was previously treated mainly as a CLI/backend project. The current repository contains an official desktop application:
+
+- `apps/desktop` is an Electron application with a React renderer.
+- Its README says it uses the same agent, skills, memory and history as the CLI/gateway.
+- It supports Windows, macOS and Linux; Windows packaging uses MSIX.
+- The desktop package declares Node >=26. HLNA's current development machine was last verified on Node 24.15.0, so source-building Hermes would require a toolchain change.
+- The root Python project supports Python >=3.11 and <3.15 and pins direct core dependencies exactly; optional integrations are separated into extras.
+- The repository is extremely large. The latest release metadata showed v0.23.6 at commit `a6d60eda2aa6d0bf59189a79647ca8e35600a141`.
+- Its SECURITY.md is unusually explicit: the OS is the actual isolation boundary against an adversarial model. Approval gates and scanners are in-process heuristics, not containment. The default terminal backend runs on the host; container/whole-process isolation must be deliberately configured.
+
+This is a strong candidate for **whole-product adoption or a maintained fork**, not an automatic source-code donor. A proof must establish local Ollama behaviour, default-off cloud/network integrations, privacy/telemetry posture, tool isolation, idle memory, active memory, installer size and UI suitability. Do not assume its breadth means it is lightweight.
+
+## 4. What should be reused instead of reimplemented
+
+| HLNA area | Preferred source(s) to inspect | Reuse strategy | HLNA-specific work that may remain |
+|---|---|---|---|
+| Agent loop, tool orchestration, retries and context management | Hermes Agent; Row-Bot; Goose oi-kit | Prefer one complete upstream execution engine; do not maintain multiple loops | Thin adapter to HLNA UI and permission boundary, if required |
+| Skills and skill discovery | Hermes Skills Hub / Agent Skills standard; Row-Bot skill and app catalogs | Reuse existing skill format, metadata, provenance and discovery; do not invent another catalog | HLNA trust policy, curated defaults and UX |
+| Memory and recall | Hermes memory providers; Row-Bot memory/knowledge graph; Sentient memory design | Reuse an established memory subsystem if its local storage, edit/delete controls and dependencies fit | User consent, data ownership and HLNA settings integration |
+| Long-running tasks and scheduling | Hermes scheduler; Row-Bot goals/workflows; Sentient task engine | Reuse one durable task engine rather than build a custom scheduler | HLNA task presentation and approval routing |
+| Permissions and activity | Hermes approval UI/gate; Row-Bot approvals/activity; Goose approval operation | Reuse UI and tested state models where possible; inspect enforcement paths before adoption | A single host-enforced policy authority and OS sandbox integration |
+| Local model providers | Hermes provider adapters; Row-Bot provider adapters; Goose Ollama provider | Reuse a mature Ollama/provider adapter instead of extending HLNA's custom protocol implementation by default | Provider selection UI and profile defaults |
+| Browser automation | Existing browser engine from selected foundation; Playwright as a separate candidate | Adopt one maintained browser engine and its lifecycle | HLNA action approvals, session visibility and target scoping |
+| Windows computer use | Microsoft UI Automation / WinApp CLI as a reference; LaRuche Windows adapter | Prefer OS-native accessibility APIs and a maintained adapter over custom input code | Brokered typed actions and visible stop controls |
+| Linux KDE Wayland | XDG Desktop Portal; [lamco-portal](https://github.com/lamco-admin/lamco-wayland/tree/master/crates/lamco-portal) | Reuse a portal client instead of writing D-Bus/PipeWire plumbing | Consent lifecycle and HLNA action policy |
+| Voice | Existing voice subsystem in selected foundation; sherpa-onnx/Kokoro candidates | Reuse engines and model adapters; keep optional and separately packaged | Helena's voice/personality settings and UI |
+| Desktop UI primitives | Selected foundation's UI; mature component libraries where needed | Reuse working components and interaction patterns instead of hand-building controls | HLNA visual identity and distinctive overlay |
+
+## 5. Specific source-level findings already available
+
+### Row-Bot
+
+The pinned Row-Bot import-graph report is useful and must be used to avoid treating the whole repository as one indivisible dependency:
+
+- Its Ollama provider has a six-module unconditional internal import closure; probe that boundary separately before adopting.
+- Its agent module has a 38-module unconditional closure and includes LangChain/LangGraph.
+- Its thread layer imports LangGraph SQLite checkpointing.
+- Its knowledge graph eagerly depends on NetworkX and NumPy.
+- Its MCP runtime has a larger Pydantic/LangChain dependency boundary.
+- The voice coordinator is a particularly isolated standard-library-only module, but the complete voice stack is not thereby dependency-free.
+
+Reference: [ROW_BOT_IMPORT_GRAPH_FINDINGS_2026-12-03.md](ROW_BOT_IMPORT_GRAPH_FINDINGS_2026-12-03.md).
+
+### Hermes
+
+Initial source inspection confirms:
+- A dedicated approval package with command scanning, provenance, human approval and gateway transport.
+- A dedicated memory manager/provider interface and a skills hub.
+- A native desktop application that shares the same backend state.
+- A documented security model that requires OS-level isolation for adversarial model output.
+
+The exact execution path, default tool exposure, sandbox configuration, memory storage boundary, telemetry/network behaviour and Windows installer footprint still require focused source-level verification. No Hermes code is approved for copying by this document.
+
+### Goose / oi-kit
+
+The previously inspected `oi-kit-agent` exposes an ordered operation/state-machine model, approval operation, cancellation and compaction. Approval is optional: the host must explicitly insert and enforce the approval operation. Dropping a future cannot undo external side effects or reliably stop blocking work already started. It is a runtime candidate, not a complete permission centre.
+
+## 6. Recommended evaluation sequence
+
+### Gate A — establish current facts
+
+- Keep `main` as the canonical active baseline.
+- The current `main` head is `078cd91777200374f7cdfc198e1df3938fe9e21b`.
+- `integration/row-bot-v5.4.0` is two commits behind `main` at `62bf4aa37f7af8f92963a9d5d8f0478ed5a99082`; do not assume it is synchronized.
+- PR #5 remains open against the older integration branch. Its handoff content overlaps with later main-branch documentation and must be reconciled before merge or closure.
+- Do not force-push, merge, or discard the old branch's history.
+
+### Gate B — Hermes and Row-Bot proof-of-fit
+
+For each candidate, pin an exact immutable release commit and inspect:
+1. Build/install path for Windows and whether it works without cloud accounts or model downloads.
+2. Default provider, tool and network behaviour; confirm cloud integrations are off unless configured.
+3. Exact tool execution and approval path, including denial parity and background tasks.
+4. OS isolation options and what is actually isolated (shell, files, plugins, MCP, browser, code execution).
+5. Conversation and memory storage locations, export, editing and deletion controls.
+6. Telemetry, update checks, analytics and outbound connections.
+7. Core and optional dependency closure; startup, idle and active resource usage.
+8. Clean install, upgrade, shutdown, crash recovery and uninstall.
+9. Licence and notice obligations for the exact source paths, dependencies, assets and models.
+10. Whether the existing HLNA visual identity and separate Helena Overlay can be retained without rebuilding the whole app.
+
+Do not run a new model benchmark campaign. Use the already-confirmed Ollama setup and a small number of fixed functional checks only after a candidate passes static review.
+
+### Gate C — make one explicit foundation decision
+
+Choose one of:
+- **Adopt/fork Hermes Desktop + Agent** as the product base, if its resource use, security posture, local-only configuration and desktop workflow pass.
+- **Adopt Row-Bot more substantially** if its source can be staged selectively, its Windows payload can be slimmed without breaking functionality, and its capability boundaries pass.
+- **Use a focused runtime such as oi-kit** only if neither whole application is a fit and the remaining product assembly is demonstrably smaller than adopting one of the whole apps.
+- **Retain the current HLNA shell as a thin integration host** only if no upstream base wins. Do not use this as permission to keep writing a custom agent engine, memory system, task scheduler, browser engine and voice stack.
+
+### Gate D — import with provenance
+
+Before copying or vendoring any source:
+- Pin the exact upstream tag/commit.
+- Record the exact paths and file-level license.
+- Audit transitive dependencies, assets, models, generated files and submodules.
+- Preserve copyright/license/NOTICE material.
+- Record all local modifications and a repeatable update/replace strategy.
+- Add upstream provenance and hash information to the source reuse register.
+- Keep imported source isolated behind a narrow adapter where practical.
+
+## 7. Work explicitly paused
+
+Until Gates A–C are complete:
+- Do not implement the system-information skill.
+- Do not add another custom tool loop, skill runtime, memory store, scheduler, browser engine or voice engine.
+- Do not add third-party skill execution.
+- Do not copy source merely because it is Apache/MIT; verify exact files and dependencies.
+- Do not replace the working installer or change the user's local Ollama models/settings.
+- Do not merge a foundation pivot without a documented comparison and user-visible decision.
+
+The current Calculation skill and working chat remain available as the baseline.
+
+## 8. Acceptance criteria for this audit
+
+This audit is considered complete when:
+- Hermes and Row-Bot have exact pinned source revisions and comparable Windows proof-of-fit evidence.
+- The full-app versus runtime-only reuse decision is documented.
+- The selected foundation has a realistic resource profile for a 16 GB RAM / 4 GB VRAM class machine.
+- Security boundaries and default tool permissions are verified from source, not inferred from marketing copy.
+- Every imported component has a provenance and licence record.
+- A migration plan preserves the user's working Windows build until the replacement is verified.
+
+## 9. Primary sources
+
+- Hermes Agent repository: https://github.com/NousResearch/hermes-agent
+- Hermes release v0.23.6: https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.6
+- Hermes desktop README: https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/apps/desktop/README.md
+- Hermes security policy: https://github.com/NousResearch/hermes-agent/blob/a6d60eda2aa6d0bf59189a79647ca8e35600a141/SECURITY.md
+- Row-Bot v5.4.0 pinned source: https://github.com/siddsachar/row-bot/tree/29f38e47f76e41ba86e866b5d91454f4fd4899c1
+- LaRuche v1.7.0: https://github.com/infinition/LaRuche/tree/v1.7.0
+- Sentient: https://github.com/existence-master/Sentient
+- Goose: https://github.com/block/goose
+- Interpreter Workstation: https://github.com/openinterpreter/interpreter-workstation
+- Conduit: https://github.com/runningpixels/conduit
+- PersonalAI: https://github.com/lucianhanga/personal-ai
