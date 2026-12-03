@@ -877,3 +877,92 @@ Do not add a general-purpose filesystem command to WebView IPC. The UI must not 
 - The parser must be isolated behind a trait/interface so HLNA can replace the crate or parser without changing the skill lifecycle or Python model loop.
 
 **Decision:** if a Rust parser is adopted, place it at the trusted Tauri host boundary and preserve the Python sidecar's isolated standard-library runtime. This is an architectural fit proposal only; no source or IPC change is made by this audit.
+
+
+## 23. Tool ecosystem proof-of-fit — registry, catalog, discovery and execution
+
+### Current HLNA boundary
+
+The current implementation is intentionally small:
+- `ChatService` offers one calculator function to the model and maps the one accepted tool name to a fixed adapter.
+- The calculator constructs a host-owned `ActionRequest` and routes it through `CapabilityBroker.dispatch`.
+- The broker applies exact policy rules, default-denies unknown actions, supports short-lived one-time approvals for interactive requests, and audits decisions without storing raw arguments or filesystem targets.
+- The built-in skill catalog contains one Calculation skill. Skill tool IDs are checked against a host-owned supported-ID set; skill instructions add guidance but do not add handlers or change broker policy.
+- There is no general tool registry, extension installer, MCP runtime, plugin runtime, deferred schema catalog, or external tool marketplace in HLNA today.
+
+This is a good security starting point, but it is not yet a scalable tool ecosystem.
+
+### Row-Bot donor findings
+
+Pinned source: `siddsachar/row-bot` at `29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
+
+Useful patterns found in `src/row_bot/tools/registry.py` and `src/row_bot/agent_tool_catalog.py`:
+- One central registry with stable tool identity and explicit enabled state.
+- Persisted enablement/configuration, with atomic writes and fail-closed behavior when the saved configuration cannot be read.
+- Passive metadata snapshots that avoid readiness probes and avoid evaluating dynamic descriptors.
+- Unified catalog rows across core, MCP, plugin and custom-tool sources.
+- Explicit unavailable/cached states, stable revisions, pagination and truncation rather than returning an unbounded catalog.
+- Input validation for tool identifiers and caps on catalog size.
+- Clear separation between tool catalog display and runtime handler registration.
+
+Caveats:
+- The registry is coupled to Row-Bot's application data paths, configuration format, tool base classes, plugin/MCP runtime and agent cache invalidation.
+- It is not a drop-in registry for HLNA; importing it would bring application-specific assumptions and broad dependency/runtime coupling.
+- A catalog row's enabled/configured/destructive/approval metadata is descriptive state. It must never replace HLNA's broker policy at invocation time.
+
+### Hermes donor findings
+
+Pinned source: `NousResearch/hermes-agent` at `a6d60eda2aa6d0bf59189a79647ca8e35600a141`.
+
+Useful patterns found in `tools/registry.py` and `tools/tool_search_catalog.py`:
+- Declarative registration of schema, handler, toolset membership and availability metadata in one registry entry.
+- Tool modules register explicitly; a discovery test detects modules omitted from the declared import list.
+- Tool availability checks have TTL caching and bounded catalog caches.
+- Deferred tools are represented by compact search entries rather than injecting every full schema into every model request.
+- The search catalog uses a local BM25 implementation with pre-tokenized documents, corpus statistics, exact/rare-term relevance gates and bounded result counts.
+- Tool schemas can be retrieved separately after discovery, then invoked through a narrow bridge.
+- Result/error text and concurrent execution are bounded in the executor.
+
+Caveats:
+- The registry and executor are deeply coupled to Hermes' runtime, plugins, transports, approvals, context handling, checkpoints, terminal backends and session persistence.
+- The tool-search module imports `snowballstemmer`; its BM25 algorithm is inlined, but the catalog is not a zero-dependency drop-in.
+- Hermes' broader executor supports concurrency and complex middleware; HLNA should not copy that complexity before a concrete use case and resource budget exist.
+
+### Adoption decision
+
+Adopt the **architectural patterns**, not either complete registry/executor:
+1. Keep a canonical host-owned capability registry containing immutable identity, schema, handler binding, source/provenance, version, availability, and resource metadata.
+2. Keep the user-facing tool catalog as a passive projection. Listing/search must not import/execute tools, probe external systems, or invoke handlers.
+3. Keep configuration state (installed, enabled, configured, available) distinct from authorization. Every invocation still constructs an `ActionRequest` and passes through the existing broker immediately before dispatch.
+4. Use compact metadata search and retrieve a full schema only for selected tools. Do not send the entire library's schemas to a small local model on every turn.
+5. Keep default active tools minimal; load/connect optional toolsets only when enabled and relevant.
+6. Execute sequentially by default. If later parallel execution is added, require explicit concurrency groups, idempotency classification, deadlines, cancellation, result-size caps and per-mission resource budgets.
+7. Make source and extension state visible: builtin / local / MCP / plugin / imported, exact version/revision, publisher, license, permissions requested, and availability.
+8. External MCP/plugin tools remain disabled until connection trust, process isolation, schema validation and broker mediation have been tested.
+
+### HLNA first implementation slice — design only
+
+A future host-side API can be split into four independent interfaces:
+- `CapabilityRegistry`: immutable definitions and handler binding; no user-facing I/O.
+- `CapabilityCatalog`: passive, paginated metadata projection and bounded search; no handler execution.
+- `CapabilityPolicy`: the existing broker/policy engine remains the only authorization authority.
+- `CapabilityDispatcher`: resolves the selected registry entry, validates arguments against its schema, constructs the canonical `ActionRequest`, and dispatches through the broker.
+
+Do not let a skill, model response, MCP server or UI submit a Python/Rust handler pointer or arbitrary tool ID to execute. The trusted host resolves a known ID against the registry and policy snapshot.
+
+For low resource use, begin with deterministic lexical/BM25 metadata search, not embeddings. The catalog should include names, short descriptions, source labels, tags and top-level parameter names; avoid indexing full schema bodies or lengthy documentation. Cache normalized metadata by registry revision and invalidate only when definitions/configuration change.
+
+### Acceptance gates before code
+
+- Registry definitions are deterministic and duplicate IDs fail closed.
+- Catalog listing/search is passive and cannot trigger a handler or external availability probe.
+- Disabled, unconfigured, unavailable and unauthorized are distinct states.
+- Search returns a small bounded result set and never grants execution.
+- Full schema retrieval is separate from tool invocation.
+- Every invocation passes broker authorization immediately before handler execution.
+- Model/skill/MCP input cannot choose the handler, risk level, approval token or policy effect.
+- All tool result/error payloads are size-bounded before entering model context or persistent history.
+- Sequential execution is default; no background worker pool or multi-agent fan-out is required for the initial library.
+- Add tests for unknown/duplicate IDs, invalid JSON args, schema mismatch, unavailable tools, disabled tools, default-deny, approval mismatch/replay, cancellation and audit-sink failure.
+
+**Decision:** HLNA should not import Hermes' or Row-Bot's full registry/executor. The best donor value is their catalog design, passive metadata snapshots, progressive schema exposure, bounded discovery and persisted enablement patterns. HLNA's existing broker remains authoritative and is a product-specific boundary worth preserving.
