@@ -488,3 +488,27 @@ A new audit at [REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md](
 - Sentient v3 is AGPL-3.0 and alpha; Conduit is AGPL-3.0 and release-candidate; Interpreter Workstation's latest observed Windows installer is about 831.5 MB. Keep these as references unless their respective constraints change.
 
 No code adoption is authorized by this register entry. Pin exact files, inspect the full execution/security path and preserve provenance before copying or vendoring.
+
+
+## 11. Focused subsystem findings — 3 December 2026
+
+### Row-Bot adaptive Learning
+- Pinned source: `siddsachar/row-bot@29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
+- Strongest donor for correction-driven learning: records selected user work and correction signals, drafts lessons/ways of working/skill changes, tests changes on held-out tasks at equal budget, asks before use by default, supports undo and protects approvals/tools/permissions from learned changes.
+- The optional personal-model training path is unsuitable for the user's reported 4 GB VRAM: Row-Bot documents 16 GB NVIDIA VRAM to train and 8 GB to run. Do not adopt this engine.
+- Learning's non-training path uses the configured model for drafting/testing, has a default 2M-token monthly cap for model calls, and local model calls still consume compute. Keep HLNA learning opt-in and budgeted.
+- Full Row-Bot root dependencies include LangChain/LangGraph, several provider SDKs, NetworkX, NumPy, APScheduler and other broad dependencies. Learning modules are tightly integrated with Row-Bot contracts; perform module-closure work before considering direct reuse.
+
+### Hermes skill lifecycle and memory
+- Pinned source: `NousResearch/hermes-agent@a6d60eda2aa6d0bf59189a79647ca8e35600a141`.
+- Skills follow the Agent Skills-compatible `SKILL.md` format with optional references/templates/assets/scripts and progressive disclosure (metadata first, full content only when loaded).
+- Curator tracks agent-created skill use and can stale/archive unused skills recoverably; optional idle-time model review can propose consolidations/patches. Good low-overhead lifecycle design.
+- Built-in memory uses bounded, human-readable `MEMORY.md` and `USER.md` snapshots; good lightweight baseline.
+- Direct modules remain coupled to Hermes profile/config/tool/CLI APIs. Reuse format and lifecycle patterns first.
+
+### First direct-code donor candidate
+- Row-Bot `src/row_bot/capability_search.py` at the pinned commit is a provider-neutral, standard-library-only lexical search module used by tool and skill discovery. Upstream tests cover exact/prefix/substring match tiers, aliases, deterministic ties, stemming, bounded results and false positives.
+- Apache-2.0 applies at the repository level; if vendored, include a copy of the license, retain attribution/provenance and record any modifications. No code has been copied yet.
+- The larger Row-Bot discovery adapters depend on LangChain/Pydantic and Row-Bot agent-budget/profile contracts; do not import them wholesale.
+
+See [the detailed focused source audit](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#11-focused-source-inspection--adaptive-learning-skills-tools-and-memory).
