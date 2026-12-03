@@ -225,3 +225,29 @@ The Ollama adapter now supports the documented local generate endpoint with `kee
 ## Follow-up implementation — compact interactive Helena overlay
 
 The overlay now has a deliberately narrow, read-only profile view and uses the active profile's assigned, installed model. It can create/reuse a recent conversation in the shared SQLite store, send a text message, display streamed responses with speech-state animation, and stop its own active response. It cannot change profiles or model assignments. Microphone/listening remains off. A follow-up UI check should verify that concurrent desktop/overlay streams remain visually attributable and that the overlay's selected conversation semantics are clear.
+
+## Active engineering batch — HLNA-owned model tool loop
+
+The Ollama adapter now parses structured function calls and can round-trip assistant tool-call and tool-result messages. The trusted chat service offers only `calculator_evaluate`, dispatches it through the existing `CalculatorCapability` and `CapabilityBroker`, and bounds execution to three tool-call rounds and four calls per response. Unknown tool names are never executed. Tool calls/results remain ephemeral provider context; only the final user-facing reply is written to conversation history.
+
+Focused mocked-provider tests cover serialization, full tool-result round trip, audit logging, policy denial and rejection of unknown tool names. A one-shot host-level live smoke against the already-resident local model invoked the brokered calculator once, recorded an allowed audit event and returned `437`. The user has since confirmed the updated installed build works; that confirms this user's flow, not tool-selection reliability across all local models.
+
+### Active brain-feature slice — safe first-party skills
+
+The desktop now exposes an opt-in, per-turn Calculation skill from a versioned built-in catalog. It displays provenance and brokered tool IDs, sends only catalog IDs through IPC, rejects unknown IDs before starting work, and adds static guidance without introducing executable skill files or new tool handlers. The overlay retains the shared chat path and sends no skill unless it gains an explicit selector.
+
+Keep third-party skill imports disabled. Future skills must stay declarative, visibly sourced and explicitly bound to stable tool IDs; they must never execute skill-provided code, load arbitrary filesystem prompts, mint approvals or bypass the broker. The next capability slice should be a read-only system-information tool only after typed schemas, data minimization and exact broker policy coverage are designed and tested.
+
+## Handoff update — user-verified core and merged tool/skill work (3 December 2026)
+
+The user confirmed the updated Windows build works after the Calculation skill UI was added. This complements the earlier user confirmation of chat replies and conversation persistence after restart. A host-level live test also invoked the calculator through the selected skill, recorded one allowed broker event and returned `437`; the installed-app confirmation is the stronger end-to-end acceptance.
+
+PR [#6](https://github.com/joedanielmsn/Assistant_v2/pull/6) merged into `integration/row-bot-v5.4.0` as `62bf4aa`. Both GitHub Actions checks passed: Python and Rust unit tests, and Tauri desktop host validation. This is CI evidence, separate from the user's Windows confirmation.
+
+The source feature set now includes a bounded Ollama tool loop (three rounds, up to four calls per response) and an opt-in, per-turn, first-party Calculation skill. The skill is static guidance with visible provenance and a fixed tool ID; unknown skills/tools are rejected and every calculator execution remains brokered. The overlay shares the backend but does not yet expose skill selection.
+
+### Next cohesive capability batch
+
+Before adding another tool, inspect the current broker and roadmap, then define a minimal read-only system-information schema. Exclude usernames, hostnames, serial numbers, network identifiers, environment variables, process lists and filesystem paths. Do not query via PowerShell, shell, subprocess or arbitrary file reads. Add one typed host-owned capability with an exact default-deny policy rule, bounded output and audit coverage; keep it unavailable unless the policy explicitly allows it. Add focused tests for allowed fields, denied actions, malformed requests and data minimization. Revisit UI visibility only if the schema and policy are sound.
+
+Current-state and copyable continuation notes are in [HLNA_CURRENT_STATE.md](../handoff/HLNA_CURRENT_STATE.md) and [STRONGER_AI_AGENT_PROMPT.md](../handoff/STRONGER_AI_AGENT_PROMPT.md).

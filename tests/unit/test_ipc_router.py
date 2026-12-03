@@ -72,6 +72,17 @@ class IpcCommandRouterTests(unittest.TestCase):
         listed = self.call("conversations.list")
         self.assertEqual(listed["result"][0]["id"], self.conversation.id)
 
+    def test_skill_catalog_is_allowlisted_and_exposes_provenance(self):
+        result = self.call("skills.list")
+        self.assertTrue(result["ok"])
+        self.assertEqual(len(result["result"]), 1)
+        skill = result["result"][0]
+        self.assertEqual(skill["skill_id"], "calculation")
+        self.assertEqual(skill["source"], "HLNA built-in")
+        self.assertEqual(skill["version"], 1)
+        self.assertEqual(skill["tool_ids"], ["calculator_evaluate"])
+        self.assertNotIn("instructions", skill)
+
     def test_chat_stream_is_started_and_events_are_polled(self):
         stream = FakeStream([ChatEvent(content="hello"), ChatEvent(done=True)])
         self.client.chat_stream.return_value = stream
