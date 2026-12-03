@@ -253,3 +253,17 @@ The script is static analysis only. Review parse errors and ambiguous relative i
 Then proceed to the isolated import probes for the smallest candidate modules, in a fresh environment. Do not install Row-Bot's full extras just to make imports pass. Keep each probe separate so failures identify missing dependencies rather than being masked by a broad environment.
 
 The staged-payload provenance manifest remains the next parallel task. It should be report-only first, hash actual staged files, and fail only when switched to release-validation mode. No upstream application code has been imported, built, or runtime-tested by adding this static analysis script.
+
+
+### Staged-payload manifest tooling
+
+A report-first generator now exists at `scripts/build_payload_manifest.py`, with a blank reviewed-entry template at `packaging/payload-allowlist.example.json`. It hashes every regular staged file with SHA-256, records size and the provenance/licence/distribution fields from the allowlist, reports unmapped files and stale allowlist entries, and flags symlinks for manual review. The optional `--enforce` flag returns a failure when any file is unmapped, marked review, has invalid/missing required metadata, or has an allowlist entry that is not present in the stage.
+
+Do not populate the allowlist by guessing licences or source origins. Copy the example to a working allowlist, add only evidence-backed entries, and run report-only first:
+
+```powershell
+Copy-Item .\packaging\payload-allowlist.example.json .\packaging\payload-allowlist.local.json
+py -3.13 .\scripts\build_payload_manifest.py --root <STAGED_PAYLOAD_DIRECTORY> --allowlist .\packaging\payload-allowlist.local.json
+```
+
+After the manifest is reviewed and all entries are grounded, rerun with `--enforce` as a release gate. Replace the placeholder stage path with the actual staging directory; do not run against the repository root. The local working allowlist should not be committed until it has been reviewed for completeness and correctness.
