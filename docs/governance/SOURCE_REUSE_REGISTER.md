@@ -608,3 +608,14 @@ Detailed pinned source review: [Rust Agent Skills parser candidate](../research/
 - This is a proposed boundary only; no IPC or runtime code has changed.
 
 Detailed mapping: [Tauri host parser integration boundary](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#22-skill-parser-integration-boundary-in-the-current-tauripython-architecture).
+
+
+## 23. Tool ecosystem source comparison
+
+- HLNA currently has one brokered calculator capability, one built-in Calculation skill, and no general tool registry, MCP runtime, plugin runtime or external tool marketplace.
+- Row-Bot's central registry/catalog offers useful patterns: persisted enablement, fail-closed unreadable configuration, passive metadata snapshots, unified source-aware catalog rows, revisions/pagination/truncation and separation of catalog display from handlers. Its registry is application-coupled and is not a drop-in.
+- Hermes offers useful patterns: declarative tool registration, explicit discovery tests, availability caching, deferred tool schemas and bounded BM25 metadata search. Its registry/executor is deeply coupled to Hermes runtime; the catalog uses `snowballstemmer`.
+- Adopt patterns only: separate registry/catalog/policy/dispatcher; passive bounded search; schema-on-demand; visible source/provenance/enablement; sequential execution by default. Every call still goes through HLNA's broker immediately before dispatch.
+- Do not import either full registry/executor or add MCP/plugin runtimes until isolation and permission mediation have passed separate proof-of-fit.
+
+Detailed source-level comparison: [Tool ecosystem proof-of-fit](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#23-tool-ecosystem-proof-of-fit--registry-catalog-discovery-and-execution).
