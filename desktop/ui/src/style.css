@@ -10,6 +10,7 @@
 body { margin: 0; min-width: 760px; min-height: 100vh; background: radial-gradient(ellipse at 78% 12%, #163449 0, transparent 36%), radial-gradient(ellipse at 16% 88%, #211b43 0, transparent 34%), #071018; }
 button, select { border: 1px solid #7edcf533; border-radius: 10px; padding: 10px 14px; color: #dff7ff; background: #122b3a99; cursor: pointer; font: inherit; }
 button:disabled { opacity: .4; cursor: not-allowed; }
+select:disabled { opacity: .55; cursor: not-allowed; }
 button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #6de4f5; outline-offset: 2px; }
 .shell { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 100vh; gap: 22px; padding: 22px; }
 .glass { background: linear-gradient(135deg, #142a3bc9, #0a1724c9); border: 1px solid #8ce8ff2b; box-shadow: 0 18px 60px #0008, inset 0 1px #ffffff12; backdrop-filter: blur(24px); }

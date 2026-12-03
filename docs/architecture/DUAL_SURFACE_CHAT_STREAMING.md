@@ -36,3 +36,4 @@ The desktop window is the primary stream consumer. It starts a stream with chat.
 - Rust host policy tests continue to verify per-window command allowlists.
 - Windows installer build must package the embedded runtime resources.
 - Local Windows acceptance must verify sending a message through Ollama, observing the same response in the overlay, cancelling a response, hiding/reopening either surface, and dragging the overlay.
+- The desktop model selector is locked while a response is active; a model change can only affect the next turn. This avoids implying that changing the picker can switch the model underneath an in-flight stream.
