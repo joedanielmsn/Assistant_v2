@@ -39,13 +39,6 @@
     "security": {
       "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' asset: data:; connect-src ipc: http://ipc.localhost",
       "capabilities": ["hlna-desktop", "helena-overlay"]
-    },
-    "trayIcon": {
-      "id": "hlna-tray",
-      "iconPath": "icons/hlna-tray.png",
-      "iconIsTemplate": false,
-      "tooltip": "HLNA",
-      "showMenuOnLeftClick": true
     }
   },
   "bundle": {

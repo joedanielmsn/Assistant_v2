@@ -15,7 +15,6 @@ struct HostState {
     sidecar: Arc<Mutex<Option<SidecarClient>>>,
     detail: Arc<Mutex<String>>,
 }
-
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct BackendStatus { available: bool, detail: String }
@@ -53,7 +52,6 @@ fn shutdown_backend(app: &AppHandle) {
         }
     }
 }
-
 fn request_quit(app: &AppHandle) {
     shutdown_backend(app);
     app.exit(0);
@@ -86,9 +84,6 @@ async fn host_request(
     if !payload.is_object() {
         return Err("command payload must be a JSON object".into());
     }
-
-    // One shared, serialized sidecar is used by both windows. Move the bounded
-    // blocking pipe exchange off Tauri's UI/event thread.
     let sidecar_state = Arc::clone(&state.sidecar);
     let status_state = Arc::clone(&state.detail);
     tauri::async_runtime::spawn_blocking(move || {
@@ -105,7 +100,6 @@ async fn host_request(
         let response = match response_result {
             Ok(response) => response,
             Err(error) => {
-                // Do not reuse a bridge after EOF, timeout or protocol failure.
                 guard.take();
                 if let Ok(mut detail) = status_state.lock() {
                     *detail = format!("HLNA sidecar stopped: {error}");
@@ -136,7 +130,6 @@ fn show_surface(window: WebviewWindow, app: AppHandle, target: String) -> Result
     }
     show_window_by_label(&app, &target)
 }
-
 #[tauri::command]
 fn hide_self(window: WebviewWindow) -> Result<(), String> {
     if window.label() != DESKTOP_SURFACE && window.label() != OVERLAY_SURFACE {
@@ -152,22 +145,25 @@ fn install_tray(app: &tauri::App) -> tauri::Result<()> {
     let quit = MenuItem::with_id(app, "quit", "Quit HLNA", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&open_desktop, &show_overlay, &hide_overlay, &quit])?;
 
-    TrayIconBuilder::new()
-        .menu(&menu)
-        .tooltip("HLNA")
-        .show_menu_on_left_click(true)
-        .on_menu_event(|app, event| match event.id().as_ref() {
-            "open-desktop" => { let _ = show_window_by_label(app, DESKTOP_SURFACE); }
-            "show-overlay" => { let _ = show_window_by_label(app, OVERLAY_SURFACE); }
-            "hide-overlay" => {
-                if let Some(window) = app.get_webview_window(OVERLAY_SURFACE) {
-                    let _ = window.hide();
-                }
+    let builder = TrayIconBuilder::new().menu(&menu).tooltip("HLNA").show_menu_on_left_click(true);
+    let builder = if let Some(icon) = app.default_window_icon() {
+        builder.icon(icon.clone())
+    } else {
+        builder
+    };
+    builder.on_menu_event(|app, event| {
+        if event.id() == "open-desktop" {
+            let _ = show_window_by_label(app, DESKTOP_SURFACE);
+        } else if event.id() == "show-overlay" {
+            let _ = show_window_by_label(app, OVERLAY_SURFACE);
+        } else if event.id() == "hide-overlay" {
+            if let Some(window) = app.get_webview_window(OVERLAY_SURFACE) {
+                let _ = window.hide();
             }
-            "quit" => request_quit(app),
-            _ => {}
-        })
-        .build(app)?;
+        } else if event.id() == "quit" {
+            request_quit(app);
+        }
+    }).build(app)?;
     Ok(())
 }
 
@@ -204,7 +200,6 @@ fn main() {
         })
         .build(tauri::generate_context!())
         .expect("failed to build HLNA desktop host");
-
     app.run(|handle, event| {
         if let tauri::RunEvent::Exit = event {
             shutdown_backend(handle);
