@@ -659,3 +659,13 @@ Detailed assessment: [Official MCP Rust SDK](../research/foundations/REUSE_FIRST
 - **Recommended:** retain HLNA's working Tauri + Rust host + Python sidecar + React/TS UI and broker; selectively adopt Hermes patterns/components first, Row-Bot components second, and standalone protocol/parser libraries when justified.
 - Do not import either complete application, desktop shell, full agent executor or plugin runtime. Reconsider only after a pinned Windows/Ollama/resource/license/security proof-of-fit.
 - Existing Windows build remains rollback baseline; no application source replacement has occurred.
+
+
+## 28. Skill, memory and adaptive-learning donor shortlist
+
+- Hermes `skills_tool.py`: primary pattern donor for progressive skill listing/viewing, profile-scoped roots and bounded discovery cache; not a drop-in due runtime/config/plugin coupling.
+- Row-Bot `skills.py` and skill hub: secondary donor for SKILL.md parsing, source provenance, bundled/user precedence, enable/pin/on-demand states and review-before-install lifecycle.
+- Hermes `memory_manager.py`: reference for provider contracts, egress redaction, bounded prefetch and stuck-provider containment; defer external providers.
+- Row-Bot `memory.py` / `memory_evolution.py`: donor concepts for evidence, provenance, confidence, tiers, lifecycle/review and bounded evolution journal; graph/vector pipeline not adopted.
+- HLNA direction: local structured approved preferences and episodic workflows first; FTS5 before embeddings; reviewable adaptation without mandatory model-weight training.
+- Full source assessment in audit section 28.
