@@ -585,3 +585,15 @@ Detailed current-source mapping and migration gates: [SQLite memory proof-of-fit
 - Separate draft PR #10 proposes a narrow vendoring of `src/row_bot/capability_search.py` at immutable commit `29f38e47f76e41ba86e866b5d91454f4fd4899c1`, with the Apache-2.0 license retained and attribution header.
 - Its scope is provider-neutral standard-library lexical discovery for the existing built-in skill metadata, plus bounded `skills.search` IPC and UI search.
 - This is not a foundation selection and does not import the Row-Bot agent runtime, LangGraph, memory, learning engine, or skill installer. It remains a separate unmerged PR and should be reviewed/tested independently.
+
+
+## 21. Rust skill parser candidate comparison
+
+- **Leading prototype candidate:** `aussierobots/turul-agent-skills` v0.1.4 at `104bc8d5c5d1540a221e010b4c77e7609311d41a`. Dual MIT/Apache; Rust-only parser closure (`unicode-normalization`, `unicode-properties`, `saphyr-parser`, `thiserror`); no async runtime/network/LLM dependency.
+- It has bounded discovery (depth 6 / 2,000 directories), rejects YAML aliases/tags/flow collections and nesting above 64, and checks directory symlink containment.
+- **Not approved as-is:** no per-file byte cap; `SKILL.md` file reads follow symlinks; full bundled-file enumeration is uncapped; project is very new and MSRV is Rust 1.94.
+- Require an HLNA wrapper for byte/count limits, canonical path/symlink checks (including `SKILL.md`), and strict host-owned authorization. Scripts remain disabled.
+- Govcraft `agent-skills` is not a better drop-in because its pinned manifest depends on `serde_yml 0.0.12`; Cersei similarly depends on deprecated `serde_yaml 0.9` and Cersei contracts.
+- Keep `serde-saphyr` as a general parser alternative, but it still requires HLNA-specific schema, path and lifecycle code.
+
+Detailed pinned source review: [Rust Agent Skills parser candidate](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#21-rust-agent-skills-parser-candidate--pinned-source-review).
