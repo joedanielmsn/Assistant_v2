@@ -338,3 +338,30 @@ git status --short --branch
 ```
 
 Send the complete test output. No dependency installation or model download is required for this test slice.
+
+## Ollama provider proof-of-fit review — 3 December 2026
+
+The pinned Row-Bot provider source has now been inspected at `29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
+
+- `row_bot.providers.ollama` is primarily model-family/capability/catalog metadata logic plus an optional native-tool round-trip probe. It is not a self-contained chat transport implementation.
+- Its six-module unconditional closure includes provider catalog, capability, model, MiniMax and preset modules. Static analysis found no third-party module-level imports in this eager boundary, but that remains an approximation until a clean import probe is run.
+- The optional upstream tool probe imports `httpx` and `row_bot.models` lazily. That broader model module is not required for the first ordinary-chat path.
+- Row-Bot's root `pyproject.toml` base dependency list is far too broad for HLNA (FastAPI, multiple LangChain/provider SDKs, LangGraph, search integrations, NumPy and more). Do not inherit its base dependency profile or install its package.
+- The pinned upstream lock contains `httpx 0.28.1`, with `anyio`, `certifi`, `httpcore` and `idna` as transitive dependencies. This is evidence that the upstream project already uses HTTPX, not a reason to import its runtime.
+
+**Decision:** implement an HLNA-owned, narrowly scoped Ollama REST adapter rather than copy the upstream provider/catalog stack. Keep the initial interface to health/version, installed-model listing and chat streaming. Do not add model downloads, tool calling, cloud offload, image inputs, embeddings or provider catalog breadth to the first slice. Use a small async HTTP client only if the transport implementation and tests justify it; keep it inside the isolated project environment, never as a global install. Pin and audit the exact dependency set before enabling installation.
+
+The current Ollama API contract documents `POST /api/chat`, message history, optional streaming, and a final completion record. Streaming responses use newline-delimited JSON. See the official API and streaming references:
+- https://docs.ollama.com/api/chat
+- https://docs.ollama.com/api/streaming
+
+**Cancellation requirement:** the adapter must expose a cancellation path that closes the client-side stream promptly and does not leave a response reader running. The API documentation reviewed here does not establish a hard server-side cancellation guarantee, so that behavior must be tested against a local Ollama instance before being claimed.
+
+**Next probe sequence:**
+1. In a disposable Python 3.13 environment, import only the six-module upstream provider closure without installing the Row-Bot application or extras; record the exact missing imports, if any.
+2. Separately probe the optional upstream tool-capability function; do not let its dependencies leak into normal chat.
+3. Build the HLNA-owned HTTP adapter and tests against a mocked local API before requiring Ollama to be installed.
+4. When the transport passes mocked tests, provide one grouped Windows setup command to install the minimal locked dependency and then check for an existing Ollama service. Only then decide whether Ollama installation is needed.
+5. Keep voice coordinator source review/adaptation separate; voice is not part of the initial runtime profile.
+
+No upstream source has been copied into `src/hlna`, no dependencies have been installed, and no live Ollama/model test has been run.
