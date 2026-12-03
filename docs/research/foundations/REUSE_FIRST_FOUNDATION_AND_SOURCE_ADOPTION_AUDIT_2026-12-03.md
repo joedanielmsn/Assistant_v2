@@ -1107,3 +1107,52 @@ Pinned `src/row_bot/memory.py` is a compatibility wrapper over its knowledge gra
 6. **Adaptation:** adjust skill suggestions, tool selection and response/workflow preferences from approved feedback. Do not require fine-tuning or silently train model weights.
 
 **Decision:** Hermes is the primary donor for progressive skill loading and memory-provider operational patterns; Row-Bot is the primary donor for skill provenance/lifecycle and evidence-based memory evolution concepts. Neither full subsystem is a drop-in. The first HLNA memory release should be local, structured, reviewable and retrieval-light.
+
+
+## 29. Agent loop, tool registry and orchestration donor assessment
+
+### Hermes conversation loop
+
+Pinned `agent/conversation_loop.py` is the center of a mature turn lifecycle: request assembly, preflight, provider call, retries/fallbacks, tool rounds, response normalization, context compression, finalization and post-turn hooks. Its imports show that this is not a small portable loop: it binds to Hermes prompt/session metadata, retry state, provider adapters, prompt caching, compaction, plugin dispatch, observability and tool-execution helpers.
+
+**Reuse:** lifecycle concepts and isolated algorithms where they can be extracted with tests (bounded retry policy, interruption semantics, tool-round accounting, context pressure estimation, finalization invariants).
+
+**Do not transplant the loop:** it would effectively replace HLNA's chat service and require much of Hermes' agent/session stack. Keep HLNA's existing stream/cancel/host IPC flow and improve it in small, independently testable increments.
+
+### Hermes tool registry
+
+Pinned `tools/registry.py` provides a central ToolEntry model (schema, handler, availability, environment requirements, timeout, result cap and metadata), centralized discovery, dynamic schema overrides, scoped registrations and bounded error results. It also relies on import-time registration and a curated import list.
+
+**Reuse:** declarative metadata shape, single source of truth for schemas/handlers, explicit availability checks, timeout/result-size metadata, discovery tests and bounded model-visible errors.
+
+**Do not copy import-time registration or execution:** module imports can activate arbitrary application code; HLNA should use explicit built-in registration and declarative manifests, and keep the existing broker as the only authority for authorization. Tool metadata and schema availability must never equal permission.
+
+### Row-Bot tool registry
+
+Pinned `src/row_bot/tools/registry.py` persists enabled state and per-tool configuration, fails closed when saved config is unreadable, atomically writes config with a digest check, scopes settings dynamically, and exposes passive metadata snapshots without readiness probes.
+
+**Reuse:** fail-closed unreadable config, atomic revision-checked persistence, separation of passive catalog from active readiness/execution, and bounded metadata snapshots.
+
+**Do not transplant:** its registry is coupled to Row-Bot BaseTool, data paths, agent cache invalidation, integration catalog and config migration. It is a useful design donor, not a drop-in.
+
+### Row-Bot agent orchestration
+
+Pinned `src/row_bot/agent_orchestrator.py` contains a durable SQLite-backed parent/child orchestration state machine, legal lifecycle transitions, event records, steering queues, pagination and recovery-oriented coordination. This is valuable evidence for a future multi-agent workflow layer, but it introduces substantial durable state and orchestration complexity.
+
+**Reuse later:** explicit lifecycle state machine, durable events, idempotent event IDs, legal transitions, bounded pagination and recovery tests.
+
+**Defer:** multi-agent orchestration, delegation, concurrent child runs and persistent orchestration state. HLNA should first make one agent's sequential tool/skill execution robust. Optional bounded parallelism can follow only after resource controls and cancellation/recovery are proven.
+
+### Revised donor priority
+
+| Priority | Donor | Adoptable scope | Current decision |
+|---|---|---|---|
+| 1 | Hermes skills | Progressive disclosure and directory conventions | Design/implement HLNA-owned equivalent after foundation review |
+| 2 | Hermes tool registry | Metadata contract, availability, timeout and result caps | Map into existing broker/Phase A plan |
+| 3 | Row-Bot tool registry | Fail-closed config, atomic writes, passive snapshots | Borrow patterns when registry persistence is built |
+| 4 | Row-Bot memory evolution | Evidence/provenance/review model | Design local memory around these concepts |
+| 5 | Hermes memory manager | Provider isolation and bounded calls | Defer external providers |
+| 6 | Row-Bot orchestration | Durable lifecycle/event model | Defer multi-agent work |
+| 7 | Hermes conversation loop | Retry/turn lifecycle algorithms | No loop transplant; improve current service incrementally |
+
+**Overall:** the strongest path is to reproduce the useful *capabilities and reliability patterns* within HLNA's existing runtime, not to embed either donor's agent runtime. This keeps the product closer to the requested Hermes experience while controlling dependencies, idle work and resource consumption.
