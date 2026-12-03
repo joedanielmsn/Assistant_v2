@@ -1,34 +1,31 @@
 # HLNA — next engineering batch
 
 **Repository:** `joedanielmsn/Assistant_v2`  
-**Branches:** `main` and `integration/row-bot-v5.4.0` are synchronized.  
-**Latest verified commit:** `549d4f7daade94d41c8cf6da97968bd934547010`
+**Branches:** `main` and `integration/row-bot-v5.4.0` remain synchronized.  
+**Latest verified CI:** 68/68 tests passed on Windows and Linux (Python 3.13).
 
-## Completed and CI-validated
+## Completed
 
 - Default-deny capability broker and append-only audit sink.
-- Loopback-only Ollama REST adapter, SQLite conversation persistence and chat orchestration.
-- Host composition root, bounded background streaming, cooperative cancellation and safe deferred shutdown.
-- Versioned request/event contracts.
-- Persistent non-secret host preferences with schema versioning, migration and atomic replacement.
-- Strict transport-neutral IPC command router with explicit command allowlist, payload limits, bounded stream registry and structured errors.
+- Loopback-only Ollama adapter, SQLite persistence and chat orchestration.
+- Bounded background chat, cooperative cancellation and safe deferred shutdown.
+- Persistent non-secret host settings with schema migration and atomic writes.
+- Strict versioned IPC command router and bounded stream registry.
+- Provisional desktop process-boundary ADR: Tauri v2 + React/TypeScript + bundled Python sidecar, private stdio.
 
-**Latest CI:** 68/68 unit tests passed on Windows and Linux with Python 3.13.
+## Implemented; awaiting CI
 
-## Architecture decision recorded
-
-Provisional Windows desktop direction: Tauri v2 + React/TypeScript + a bundled Python sidecar, with Rust as the trusted process and private stdio as the first local transport. This reuses the tested host without exposing an unauthenticated TCP listener or requiring system Python. It remains a proof-of-fit recommendation, not a production implementation decision.
-
-See `docs/architecture/DESKTOP_PROCESS_BOUNDARY_AND_LOCAL_IPC_DECISION.md`.
+- Python sidecar entry point with readiness handshake.
+- Newline-delimited request/response framing, 1 MiB request and response caps.
+- Oversized-frame draining, malformed-input recovery and EOF-driven host cleanup.
+- Tests for handshake, request/response, malformed and oversized frames, response limits and shutdown.
 
 ## Next proof milestone
 
-1. Verify Rust/Cargo, MSVC build tools and Tauri prerequisites on the Windows development host. Do not ask for this until the architecture proof is ready to run as one grouped check.
-2. Build a minimal Python sidecar entry point around `HostRuntime.from_settings` and the existing JSON command router.
-3. Add bounded newline framing, startup handshake, request-ID validation, stderr-only diagnostics and graceful shutdown.
-4. Create a minimal Rust/Tauri host spike that launches the frozen sidecar, exchanges requests and maps chat events to the frontend.
-5. Compare PyInstaller packaging modes for size, cold start, reliability and license obligations.
-6. Keep the WebView limited to explicit Tauri commands/capabilities; no direct shell execution, generic filesystem or process access.
-7. Continue Row-Bot adoption gates in parallel: payload hashes/provenance, dependency-license reconciliation, install telemetry removal and Windows automation replacement.
+1. Add a Rust/Tauri host spike that starts the packaged sidecar, buffers stdout lines, writes requests, validates the handshake and maps events to the UI.
+2. Verify Rust/Cargo and the Windows native build toolchain on the user's machine before the first local Tauri build.
+3. Package the Python sidecar with PyInstaller and compare one-folder vs one-file startup, size, reliability and licence obligations.
+4. Test child crash, pending-call failure, graceful shutdown and forced cleanup.
+5. Build only the first chat/conversation desktop slice after the transport and capability boundaries pass review.
 
-No desktop UI, authenticated local transport, frozen Python binary, installer, live Ollama test or resource benchmark is claimed yet. Linux/CachyOS remains a later target.
+No Tauri UI, Rust host, frozen sidecar, installer, live Ollama test or resource benchmark is claimed yet. Linux/CachyOS remains a future target.

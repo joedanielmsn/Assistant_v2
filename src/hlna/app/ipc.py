@@ -12,6 +12,7 @@ from hlna.app.host import HostRuntime
 
 
 MAX_REQUEST_BYTES = 1024 * 1024
+MAX_RESPONSE_BYTES = 1024 * 1024
 MAX_TEXT_BYTES = 64 * 1024
 MAX_EVENT_WAIT_SECONDS = 25.0
 MAX_RETAINED_STREAMS = 64
@@ -51,7 +52,15 @@ class IpcCommandRouter:
                 response = self.dispatch(request)
             except (UnicodeDecodeError, json.JSONDecodeError, IpcProtocolError, ValueError, TypeError, RecursionError) as exc:
                 response = self._error(None, "invalid_request", str(exc)[:300])
-        return json.dumps(response, ensure_ascii=False, allow_nan=False)
+        encoded_response = json.dumps(response, ensure_ascii=False, allow_nan=False)
+        if len(encoded_response.encode("utf-8")) > MAX_RESPONSE_BYTES:
+            request_id = response.get("request_id") if isinstance(response, dict) else None
+            encoded_response = json.dumps(
+                self._error(request_id, "response_too_large", "IPC response exceeds the size limit"),
+                ensure_ascii=False,
+                allow_nan=False,
+            )
+        return encoded_response
 
     def dispatch(self, request: Any) -> dict[str, Any]:
         if not isinstance(request, dict):
