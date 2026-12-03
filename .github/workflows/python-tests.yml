@@ -1,4 +1,4 @@
-name: Python unit tests
+name: Python and Rust unit tests
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   unit-tests:
-    name: Python 3.13 / ${{ matrix.os }}
+    name: Python and Rust / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -32,7 +32,15 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Run complete unit suite
+      - name: Run complete Python unit suite
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests/unit -v
+
+      - name: Set up stable Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+
+      - name: Run Rust process bridge tests
+        run: cargo test --manifest-path desktop/host/Cargo.toml

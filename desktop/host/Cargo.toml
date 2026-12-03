@@ -1,0 +1,13 @@
+[package]
+name = "hlna-desktop-bridge"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+serde_json = "1"
+
+[[bin]]
+name = "sidecar-fixture"
+path = "src/bin/sidecar_fixture.rs"
