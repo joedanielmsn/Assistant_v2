@@ -1006,3 +1006,58 @@ When a concrete integration use case exists:
 8. Test disconnect/reconnect, cancellation, oversized/malformed frames, schema changes, server impersonation, credential handling, and process cleanup.
 
 **Decision:** use the official SDK rather than hand-implementing MCP if/when needed; defer all MCP runtime adoption until there is a user-facing integration requirement and a tested isolation/authorization design.
+
+
+## 27. Whole-foundation dependency and integration comparison — revised decision
+
+### Source evidence reviewed
+
+Pinned Row-Bot source: `29f38e47f76e41ba86e866b5d91454f4fd4899c1`.
+
+Its root `pyproject.toml` declares a large mandatory application dependency set, not merely a small agent runtime. Among the mandatory dependencies are FastAPI/Starlette/Uvicorn/websockets, Ollama, multiple LangChain provider packages, LangGraph and SQLite checkpointing, OpenAI/Anthropic/Google clients, search/retrieval packages, APScheduler, NumPy, keyring, pystray, pywebview, image/PDF/document libraries, and other integrations. Voice, browser, channels, MCP, embeddings and media are split into extras, but the published all-extras lock expands into a very large dependency closure (the existing HLNA license inventory recorded 2,596 package records across multiple scopes). Row-Bot's source is rich in directly relevant features, but adopting its full app/runtime would bring a broad mandatory stack and substantial product assumptions.
+
+Pinned Hermes source: `a6d60eda2aa6d0bf59189a79647ca8e35600a141`.
+
+Hermes has a deliberately more selective Python dependency policy: exact-pinned core dependencies, with provider-specific and heavier features separated into extras or managed environments. This is a better pattern for optional capability packaging. However, its desktop is a separate Electron application with a substantial pinned frontend dependency tree and a source-build requirement of Node >=26. The inspected desktop package includes terminal/PTY, browser, editor, virtualization, rich markdown, diagram/graph, drag-and-drop and extensive UI infrastructure. The desktop shell is not an appropriate drop-in for HLNA because HLNA explicitly owns its interface and has a Tauri/Rust host. Hermes' agent runtime is also tightly coupled to its own session, provider, tool, checkpoint, terminal and process abstractions.
+
+HLNA current foundation:
+- Already has a working Tauri v2/Rust host, Python sidecar, React/TypeScript desktop and separate overlay, Ollama adapter, SQLite conversation history, streaming/cancellation, and a default-deny capability broker.
+- The currently working path is substantially smaller and has been verified by the user on Windows.
+- Its main gap is breadth and maturity of reusable agent/skill/memory/tool subsystems, not absence of a functioning desktop/runtime foundation.
+
+### Comparative conclusion
+
+| Criterion | Row-Bot whole app | Hermes whole app | HLNA current shell + selective donors |
+|---|---|---|---|
+| Ready-made assistant feature breadth | Very high | Very high | Current baseline narrower; expandable |
+| Mandatory dependency footprint | Broad, many integrations/providers in root dependencies | More selective core; optional extras and managed environments | Currently deliberately narrow |
+| Existing HLNA Tauri/overlay compatibility | Low; substantial re-platform/integration | Low; Electron desktop conflicts with chosen host/UI ownership | High; preserve current surfaces |
+| Tool/skill/memory donor value | High | Very high for skill progressive disclosure and adaptive agent patterns | Can adopt individual mature components |
+| Security boundary compatibility | Requires mapping Row-Bot runtime/plugin execution to HLNA broker | Requires mapping Hermes execution/terminal/process model to HLNA broker | Existing broker remains authoritative |
+| Resource predictability | Depends on enabled roots/extras; broad base | Better separation possible, but agent runtime can still launch expensive tools/processes | Best ability to enforce lightweight defaults |
+| Migration and rollback risk | High | High | Lower; incremental, reversible |
+
+### Revised foundation recommendation
+
+**Do not replace the current working HLNA desktop/host foundation with either complete application.** Keep HLNA's Tauri + Rust host + Python sidecar + React/TS UI and the current broker as the product foundation for now.
+
+This is not a claim that HLNA should continue reinventing everything. It is a selective source-adoption strategy:
+1. Treat Hermes as the primary donor for agent/skill/memory behavior patterns and selectively adopt independently separable components after dependency, license, and security review.
+2. Treat Row-Bot as a secondary donor for mature feature implementations and operational patterns (tool catalog, skill hub provenance/scanning, memory review/import, capability settings), but only extract narrowly bounded components with clear ownership and tests.
+3. Prefer standalone libraries or well-defined protocols where they materially reduce maintenance (Agent Skills parser, official MCP SDK when needed).
+4. Keep all UI/visual design first-party HLNA.
+5. Avoid importing either full dependency graph, desktop shell, agent orchestration or plugin runtime.
+6. Maintain one primary agent and on-demand tools/skills; optional heavy features are separate installs/extras, not resident defaults.
+
+### What would change this recommendation
+
+Reconsider a whole-foundation replacement only if a pinned, runnable proof-of-fit demonstrates all of:
+- Windows build and packaged runtime can replace the current shell without losing overlay behavior or user-selected UI direction.
+- Required feature subset works with Ollama/local models without cloud accounts.
+- Default idle and active resource use fits the actual target hardware.
+- Dependency closure and installer size are acceptable.
+- License/provenance is complete.
+- Existing broker/policy/audit boundaries can be retained or demonstrably replaced with equal or stronger controls.
+- Migration cost is lower than selective adoption and the current implementation's maintenance burden.
+
+**Decision status:** recommended direction, not a merge or irreversible foundation change. Existing Windows build remains the rollback baseline. No app source has been imported or replaced by this research.
