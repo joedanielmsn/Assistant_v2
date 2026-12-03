@@ -279,3 +279,10 @@ Current-state and copyable continuation notes are in [HLNA_CURRENT_STATE.md](../
 5. Produce one consolidated adopt/vendor/adapt/reject decision for the agent runtime, skill library, learning engine and memory; record the HLNA-owned UI boundary separately. Do not start system-info, memory or automation feature implementation until the reuse choices are settled.
 
 No user-side command is currently required. Ask for a product decision only if the proof-of-fit indicates a meaningful architecture trade-off, such as migrating the renderer from vanilla TypeScript to React.
+
+
+## Visual direction captured
+
+- The user selected the supplied **HLNA Neon Space Assistant Interface** concept as the preferred visual reference, including its holographic Helena figure for the always-on overlay.
+- Follow [HLNA Visual Direction and Helena Overlay](../design/HLNA_VISUAL_DIRECTION_AND_HELENA_OVERLAY.md). This is a visual direction record, not approval for microphone capture or background listening.
+- Keep UI first-party; design the desktop and compact overlay as separate surfaces sharing backend state. Measure animation and rendering costs and provide reduced-effects/static fallbacks.
