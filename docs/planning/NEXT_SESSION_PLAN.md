@@ -177,3 +177,9 @@ The Windows CI run for commit 2deed66279b2d0a802249f7ec837d4a6cb553b37 completed
 - Rust-to-packaged-Python conversation create/list/cleanup integration test passed.
 
 These are single-sample GitHub-hosted Windows measurements, not user-machine guarantees. The embeddable archive carries the two VC runtime DLLs, while Universal CRT availability and WebView2 remain clean-machine gates. Tauri MSI/NSIS bundling now also enables Visual C++ runtime inclusion.
+
+## Active engineering batch — grounded assistant identity and model disclosure (3 December 2026)
+
+The chat orchestration layer now injects an HLNA-owned system policy for every provider turn. It distinguishes the HLNA application identity from the configured Ollama model, passes the exact configured model label as quoted data, and explicitly prevents the assistant from inventing the underlying model family, parameter count, quantization, context window, benchmarks, integrations, memory behavior or live-access capabilities. Optional task-specific system context is retained but cannot replace the grounding policy. This is a prompt-level reliability measure, not a guarantee against every model hallucination; runtime facts must still come from host-owned APIs and UI state.
+
+Targeted unit coverage verifies that the policy is always sent, that the configured model label is exact, and that optional context cannot remove the grounding requirements. The next implementation batch should add host-owned model profiles (Focused/Gaming), validated inference options and a safe model-switch lifecycle. Do not hard-code machine-specific model aliases as universal defaults; profiles should match installed models and degrade clearly when a profile is unavailable.

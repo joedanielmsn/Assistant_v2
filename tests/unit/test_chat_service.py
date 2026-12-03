@@ -62,6 +62,27 @@ class ChatServiceTests(unittest.TestCase):
         )
         self.assertTrue(stream.closed)
 
+    def test_grounded_hlna_system_policy_is_always_sent_with_exact_model_label(self):
+        self.client.chat_stream.return_value = FakeStream([ChatEvent(done=True)])
+        list(self.service.stream_reply(self.conversation.id, "Who are you?", "hlna-2b-gpu"))
+        messages = self.client.chat_stream.call_args.args[1]
+        self.assertEqual(messages[0].role, "system")
+        self.assertIn("You are HLNA", messages[0].content)
+        self.assertIn('"hlna-2b-gpu"', messages[0].content)
+        self.assertIn("Do not infer or invent", messages[0].content)
+        self.assertEqual(messages[1], ChatMessage("user", "Who are you?"))
+
+    def test_additional_system_context_cannot_replace_grounding_policy(self):
+        self.client.chat_stream.return_value = FakeStream([ChatEvent(done=True)])
+        list(self.service.stream_reply(
+            self.conversation.id, "Question", "local-model",
+            system_prompt="Use a concise tone.",
+        ))
+        system = self.client.chat_stream.call_args.args[1][0]
+        self.assertIn("You are HLNA", system.content)
+        self.assertIn("Use a concise tone.", system.content)
+        self.assertIn("Final accuracy requirement", system.content)
+
     def test_failed_provider_start_keeps_user_turn_and_propagates(self):
         self.client.chat_stream.side_effect = RuntimeError("provider unavailable")
         with self.assertRaisesRegex(RuntimeError, "provider unavailable"):
