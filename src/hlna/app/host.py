@@ -189,10 +189,13 @@ class HostRuntime:
 
     def _unload_managed_models(self, *, except_model: str | None = None) -> None:
         """Release only models started by this host, never unrelated Ollama sessions."""
-        for model_name in tuple(self._managed_models):
-            if model_name == except_model:
-                continue
-            self.client.unload_model(model_name)
+        managed_to_release = self._managed_models - ({except_model} if except_model else set())
+        if not managed_to_release:
+            return
+        installed = {item.name for item in self.client.list_models()}
+        for model_name in tuple(managed_to_release):
+            if model_name in installed:
+                self.client.unload_model(model_name)
             self._managed_models.discard(model_name)
 
     def cancel_chat(self, request: str | ChatCancelRequest) -> bool:

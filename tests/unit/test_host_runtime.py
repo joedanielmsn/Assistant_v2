@@ -116,6 +116,16 @@ class HostRuntimeTests(unittest.TestCase):
         self.host.select_model_profile("gaming")
         self.client.unload_model.assert_not_called()
 
+    def test_removed_managed_model_does_not_block_profile_switch(self):
+        conversation = self.host.create_conversation()
+        self.client.list_models.return_value = (ModelSummary("focused-model"),)
+        self.host.assign_profile_model("focused", "focused-model")
+        self.client.chat_stream.return_value = FakeStream([ChatEvent(done=True)])
+        list(self.host.start_chat(ChatStartRequest(conversation.id, "Question", "focused-model")))
+        self.client.list_models.return_value = ()
+        self.host.select_model_profile("gaming")
+        self.client.unload_model.assert_not_called()
+
     def test_unload_failure_keeps_the_previous_profile_selected(self):
         conversation = self.host.create_conversation()
         self.client.list_models.return_value = (ModelSummary("focused-model"),)
