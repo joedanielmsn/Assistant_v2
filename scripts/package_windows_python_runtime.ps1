@@ -129,6 +129,7 @@ $env:PYTHONHOME = Join-Path $env:TEMP "invalid-python-home"
 $env:PYTHONPATH = Join-Path $env:TEMP "untrusted-python-path"
 $env:PYTHONUSERBASE = Join-Path $env:TEMP "untrusted-python-userbase"
 $process = $null
+$processStarted = $false
 try {
     $start = [System.Diagnostics.ProcessStartInfo]::new()
     $start.FileName = Join-Path $smokeRoot "python.exe"
@@ -143,6 +144,7 @@ try {
     $process = [System.Diagnostics.Process]::new()
     $process.StartInfo = $start
     if (-not $process.Start()) { throw "Could not start staged CPython runtime" }
+    $processStarted = $true
     $readyTask = $process.StandardOutput.ReadLineAsync()
     if (-not $readyTask.Wait([TimeSpan]::FromSeconds(20))) {
         $process.Kill($true)
@@ -167,12 +169,15 @@ try {
         throw "Packaged Python sidecar exited with code $($process.ExitCode): $stderr"
     }
 } finally {
+    if ($process -and $processStarted -and -not $process.HasExited) {
+        $process.Kill($true)
+        $process.WaitForExit()
+    }
     if ($process) { $process.Dispose() }
     $env:PYTHONHOME = $oldPythonHome
     $env:PYTHONPATH = $oldPythonPath
     $env:PYTHONUSERBASE = $oldPythonUserBase
     $env:PATH = $oldPath
-    if ($process -and -not $process.HasExited) { $process.Kill($true); $process.WaitForExit() }
 }
 
 Write-Host "Packaged CPython $pythonVersion sidecar staged and smoke-tested."

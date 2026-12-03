@@ -180,7 +180,7 @@ That changes the packaging trade-off: adding PyInstaller now would introduce a b
 
 ### Preferred Windows proof: official CPython embeddable distribution
 
-For the first Windows packaging experiment, prefer the official CPython Windows embeddable distribution over PyInstaller one-file/one-folder:
+For the first Windows packaging experiment, prefer the official CPython 3.14.10 Windows embeddable distribution over PyInstaller one-file/one-folder. Python 3.14.10 is the pinned current stable bugfix/security release used by the staging proof:
 
 - It is explicitly intended to be embedded with another application and is isolated from user Python installations, environment variables, registry settings and installed packages.
 - It includes the interpreter and precompiled standard library, while excluding pip, Tcl/Tk and documentation that HLNA does not need.
@@ -188,9 +188,9 @@ For the first Windows packaging experiment, prefer the official CPython Windows 
 - Rust must launch the interpreter using a fixed, reviewed argument vector (interpreter flags, fixed module/script entry point, then trusted app-data path). The WebView must never influence the executable, flags, module path or data directory.
 - Rename the interpreter executable only if a Windows proof confirms CPython still resolves the matching DLL and ._pth files correctly; otherwise keep the official name and make the fixed resource path explicit.
 - The embedded distribution does not include the Microsoft C runtime. The installer must detect/provision the supported runtime or document a validated prerequisite path; do not assume every fresh Windows installation already has it.
-- Include the applicable PSF license and third-party notices from the exact downloaded distribution. Pin an exact supported CPython security release and verify its official SHA-256 before staging.
+- Include the applicable PSF license and third-party notices from the exact downloaded distribution. Pin an exact supported CPython security release and verify its official SHA-256 before staging. The selected x64 archive is https://www.python.org/ftp/python/3.14.10/python-3.14.10-embeddable-amd64.zip with SHA-256 b553e7dac884469b40e0740bb527271c3378f700b427e0485835f1bb6424361c.
 
-The official Python documentation describes this package as an application-local embedded runtime and documents its isolation, omitted components and C-runtime responsibility: https://docs.python.org/3.13/using/windows.html#the-embeddable-package
+The official Python documentation describes this package as an application-local embedded runtime and documents its isolation, omitted components and C-runtime responsibility: https://docs.python.org/3.14/using/windows.html#the-embeddable-package
 
 ### Why PyInstaller is not the default
 

@@ -103,3 +103,48 @@ fn spawn_with_args_passes_only_trusted_host_arguments() {
     assert!(!client.shutdown(Duration::from_secs(2)).expect("shutdown"));
     let _ = fs::remove_dir_all(data);
 }
+
+#[cfg(windows)]
+#[test]
+fn packaged_python_runtime_round_trips_through_rust_bridge() {
+    let executable = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../app/resources/python/python.exe");
+    if !executable.is_file() {
+        eprintln!("Skipping packaged Python runtime test: staging output is absent");
+        return;
+    }
+
+    let data = temp_dir("packaged-runtime Ω");
+    let args = vec![
+        OsString::from("-I"),
+        OsString::from("-S"),
+        OsString::from("-B"),
+        OsString::from("-m"),
+        OsString::from("hlna.app.sidecar"),
+    ];
+    let mut client = SidecarClient::spawn_with_args(
+        &executable,
+        &args,
+        &data,
+        Duration::from_secs(15),
+    ).expect("start packaged Python runtime");
+
+    let created = client.request(
+        "conversations.create",
+        json!({"title":"Packaged runtime integration"}),
+        Duration::from_secs(10),
+    ).expect("create conversation");
+    assert_eq!(created["ok"], true);
+    assert_eq!(created["result"]["title"], "Packaged runtime integration");
+
+    let listed = client.request(
+        "conversations.list",
+        json!({"limit":10}),
+        Duration::from_secs(5),
+    ).expect("list conversations");
+    assert_eq!(listed["ok"], true);
+    assert_eq!(listed["result"][0]["title"], "Packaged runtime integration");
+
+    assert!(!client.shutdown(Duration::from_secs(3)).expect("graceful runtime shutdown"));
+    let _ = fs::remove_dir_all(data);
+}
