@@ -70,3 +70,12 @@ The PowerShell runtime packager is subject to the machine's script execution pol
 - Added `docs/architecture/EXTENSIBLE_CAPABILITY_ECOSYSTEM.md` as the proposed HLNA-owned design for registry/catalog/policy/dispatcher, manifests, lifecycle, model exposure, trust boundaries, resource budgets and phased implementation.
 - Explicitly preserves HLNA-owned UI/visual language; external research is for backend patterns and protocol SDKs only.
 - Design only: no registry migration, parser, MCP runtime, installer, new dependency or UI code has been implemented.
+
+
+## Capability Phase A source mapping
+
+- Mapped current source to the proposed capability ecosystem. Existing broker, exact policy engine, audit sink, calculator, chat tool loop, built-in skills, Tauri surface gate and Rust sidecar bridge can be retained.
+- Added `docs/architecture/CAPABILITY_ECOSYSTEM_SOURCE_MAPPING_AND_PHASE_A_PLAN.md` with proposed module boundaries, migration sequence, IPC list/describe contract and acceptance tests.
+- Phase A is design-only and limited to moving the existing calculator behind a registry/dispatcher and passive catalog. No implementation changes have been made.
+- Key gaps before implementation: dispatcher-level argument/result byte/depth bounds; trusted host-owned interactive state and risk; explicit future approval UI lifecycle.
+- Foundation decision remains open; do not implement this abstraction until we know it will survive the base-runtime decision.
