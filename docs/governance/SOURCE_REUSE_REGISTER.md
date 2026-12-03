@@ -560,3 +560,11 @@ Detailed assessment: [Row-Bot skill parser proof-of-fit](../research/foundations
 - Skill-writing proposals remain deferred until file-backed packages and their trust/tool-authority boundary exist.
 
 Evidence and detailed HLNA flow: [Controlled evolution proof-of-fit](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#18-controlled-evolution--implementation-and-test-proof-of-fit).
+
+
+## 18. Standards and local retrieval baseline
+
+- Target the Agent Skills `SKILL.md` directory/frontmatter/body convention and progressive disclosure: https://agentskills.io/specification
+- Treat optional `allowed-tools` metadata as descriptive/untrusted only; HLNA's host/broker remains the sole capability authority.
+- Evaluate SQLite FTS5 as the first local memory-search candidate before embeddings or a separate vector store. Feature-detect the bundled SQLite build, benchmark it and preserve lexical fallback.
+- Index approved memory records and metadata only; do not automatically ingest all raw conversations.
