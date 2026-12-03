@@ -28,7 +28,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 REQUIRED_FIELDS = (
-    "payload_profile", "source_project", "source_revision", "source_url",
+    "payload_profile", "source_project", "source_revision",
     "license_id", "notice_path", "modification_status", "distribution_decision",
 )
 VALID_DECISIONS = {"include", "exclude", "review"}
@@ -76,7 +76,9 @@ def main() -> int:
         parser.error("allowlist must contain schema_version=1 and an entries object")
     entries = allowlist["entries"]
 
-    files = sorted(p for p in root.rglob("*") if p.is_file() and not p.is_symlink())
+    all_paths = sorted(root.rglob("*"))
+    symlinks = [normalized_relative(p, root) for p in all_paths if p.is_symlink()]
+    files = [p for p in all_paths if p.is_file() and not p.is_symlink()]
     records: list[dict[str, Any]] = []
     seen: set[str] = set()
     invalid: list[str] = []
@@ -113,6 +115,8 @@ def main() -> int:
             invalid.append(rel + ": invalid modification_status")
         records.append(record)
 
+    if symlinks:
+        invalid.extend(path + ": symlink present in staged payload; review target and provenance explicitly" for path in symlinks)
     stale_entries = sorted(set(entries) - seen)
     if stale_entries:
         invalid.extend(path + ": allowlist path not found in staged payload" for path in stale_entries)
@@ -128,6 +132,8 @@ def main() -> int:
         "include_count": sum(r["distribution_decision"] == "include" for r in records),
         "exclude_count": sum(r["distribution_decision"] == "exclude" for r in records),
         "invalid_count": len(invalid),
+        "symlink_count": len(symlinks),
+        "symlinks": symlinks,
         "records": records,
         "validation_errors": invalid,
     }
@@ -144,6 +150,7 @@ def main() -> int:
         "- Unmapped: " + str(summary["unmapped_count"]),
         "- Include / exclude / review: " + str(summary["include_count"]) + " / " +
             str(summary["exclude_count"]) + " / " + str(summary["review_count"]),
+        "- Symlinks requiring manual review: " + str(len(symlinks)),
         "- Validation errors: " + str(len(invalid)), "",
         "| Path | Bytes | SHA-256 | Profile | Decision | Licence | Source | Revision | Notice |",
         "|---|---:|---|---|---|---|---|---|---|",
@@ -161,7 +168,7 @@ def main() -> int:
     lines.extend([
         "", "## Release gate", "",
         "This report is informational unless --enforce is supplied. Release enforcement must reject unmapped files, review decisions, missing provenance, invalid metadata, and stale allowlist entries.",
-        "Symlinks are not followed or included; review staged symlinks separately before packaging.", "",
+        "Symlinks are not followed or hashed; any staged symlink is a validation error until its target and distribution treatment are explicitly reviewed.", "",
     ])
     md_path.write_text("\n".join(lines), encoding="utf-8")
     print("Wrote " + str(json_path))
