@@ -19,6 +19,27 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - name: Validate PowerShell utility syntax (Windows PowerShell 5.1)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $scripts = @(
+            ".\\scripts\\package_windows_python_runtime.ps1",
+            ".\\scripts\\benchmark_ollama_model.ps1"
+          )
+          foreach ($script in $scripts) {
+            $tokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Resolve-Path $script),
+              [ref]$tokens,
+              [ref]$parseErrors
+            ) | Out-Null
+            if ($parseErrors.Count -gt 0) {
+              $parseErrors | Format-List
+              throw "PowerShell syntax validation failed for $script"
+            }
+          }
       - name: Install Linux WebKit and GTK development libraries
         if: runner.os == 'Linux'
         run: |
