@@ -105,3 +105,17 @@ Tauri's sidecar packaging documentation describes target-triple-suffixed binarie
 - Bundling sidecar binaries: https://v2.tauri.app/develop/sidecar/
 - Window state persistence: https://v2.tauri.app/plugin/window-state/
 
+
+
+## 10. Version baseline and toolchain fit
+
+As of 3 December 2026, the official Tauri release index lists **Tauri 2.13.0**, **Tauri CLI 2.13.0** and **JavaScript API 2.13.0** (released 28 November 2026). The corresponding **tauri-build 2.8.0** release declares Rust MSRV 1.92.0. Pin these exact versions for the first proof rather than floating across minor releases; commit Cargo.lock and package-lock.json with the implementation.
+
+The user's verified Windows toolchain is Rust/Cargo 1.100.1 with the MSVC target and Visual Studio Build Tools, so it exceeds the documented 1.92.0 MSRV. This is a compatibility observation, not a claim that the Tauri app has been built locally.
+
+Use the Rust `std::process` bridge already in `desktop/host`. Do not add the Tauri shell plugin merely to launch the sidecar: frontend windows must not receive shell spawn/execute permissions. Keep process creation inside trusted Rust host code.
+
+Official release references:
+- Tauri ecosystem releases: https://v2.tauri.app/release/
+- Tauri 2.13.0 crate release: https://docs.rs/crate/tauri/2.13.0
+- tauri-build 2.8.0 and MSRV: https://beta.tauri.app/release/tauri-build/
