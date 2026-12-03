@@ -79,3 +79,12 @@ The PowerShell runtime packager is subject to the machine's script execution pol
 - Phase A is design-only and limited to moving the existing calculator behind a registry/dispatcher and passive catalog. No implementation changes have been made.
 - Key gaps before implementation: dispatcher-level argument/result byte/depth bounds; trusted host-owned interactive state and risk; explicit future approval UI lifecycle.
 - Foundation decision remains open; do not implement this abstraction until we know it will survive the base-runtime decision.
+
+
+## Whole-foundation comparison — recommended direction
+
+- Compared pinned Row-Bot and Hermes dependency declarations and desktop integration against HLNA's current working Windows foundation.
+- Row-Bot has rich feature coverage but a broad mandatory application dependency set and large all-extras closure.
+- Hermes uses more selective exact-pinned core dependencies and optional feature environments, but its Electron desktop is a separate large application (Node >=26) and does not fit HLNA's first-party Tauri/overlay UI direction.
+- Current recommendation: keep HLNA's working Tauri/Rust host + Python sidecar + React/TS UI and capability broker. Use Hermes as primary donor for agent/skill/memory patterns, Row-Bot as secondary donor for mature feature implementations, and adopt standalone libraries/protocols where justified.
+- This is a research recommendation only. No foundation replacement, app-source import, dependency change, or installer change was made. The existing Windows build remains the rollback baseline.
