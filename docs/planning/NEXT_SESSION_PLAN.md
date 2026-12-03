@@ -295,3 +295,11 @@ No user-side command is currently required. Ask for a product decision only if t
 - Design adaptive learning as user-approved proposals (memory correction, preference update, skill create/patch/consolidate) with preview, provenance, audit and rollback—not silent self-modification.
 - Keep SQLite + lexical memory as the baseline; embeddings, graph expansion and idle refinement remain optional pending resource measurements.
 - Next proof-of-fit should focus on exact dependency closures and security boundaries for a small skill package parser/validator and a minimal memory-provider contract, then reconcile these with the existing HLNA SQLite/IPC implementation before any import.
+
+
+## Skill package proof-of-fit follow-up
+
+- Row-Bot's `SKILL.md` parser and lifecycle were inspected at the pinned source revision. The package convention is reusable; its full Python skills module is not a drop-in.
+- Do not add PyYAML or relax HLNA's isolated embedded Python flags to adopt it. Compare a maintained host-side Rust YAML parser with a strictly limited frontmatter format; never implement general YAML ad hoc.
+- Define skill manifest, provenance, metadata-only search, explicit install/review/enable, path-constrained references, and host-owned tool authorization before implementing file-backed skills.
+- Scripts remain disabled until a separate OS-isolation and approval design is complete.
