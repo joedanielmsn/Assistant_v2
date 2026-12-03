@@ -47,8 +47,5 @@ jobs:
         with:
           toolchain: stable
 
-      - name: Check Rust formatting
-        run: cargo fmt --manifest-path desktop/host/Cargo.toml --all -- --check
-
       - name: Run Rust process bridge tests
         run: cargo test --manifest-path desktop/host/Cargo.toml

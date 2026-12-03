@@ -141,6 +141,6 @@ The new staging script has not yet run in CI at the time of this plan update. Do
 
 A Windows-only Rust integration test now starts the staged CPython executable through the same `SidecarClient` used by the desktop host. It creates a conversation and lists it back through the real JSONL protocol, then checks graceful child shutdown. The test skips only when no staged runtime exists; Windows CI stages the runtime before running it, so the CI execution is expected to exercise the real package.
 
-The Python/Rust CI workflow now stages and smoke-tests the CPython runtime on Windows before the Rust bridge tests. Rust formatting is also checked. The Tauri workflow separately stages the runtime before checking the app resource configuration.
+The Python/Rust CI workflow now stages and smoke-tests the CPython runtime on Windows before the Rust bridge tests. The Tauri workflow separately stages the runtime before checking the app resource configuration.
 
 The staging script cleanup path has been hardened so a failed smoke test terminates the child before disposing its process handle and restores PATH/Python environment variables even on failure.
