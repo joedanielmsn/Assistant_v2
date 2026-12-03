@@ -43,3 +43,13 @@ The PowerShell runtime packager is subject to the machine's script execution pol
 - `integration/row-bot-v5.4.0`: `62bf4aa37f7af8f92963a9d5d8f0478ed5a99082`, two commits behind `main`.
 - PR #5 remains open against the older integration branch. Its handoff additions overlap later documentation on `main`; inspect and reconcile before merge or closure.
 - The current source-adoption audit is research-only. No application source was replaced or removed.
+
+
+## Research progress — parser and memory proof-of-fit (3 December 2026)
+
+- Compared the current SQLite conversation store with the planned memory architecture. The source currently persists conversations/messages only; it is not yet a user-memory implementation.
+- FTS5 is the preferred first retrieval experiment, but it is not approved for production schema until the packaged Windows embedded CPython runtime passes an actual temporary virtual-table creation probe and migration/delete/backup/resource tests are designed.
+- Compared Rust skill parser candidates. `aussierobots/turul-agent-skills` v0.1.4 at `104bc8d5c5d1540a221e010b4c77e7609311d41a` is the leading prototype candidate due to its small Rust-only parser closure and bounded/symlink-aware directory discovery. It is not approved as-is: Rust 1.94 MSRV, no per-file byte cap, and file symlink/resource enumeration gaps need wrapper controls.
+- Govcraft `agent-skills` depends on `serde_yml 0.0.12`; Cersei's parser depends on deprecated `serde_yaml 0.9`; neither is selected.
+- PR #10 separately proposes the narrow Row-Bot capability-search donor. Its Windows/Linux Python/Rust and Tauri host checks have completed successfully; it remains a separate draft PR and is not merged into `main`.
+- PR #9 remains a draft research-only PR. Its latest documentation commits have no check runs reported; no application code, dependency, runtime or installer was changed by this research batch.
