@@ -383,3 +383,22 @@ git status --short --branch
 ```
 
 No dependency installation is needed. This validates the HLNA broker and provider protocol tests together, but does not establish live Ollama operation.
+
+
+## HLNA-owned SQLite conversation history — 3 December 2026
+
+An initial local persistence module now exists at `src/hlna/storage/conversations.py`, using only Python's standard library. It provides conversation creation, metadata/list retrieval, message append, chronological history retrieval and sequence-based pagination. Each message append and conversation activity timestamp update are atomic. The SQLite database uses WAL and FULL synchronous mode; access through one store instance is protected by a thread lock.
+
+The store deliberately persists plain-text system/user/assistant messages only. It does not store credentials, attachments, tool arguments or tool results. The database is not encrypted by this module, so desktop-host OS data protection and clear local-storage UX remain release requirements. No provider/UI integration, search, retention cleanup or edit/delete API has been added.
+
+**Windows validation requested:**
+
+```powershell
+Set-Location "$HOME\\Projects\\Assistant_v2"
+git pull --ff-only origin integration/row-bot-v5.4.0
+$env:PYTHONPATH = "src"
+py -3.13 -m unittest discover -s tests/unit -v
+git status --short --branch
+```
+
+Expected suite: 24 tests (18 existing plus 6 persistence tests). No dependency installation or Ollama model download is needed.
