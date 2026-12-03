@@ -11,6 +11,7 @@ type StreamEvent = { stream_id: string; kind: "delta" | "completed" | "cancelled
 let conversationId: string | null = null;
 let assignedModel: string | null = null;
 let activeStreamId: string | null = null;
+let ownedStreamId: string | null = null;
 let sending = false;
 
 const root = document.querySelector<HTMLDivElement>("#overlay")!;
@@ -91,15 +92,16 @@ async function refresh() {
 }
 
 async function pollStream(streamId: string) {
-  while (activeStreamId === streamId) {
+  while (ownedStreamId === streamId) {
     try {
       const event = await invoke<StreamEvent>("host_request", {
         command: "chat.next_event",
         payload: { stream_id: streamId, timeout: 1 }
       });
       if (event.kind !== "delta") {
-        if (activeStreamId === streamId) {
-          activeStreamId = null;
+        if (ownedStreamId === streamId) {
+          ownedStreamId = null;
+          if (activeStreamId === streamId) activeStreamId = null;
           orbital.classList.remove("speaking");
           setSending(false);
         }
@@ -107,8 +109,9 @@ async function pollStream(streamId: string) {
       }
     } catch (error) {
       if (String(error).toLowerCase().includes("timeout")) continue;
-      if (activeStreamId === streamId) {
-        activeStreamId = null;
+      if (ownedStreamId === streamId) {
+        ownedStreamId = null;
+        if (activeStreamId === streamId) activeStreamId = null;
         setSending(false);
         statusNode.textContent = `Response stream ended: ${String(error)}`;
       }
@@ -128,6 +131,7 @@ async function sendMessage(content: string) {
       payload: { conversation_id: conversationId, content: content.trim(), model: assignedModel }
     });
     activeStreamId = result.stream_id;
+    ownedStreamId = result.stream_id;
     void pollStream(result.stream_id);
   } catch (error) {
     setSending(false);
