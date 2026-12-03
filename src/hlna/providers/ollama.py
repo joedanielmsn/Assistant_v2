@@ -261,6 +261,7 @@ class OllamaClient:
         *,
         options: Mapping[str, Any] | None = None,
         keep_alive: str | int | None = None,
+        think: bool = False,
     ) -> _ChatStream:
         if not model or not isinstance(model, str):
             raise ValueError("model must be a non-empty string")
@@ -268,6 +269,8 @@ class OllamaClient:
             raise ValueError("at least one chat message is required")
         if not all(isinstance(message, ChatMessage) for message in messages):
             raise TypeError("messages must contain ChatMessage values")
+        if type(think) is not bool:
+            raise TypeError("think must be a boolean")
         payload: dict[str, Any] = {
             "model": model,
             "messages": [
@@ -275,6 +278,7 @@ class OllamaClient:
                 for message in messages
             ],
             "stream": True,
+            "think": think,
         }
         if options is not None:
             payload["options"] = dict(options)

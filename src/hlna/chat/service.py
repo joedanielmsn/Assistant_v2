@@ -33,7 +33,7 @@ Conversation behavior:
 
 
 class ChatServiceError(RuntimeError):
-    """The provider stream ended without a completion event."""
+    """The provider stream failed or completed without visible assistant text."""
 
 
 class ChatService:
@@ -121,6 +121,7 @@ class ChatService:
                 messages,
                 options=options,
                 keep_alive=keep_alive,
+                think=False,
             )
             response_parts: list[str] = []
             completed = False
@@ -131,10 +132,13 @@ class ChatService:
                     if event.content:
                         response_parts.append(event.content)
                     if event.done:
-                        if response_parts:
-                            self._conversations.append_message(
-                                conversation_id, "assistant", "".join(response_parts)
+                        if not response_parts:
+                            raise ChatServiceError(
+                                "Ollama completed without producing a visible assistant response."
                             )
+                        self._conversations.append_message(
+                            conversation_id, "assistant", "".join(response_parts)
+                        )
                         completed = True
                         final_event = event
                         break

@@ -19,6 +19,8 @@ The first implementation uses `urllib.request`, `http.client`'s response reader 
 
 The API client is synchronous and pull-based. A desktop host must run network reads outside its UI/event-loop thread (for example, in its existing worker/task boundary). The stream supports explicit `close()` and context-manager cleanup. Closing releases the client response, but this is not proof that a blocked socket read can always be interrupted immediately or that Ollama stops server-side generation. Do not claim either guarantee until verified against a live local service.
 
+HLNA requests `think: false` by default so model-default reasoning does not consume the bounded response-token budget. A completed stream with no visible assistant text is reported as an error rather than a successful blank reply.
+
 ## Network/privacy boundary
 
 - Default endpoint: `http://127.0.0.1:11434`.

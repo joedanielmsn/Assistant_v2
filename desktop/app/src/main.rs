@@ -1,10 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use hlna_desktop_app::{surface_allows, DESKTOP_SURFACE, OVERLAY_SURFACE};
+use hlna_desktop_app::{
+    sidecar_executable_path, surface_allows, DESKTOP_SURFACE, OVERLAY_SURFACE,
+};
 use hlna_desktop_bridge::SidecarClient;
 use serde::Serialize;
 use serde_json::Value;
-use std::{ffi::OsString, path::PathBuf, sync::{Arc, Mutex}, time::Duration};
+use std::{ffi::OsString, sync::{Arc, Mutex}, time::Duration};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
@@ -18,14 +20,6 @@ struct HostState {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct BackendStatus { available: bool, detail: String }
-
-fn sidecar_executable(resource_dir: PathBuf) -> PathBuf {
-    if cfg!(target_os = "windows") {
-        resource_dir.join("resources").join("python").join("python.exe")
-    } else {
-        resource_dir.join("binaries").join("hlna-sidecar-unsupported")
-    }
-}
 
 fn show_window_by_label(app: &AppHandle, label: &str) -> Result<(), String> {
     let window = app.get_webview_window(label)
@@ -179,7 +173,7 @@ fn main() {
         .setup(|app| {
             let app_data = app.path().app_data_dir()?;
             std::fs::create_dir_all(&app_data)?;
-            let executable = sidecar_executable(app.path().resource_dir()?);
+            let executable = sidecar_executable_path(&app.path().resource_dir()?);
             let (sidecar, detail) = if executable.is_file() {
                 let arguments = vec![
                     OsString::from("-I"),

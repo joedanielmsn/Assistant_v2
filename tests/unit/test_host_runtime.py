@@ -85,7 +85,7 @@ class HostRuntimeTests(unittest.TestCase):
 
     def test_active_profile_supplies_validated_inference_defaults(self):
         conversation = self.host.create_conversation()
-        stream = FakeStream([ChatEvent(done=True)])
+        stream = FakeStream([ChatEvent(content="Reply", done=True)])
         self.client.chat_stream.return_value = stream
         handle = self.host.start_chat(ChatStartRequest(conversation.id, "Question", "installed-model"))
         list(handle)
@@ -97,7 +97,7 @@ class HostRuntimeTests(unittest.TestCase):
         self.client.list_models.return_value = (ModelSummary("installed-model"),)
         assigned = self.host.assign_profile_model("focused", "installed-model")
         self.assertEqual(assigned["assigned_model"], "installed-model")
-        stream = FakeStream([ChatEvent(done=True)])
+        stream = FakeStream([ChatEvent(content="Reply", done=True)])
         self.client.chat_stream.return_value = stream
         list(self.host.start_chat(ChatStartRequest(conversation.id, "Question", "stale-ui-model")))
         self.assertEqual(self.client.chat_stream.call_args.args[0], "installed-model")
@@ -106,7 +106,7 @@ class HostRuntimeTests(unittest.TestCase):
         conversation = self.host.create_conversation()
         self.client.list_models.return_value = (ModelSummary("focused-model"),)
         self.host.assign_profile_model("focused", "focused-model")
-        self.client.chat_stream.return_value = FakeStream([ChatEvent(done=True)])
+        self.client.chat_stream.return_value = FakeStream([ChatEvent(content="Reply", done=True)])
         list(self.host.start_chat(ChatStartRequest(conversation.id, "Question", "focused-model")))
         self.client.list_models.return_value = (ModelSummary("focused-model"),)
         self.host.select_model_profile("gaming")
@@ -120,7 +120,7 @@ class HostRuntimeTests(unittest.TestCase):
         conversation = self.host.create_conversation()
         self.client.list_models.return_value = (ModelSummary("focused-model"),)
         self.host.assign_profile_model("focused", "focused-model")
-        self.client.chat_stream.return_value = FakeStream([ChatEvent(done=True)])
+        self.client.chat_stream.return_value = FakeStream([ChatEvent(content="Reply", done=True)])
         list(self.host.start_chat(ChatStartRequest(conversation.id, "Question", "focused-model")))
         self.client.list_models.return_value = ()
         self.host.select_model_profile("gaming")
@@ -130,7 +130,7 @@ class HostRuntimeTests(unittest.TestCase):
         conversation = self.host.create_conversation()
         self.client.list_models.return_value = (ModelSummary("focused-model"),)
         self.host.assign_profile_model("focused", "focused-model")
-        self.client.chat_stream.return_value = FakeStream([ChatEvent(done=True)])
+        self.client.chat_stream.return_value = FakeStream([ChatEvent(content="Reply", done=True)])
         list(self.host.start_chat(ChatStartRequest(conversation.id, "Question", "focused-model")))
         self.client.unload_model.side_effect = RuntimeError("unload failed")
         with self.assertRaisesRegex(RuntimeError, "unload failed"):

@@ -63,7 +63,7 @@ class ChatServiceTests(unittest.TestCase):
         self.assertTrue(stream.closed)
 
     def test_grounded_hlna_system_policy_is_always_sent_with_exact_model_label(self):
-        self.client.chat_stream.return_value = FakeStream([ChatEvent(done=True)])
+        self.client.chat_stream.return_value = FakeStream([ChatEvent(content="OK", done=True)])
         list(self.service.stream_reply(self.conversation.id, "Who are you?", "hlna-2b-gpu"))
         messages = self.client.chat_stream.call_args.args[1]
         self.assertEqual(messages[0].role, "system")
@@ -73,7 +73,7 @@ class ChatServiceTests(unittest.TestCase):
         self.assertEqual(messages[1], ChatMessage("user", "Who are you?"))
 
     def test_additional_system_context_cannot_replace_grounding_policy(self):
-        self.client.chat_stream.return_value = FakeStream([ChatEvent(done=True)])
+        self.client.chat_stream.return_value = FakeStream([ChatEvent(content="OK", done=True)])
         list(self.service.stream_reply(
             self.conversation.id, "Question", "local-model",
             system_prompt="Use a concise tone.",
@@ -82,6 +82,17 @@ class ChatServiceTests(unittest.TestCase):
         self.assertIn("You are HLNA", system.content)
         self.assertIn("Use a concise tone.", system.content)
         self.assertIn("Final accuracy requirement", system.content)
+
+    def test_empty_completed_response_is_an_error_and_not_persisted(self):
+        self.client.chat_stream.return_value = FakeStream([
+            ChatEvent(done=True, done_reason="length"),
+        ])
+        with self.assertRaisesRegex(ChatServiceError, "visible assistant response"):
+            list(self.service.stream_reply(self.conversation.id, "Question", "model"))
+        self.assertEqual(
+            [(m.role, m.content) for m in self.store.get_messages(self.conversation.id)],
+            [("user", "Question")],
+        )
 
     def test_failed_provider_start_keeps_user_turn_and_propagates(self):
         self.client.chat_stream.side_effect = RuntimeError("provider unavailable")
@@ -116,7 +127,7 @@ class ChatServiceTests(unittest.TestCase):
 
     def test_history_window_and_provider_options_are_forwarded(self):
         self.store.append_message(self.conversation.id, "user", "Earlier")
-        self.client.chat_stream.return_value = FakeStream([ChatEvent(done=True)])
+        self.client.chat_stream.return_value = FakeStream([ChatEvent(content="OK", done=True)])
         list(self.service.stream_reply(
             self.conversation.id, "Current", "model",
             options={"temperature": 0.2}, keep_alive="5m"
@@ -124,6 +135,7 @@ class ChatServiceTests(unittest.TestCase):
         _, kwargs = self.client.chat_stream.call_args
         self.assertEqual(kwargs["options"], {"temperature": 0.2})
         self.assertEqual(kwargs["keep_alive"], "5m")
+        self.assertIs(kwargs["think"], False)
         sent = self.client.chat_stream.call_args.args[1]
         self.assertIn("You are HLNA", sent[0].content)
         self.assertEqual([item.content for item in sent[1:]], ["Earlier", "Current"])

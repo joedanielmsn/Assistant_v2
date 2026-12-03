@@ -1,8 +1,23 @@
 //! Shared Tauri host policy and command-surface authorization.
 
+use std::path::{Path, PathBuf};
+
 /// Exact UI surface labels used by the Tauri configuration.
 pub const DESKTOP_SURFACE: &str = "main";
 pub const OVERLAY_SURFACE: &str = "helena-overlay";
+
+pub fn sidecar_executable_path(resource_dir: &Path) -> PathBuf {
+    if cfg!(target_os = "windows") {
+        resource_dir
+            .join("resources")
+            .join("python")
+            .join("python.exe")
+    } else {
+        resource_dir
+            .join("binaries")
+            .join("hlna-sidecar-unsupported")
+    }
+}
 
 const DESKTOP_COMMANDS: &[&str] = &[
     "host.health", "models.list", "profiles.list", "profiles.select", "profiles.assign_model", "conversations.create", "conversations.list",
@@ -55,6 +70,16 @@ mod tests {
     fn unknown_surface_labels_are_denied() {
         assert!(!surface_allows("external", "host.health"));
         assert!(!surface_allows("", "models.list"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_sidecar_path_matches_bundled_resource_layout() {
+        let resource_dir = Path::new(r"C:\Program Files\HLNA");
+        assert_eq!(
+            sidecar_executable_path(resource_dir),
+            PathBuf::from(r"C:\Program Files\HLNA\resources\python\python.exe")
+        );
     }
 
     #[test]

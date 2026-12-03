@@ -139,6 +139,7 @@ class OllamaClientTests(unittest.TestCase):
         self.assertEqual(events[-1].metadata["eval_count"], 2)
         self.assertEqual(_Handler.chat_payload["model"], "qwen3:latest")
         self.assertEqual(_Handler.chat_payload["stream"], True)
+        self.assertIs(_Handler.chat_payload["think"], False)
         self.assertEqual(
             _Handler.chat_payload["messages"],
             [
@@ -146,6 +147,13 @@ class OllamaClientTests(unittest.TestCase):
                 {"role": "user", "content": "Hello"},
             ],
         )
+
+    def test_chat_stream_can_explicitly_enable_thinking(self) -> None:
+        with self.client.chat_stream(
+            "qwen3:latest", [ChatMessage("user", "Hello")], think=True
+        ) as stream:
+            list(stream)
+        self.assertIs(_Handler.chat_payload["think"], True)
 
     def test_malformed_ndjson_fails_as_protocol_error(self) -> None:
         _Handler.malformed_stream = True
