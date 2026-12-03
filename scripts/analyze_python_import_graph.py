@@ -201,11 +201,18 @@ def main() -> int:
             if edge["source"] in module_set and edge["external_top_level"]
             and not (edge["scope"] == "module" and not edge["conditional"])
         })
+        all_scope_modules = set(closures[root])
+        all_scope_third_party = sorted({
+            edge["external_top_level"] for edge in edges
+            if edge["source"] in all_scope_modules and edge["external_top_level"]
+            and edge["external_top_level"] not in stdlib_names
+        })
         root_import_summaries[root] = {
             "module_level": module_level,
             "deferred_or_conditional": deferred,
             "module_level_third_party": [name for name in module_level if name not in stdlib_names],
             "deferred_or_conditional_third_party": [name for name in deferred if name not in stdlib_names],
+            "all_scope_third_party": all_scope_third_party,
         }
 
     result = {
@@ -253,8 +260,10 @@ def main() -> int:
         summary = root_import_summaries[root]
         lines.extend(["", "- Module-level third-party imports: " +
                       (", ".join(summary["module_level_third_party"]) or "None detected"), 
-                      "- Deferred/conditional third-party imports: " +
-                      (", ".join(summary["deferred_or_conditional_third_party"]) or "None detected"), ""])
+                      "- Deferred/conditional third-party imports in eager modules: " +
+                      (", ".join(summary["deferred_or_conditional_third_party"]) or "None detected"),
+                      "- Third-party imports across the all-scope potential closure: " +
+                      (", ".join(summary["all_scope_third_party"]) or "None detected"), ""])
 
     lines.extend(["## External top-level imports (whole source tree)", "",
                   "- Python interpreter used for distribution mapping: " + sys.version.split()[0],
