@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import sys
 from collections import defaultdict, deque
 from pathlib import Path
 from typing import Any
@@ -158,6 +159,26 @@ def main() -> int:
             queue.extend(sorted(adjacency[current] - seen))
         closures[requested] = sorted(seen)
 
+    # Separate eager module-level imports from function/class/conditional imports.
+    # The all-scope closure above is intentionally conservative and can be much larger.
+    module_adjacency: dict[str, set[str]] = defaultdict(set)
+    for edge in edges:
+        if edge["internal_target"] and edge["scope"] == "module" and not edge["conditional"]:
+            module_adjacency[edge["source"]].add(edge["internal_target"])
+
+    module_closures: dict[str, list[str]] = {}
+    for requested in args.roots:
+        root = resolve_internal(requested, index)
+        seen: set[str] = set()
+        queue = deque([root])
+        while queue:
+            current = queue.popleft()
+            if current in seen:
+                continue
+            seen.add(current)
+            queue.extend(sorted(module_adjacency[current] - seen))
+        module_closures[requested] = sorted(seen)
+
     try:
         from importlib.metadata import packages_distributions
         package_map = packages_distributions()
@@ -165,12 +186,34 @@ def main() -> int:
         package_map = {}
     external = sorted({e["external_top_level"] for e in edges if e["external_top_level"]})
     external_map = {name: sorted(package_map.get(name, [])) for name in external}
+    stdlib_names = set(getattr(sys, "stdlib_module_names", ())) | set(sys.builtin_module_names)
+
+    root_import_summaries: dict[str, dict[str, Any]] = {}
+    for root, module_names in module_closures.items():
+        module_set = set(module_names)
+        module_level = sorted({
+            edge["external_top_level"] for edge in edges
+            if edge["source"] in module_set and edge["external_top_level"]
+            and edge["scope"] == "module" and not edge["conditional"]
+        })
+        deferred = sorted({
+            edge["external_top_level"] for edge in edges
+            if edge["source"] in module_set and edge["external_top_level"]
+            and not (edge["scope"] == "module" and not edge["conditional"])
+        })
+        root_import_summaries[root] = {
+            "module_level": module_level,
+            "deferred_or_conditional": deferred,
+            "module_level_third_party": [name for name in module_level if name not in stdlib_names],
+            "deferred_or_conditional_third_party": [name for name in deferred if name not in stdlib_names],
+        }
 
     result = {
         "schema_version": 1,
         "analysis": "static AST; no application imports executed",
         "source_root": str(source_root),
         "roots": list(args.roots),
+        "python_version": sys.version.split()[0],
         "module_count": len(index),
         "edge_count": len(edges),
         "parse_error_count": len(parse_errors),
@@ -178,6 +221,9 @@ def main() -> int:
                     for name, path in sorted(index.items())],
         "edges": sorted(edges, key=lambda e: (e["source"], e["line"], e["target"], e["kind"])),
         "root_closures": closures,
+        "root_module_level_closures": module_closures,
+        "root_import_summaries": root_import_summaries,
+        "stdlib_top_level_modules": sorted(stdlib_names),
         "external_top_level_imports": external,
         "installed_distribution_mapping": external_map,
         "parse_errors": parse_errors,
@@ -194,16 +240,34 @@ def main() -> int:
         "- Python modules indexed: " + str(len(index)),
         "- Import edges: " + str(len(edges)),
         "- Parse errors: " + str(len(parse_errors)), "",
-        "## Requested root closures", "",
+        "## Requested root closures (all scopes; conservative upper bound)", "",
     ]
     for root, modules in closures.items():
         lines.extend(["### " + root, "", "- Transitive internal modules: " + str(len(modules)), ""])
         lines.extend("- " + module for module in modules)
         lines.append("")
-    lines.extend(["## External top-level imports", ""])
+    lines.extend(["## Requested root module-level closures (unconditional imports)", ""])
+    for root, modules in module_closures.items():
+        lines.extend(["### " + root, "", "- Transitive module-level modules: " + str(len(modules)), ""])
+        lines.extend("- " + module for module in modules)
+        summary = root_import_summaries[root]
+        lines.extend(["", "- Module-level third-party imports: " +
+                      (", ".join(summary["module_level_third_party"]) or "None detected"), 
+                      "- Deferred/conditional third-party imports: " +
+                      (", ".join(summary["deferred_or_conditional_third_party"]) or "None detected"), ""])
+
+    lines.extend(["## External top-level imports (whole source tree)", "",
+                  "- Python interpreter used for distribution mapping: " + sys.version.split()[0],
+                  "- Standard-library and built-in names are listed separately from third-party distribution mappings.",
+                  "- An empty distribution mapping means no matching distribution was found in this interpreter; it does not mean the import is unused.", ""])
     for name in external:
         dists = external_map.get(name, [])
-        suffix = " — distributions: " + ", ".join(dists) if dists else " — distribution mapping unavailable"
+        if name in stdlib_names:
+            suffix = " — Python standard library/builtin"
+        elif dists:
+            suffix = " — distributions: " + ", ".join(dists)
+        else:
+            suffix = " — no installed distribution mapping in this interpreter"
         lines.append("- " + name + suffix)
     lines.extend(["", "## Parse errors", ""])
     lines.extend("- " + item["module"] + " (" + item["file"] + "): " + item["error"]
@@ -212,6 +276,8 @@ def main() -> int:
         "", "## Interpretation notes", "",
         "- conditional=true marks imports inside conditional or try blocks; this is a syntactic hint, not proof of runtime optionality.",
         "- scope identifies module, function, async-function, or class nesting; function-local imports are distinguishable.",
+        "- root_closures includes all scopes and is a conservative potential-dependency upper bound; root_module_level_closures follows only unconditional module-level imports.",
+        "- Deferred/conditional imports are reported separately because they may not execute during ordinary module import.",
         "- from-member edges are conservative candidates; a member may be an attribute rather than a separately importable module.",
         "- Internal resolution chooses the nearest indexed module/package ancestor; review dynamic imports and namespace packages manually.",
         "- Installed distribution mapping reflects the Python environment running this script; run in a clean environment and compare lockfiles.",
