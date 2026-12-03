@@ -538,3 +538,15 @@ Detailed rationale and acceptance criteria: [HLNA-owned interface decision](../r
 - Row-Bot graph memory and Dream Cycle: **defer optional**; begin with SQLite and bounded lexical retrieval, then evaluate lazy vector/graph retrieval and idle-aware refinement only after resource measurement.
 
 Detailed pinned-source findings: [Agent execution and adaptation comparison](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#16-pinned-source-comparison--agent-execution-budgets-and-user-approved-adaptation).
+
+
+## 16. Skill package and parser proof-of-fit
+
+- **Adopt:** the ecosystem-compatible `SKILL.md` package convention and metadata-first/progressive-disclosure lifecycle.
+- **Do not import:** Row-Bot's complete `src/row_bot/skills.py`; it is coupled to Row-Bot config, registry, paths, provenance and application lifecycle.
+- **Do not add PyYAML yet:** Row-Bot's parser uses `yaml.safe_load`, while HLNA's embedded Python sidecar deliberately runs isolated with `-I -S -B` and a restricted standard-library runtime. Adding ambient site-packages would weaken the boundary.
+- **Next proof-of-fit:** compare a host-side Rust YAML parser with a strictly limited frontmatter format. Do not create a general-purpose home-grown YAML parser.
+- **Security contract:** skill instructions are untrusted guidance; manifest tool names never grant capabilities. Host/broker policy alone authorizes tools. References/assets must be path-confined; scripts remain disabled until OS-level isolation and explicit approvals exist.
+- Preserve the existing Calculation skill and current allowlist while defining the file-backed library contract.
+
+Detailed assessment: [Row-Bot skill parser proof-of-fit](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#17-skill-engine-implementation-proof-of-fit--row-bot-parser-versus-hlna-runtime).
