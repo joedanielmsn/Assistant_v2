@@ -242,10 +242,10 @@ async function sendMessage(content: string) {
     if (!activeConversation) await createConversation();
     const model = modelSelect.value;
     if (!model) { status("Select an available local model before sending."); return false; }
-    setSending(true);
-    status("Helena is thinking…");
     const previousAssignment = cachedProfiles.find(item => item.profile_id === activeProfileId)?.assigned_model;
     if (previousAssignment && previousAssignment !== model && !confirmModelRelease()) return false;
+    setSending(true);
+    status("Helena is thinking…");
     const assigned = await invoke<ModelProfile>("host_request", {
       command: "profiles.assign_model",
       payload: { profile_id: activeProfileId, model_name: model }
