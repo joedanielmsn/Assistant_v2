@@ -210,3 +210,8 @@ The host validates the inference option allowlist and numeric bounds before prov
 The model-profile layer now persists the active profile and per-profile Ollama model assignments in a dedicated, bounded, atomically replaced `model-profiles.json` file under the host-owned data directory. The profile store rejects malformed, duplicate-key, oversized, unknown-version and unknown-profile documents rather than silently resetting preferences.
 
 A narrow `profiles.assign_model` IPC command verifies the requested model against the current Ollama installed-model list before saving it. Chat startup uses the model assigned to the active profile, checks that it remains installed, and fails clearly if it has been removed; it does not silently fall back to a different model. Profile selection and assignment remain blocked while chat streams are active. UI controls and a dedicated model lifecycle controller (unload/load and recovery policy) remain follow-up work.
+
+
+## Follow-up batch — desktop model profile controls
+
+The desktop surface now exposes the Focused/Gaming selector and installed-model picker through the Rust-owned command allowlist. The desktop can list/select profiles and assign an installed Ollama model to the active profile. Model assignment is saved when the user sends a message, while explicit profile changes are persisted immediately. If a previously assigned model is missing, the desktop asks the user to choose another installed model rather than silently falling back. The overlay remains unable to alter model/profile settings; it shares the active backend profile automatically.
