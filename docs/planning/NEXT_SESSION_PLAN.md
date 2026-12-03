@@ -365,3 +365,21 @@ The current Ollama API contract documents `POST /api/chat`, message history, opt
 5. Keep voice coordinator source review/adaptation separate; voice is not part of the initial runtime profile.
 
 No upstream source has been copied into `src/hlna`, no dependencies have been installed, and no live Ollama/model test has been run.
+
+
+## HLNA-owned Ollama transport — first implementation slice (3 December 2026)
+
+An initial provider adapter now exists under `src/hlna/providers/`. It uses only the Python standard library and implements loopback-only service version, installed-model listing and pull-based NDJSON chat streaming. A focused local HTTP-server test suite is in `tests/unit/test_ollama_client.py`; it requires no Ollama install, model download or third-party package.
+
+The adapter is synchronous. The future desktop host must keep blocking reads off its UI/event-loop thread. Explicit stream close releases the client response, but prompt interruption of a blocked read and server-side generation cancellation remain unproven. Do not claim those behaviors until a live local Ollama test establishes them. Remote hosts, cloud routing, model downloads, tools, images and embeddings are deliberately excluded.
+
+**Next user-side validation:** pull the latest integration branch and run:
+
+```powershell
+Set-Location "$HOME\Projects\Assistant_v2"
+$env:PYTHONPATH = "src"
+py -3.13 -m unittest discover -s tests/unit -v
+git status --short --branch
+```
+
+No dependency installation is needed. This validates the HLNA broker and provider protocol tests together, but does not establish live Ollama operation.

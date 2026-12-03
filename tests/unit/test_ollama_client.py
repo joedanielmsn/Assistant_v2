@@ -1,0 +1,151 @@
+from __future__ import annotations
+
+import json
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from hlna.providers import (
+    ChatMessage,
+    OllamaClient,
+    OllamaProtocolError,
+    OllamaServiceError,
+)
+
+
+class _Handler(BaseHTTPRequestHandler):
+    chat_payload: dict | None = None
+    malformed_stream = False
+    fail_chat = False
+
+    def log_message(self, *_: object) -> None:
+        pass
+
+    def do_GET(self) -> None:
+        if self.path == "/api/version":
+            body = b'{"version":"0.14.0"}'
+        elif self.path == "/api/tags":
+            body = b'{"models":[{"name":"qwen3:latest","size":123,"digest":"abc"}]}'
+        else:
+            self.send_error(404)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self) -> None:
+        if self.path != "/api/chat":
+            self.send_error(404)
+            return
+        length = int(self.headers.get("Content-Length", "0"))
+        type(self).chat_payload = json.loads(self.rfile.read(length))
+        if type(self).fail_chat:
+            body = b'{"error":"model not found"}'
+            self.send_response(404)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if type(self).malformed_stream:
+            body = b'not-json\n'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-ndjson")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        records = [
+            b'{"message":{"role":"assistant","content":"Hel"}}\n',
+            b'{"message":{"role":"assistant","content":"lo"},"done":false}\n',
+            b'{"message":{"role":"assistant","content":""},"done":true,"done_reason":"stop","eval_count":2}\n',
+        ]
+        body = b"".join(records)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        # Deliberately split writes: the client must parse by line, not socket chunk.
+        for part in (body[:17], body[17:43], body[43:]):
+            self.wfile.write(part)
+            self.wfile.flush()
+
+
+class OllamaClientTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=2)
+
+    def setUp(self) -> None:
+        _Handler.chat_payload = None
+        _Handler.malformed_stream = False
+        _Handler.fail_chat = False
+        self.client = OllamaClient(self.base_url)
+
+    def test_loopback_health_and_model_listing(self) -> None:
+        self.assertEqual(self.client.version().version, "0.14.0")
+        models = self.client.list_models()
+        self.assertEqual(len(models), 1)
+        self.assertEqual(models[0].name, "qwen3:latest")
+        self.assertEqual(models[0].size, 123)
+
+    def test_chat_stream_parses_records_and_sends_explicit_history(self) -> None:
+        messages = [
+            ChatMessage("system", "Be concise."),
+            ChatMessage("user", "Hello"),
+        ]
+        with self.client.chat_stream(
+            "qwen3:latest", messages, options={"temperature": 0.2}
+        ) as stream:
+            events = list(stream)
+        self.assertEqual([event.content for event in events], ["Hel", "lo", ""])
+        self.assertTrue(events[-1].done)
+        self.assertEqual(events[-1].done_reason, "stop")
+        self.assertEqual(events[-1].metadata["eval_count"], 2)
+        self.assertEqual(_Handler.chat_payload["model"], "qwen3:latest")
+        self.assertEqual(_Handler.chat_payload["stream"], True)
+        self.assertEqual(
+            _Handler.chat_payload["messages"],
+            [
+                {"role": "system", "content": "Be concise."},
+                {"role": "user", "content": "Hello"},
+            ],
+        )
+
+    def test_malformed_ndjson_fails_as_protocol_error(self) -> None:
+        _Handler.malformed_stream = True
+        with self.assertRaises(OllamaProtocolError):
+            next(self.client.chat_stream("qwen3:latest", [ChatMessage("user", "Hi")]))
+
+    def test_http_error_is_reported_without_leaking_raw_request(self) -> None:
+        _Handler.fail_chat = True
+        with self.assertRaisesRegex(OllamaServiceError, "HTTP 404"):
+            self.client.chat_stream("missing:model", [ChatMessage("user", "Hi")])
+
+    def test_stream_can_be_closed_early(self) -> None:
+        stream = self.client.chat_stream("qwen3:latest", [ChatMessage("user", "Hi")])
+        stream.close()
+        with self.assertRaises(StopIteration):
+            next(stream)
+
+    def test_remote_hosts_are_rejected_by_default(self) -> None:
+        with self.assertRaisesRegex(ValueError, "loopback"):
+            OllamaClient("http://192.0.2.10:11434")
+
+    def test_invalid_message_role_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            ChatMessage("tool", "run something")
+
+
+if __name__ == "__main__":
+    unittest.main()
