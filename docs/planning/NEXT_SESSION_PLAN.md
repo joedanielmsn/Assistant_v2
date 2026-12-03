@@ -1,3 +1,20 @@
+# Strategy override — reuse-first foundation decision (3 December 2026)
+
+**This section is the current priority and supersedes older “next capability” instructions below until the foundation decision is made.**
+
+HLNA's next work is a source-adoption proof-of-fit, not another custom capability. See [REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md).
+
+- Keep the user-verified Windows build intact as the fallback.
+- Compare Hermes Agent + Desktop and Row-Bot v5.4.0 as whole-product candidates, with exact pinned revisions.
+- Reassess LaRuche rather than treating it as the automatic fallback; the checked v1.7.0 LICENSE is MPL-2.0 and its recent activity/adoption evidence is limited.
+- Inspect source-level tool execution, approval, OS isolation, memory, skills, local-only behaviour, dependency closure, licensing and resource costs.
+- Do not implement the proposed system-information skill or expand custom memory, task, browser, voice or tool-loop infrastructure until the comparison is complete.
+- Do not replace the installed app, change Ollama models/settings, or merge a foundation pivot before the replacement is proven and the decision is documented.
+
+**Live Git state:** `main` is `078cd91777200374f7cdfc198e1df3938fe9e21b`; `integration/row-bot-v5.4.0` is `62bf4aa37f7af8f92963a9d5d8f0478ed5a99082` and is two commits behind main. PR #5 remains open against the older integration branch and overlaps later handoff documentation; reconcile it before merging or closing.
+
+---
+
 # HLNA — next engineering batch
 
 **Repository:** joedanielmsn/Assistant_v2  
