@@ -526,3 +526,15 @@ See [the detailed focused source audit](../research/foundations/REUSE_FIRST_FOUN
 - UI controls never enforce security; consequential actions remain host/broker-authorized and backend-state-driven.
 
 Detailed rationale and acceptance criteria: [HLNA-owned interface decision](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#14-hlna-owned-interface--explicit-product-boundary).
+
+
+## 15. Agent execution, adaptive learning and memory — current disposition
+
+- Hermes agent loop: **reference only**; internal context, registry, session and provider contracts make it unsuitable as a small drop-in runtime.
+- Row-Bot LangGraph runtime: **defer**; keep the working HLNA loop until a measured proof-of-fit supports migration.
+- Row-Bot turn budgets and no-progress protections: **adapt selectively**; prioritize bounded iterations, deterministic loop detection, cancellation and exactly-once finalization concepts.
+- Row-Bot durable parent/child orchestration: **defer**; it is a substantial checkpoint/task-store subsystem and not part of HLNA's default single-agent profile.
+- Row-Bot Controlled Self-Evolution: **adapt the proposal lifecycle**, not the engine; user-reviewed proposals, preview/diff, explicit approval, audit trail, rollback and rejection memory.
+- Row-Bot graph memory and Dream Cycle: **defer optional**; begin with SQLite and bounded lexical retrieval, then evaluate lazy vector/graph retrieval and idle-aware refinement only after resource measurement.
+
+Detailed pinned-source findings: [Agent execution and adaptation comparison](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md#16-pinned-source-comparison--agent-execution-budgets-and-user-approved-adaptation).
