@@ -267,3 +267,46 @@ py -3.13 .\scripts\build_payload_manifest.py --root <STAGED_PAYLOAD_DIRECTORY> -
 ```
 
 After the manifest is reviewed and all entries are grounded, rerun with `--enforce` as a release gate. Replace the placeholder stage path with the actual staging directory; do not run against the repository root. The local working allowlist should not be committed until it has been reviewed for completeness and correctness.
+
+
+
+## Import-graph interpretation and revised analyzer — 3 December 2026
+
+The user's Windows run completed successfully with 865 modules indexed, 30,521 import edges and zero parse errors. The first report's all-scope closures (790 for `row_bot.app`; 674 for most candidate roots) include function-local, async-function, class and conditional imports. They are conservative potential-dependency closures, not eager import footprints.
+
+A second calculation over the uploaded JSON, restricted to unconditional module-level imports, gives these preliminary counts:
+
+| Root | All-scope potential | Unconditional module-level |
+|---|---:|---:|
+| `row_bot.app` | 790 | 81 |
+| `row_bot.providers.ollama` | 674 | 6 |
+| `row_bot.models` | 674 | 7 |
+| `row_bot.threads` | 674 | 6 |
+| `row_bot.agent` | 674 | 38 |
+| `row_bot.tools` | 674 | 9 |
+| `row_bot.knowledge_graph` | 674 | 4 |
+| `row_bot.mcp_client.runtime` | 674 | 14 |
+| `row_bot.voice.coordinator` | 1 | 1 |
+
+The analyzer has been revised to emit both closure types and root-scoped external import summaries, separating standard-library/builtin names from third-party imports and identifying deferred/conditional imports. The first report's global distribution map was empty because it was generated with the general Python 3.13 interpreter, not a Row-Bot dependency environment; this does not mean the third-party imports are unused or absent from the lockfile.
+
+Key preliminary findings:
+- Ollama is a plausible narrow proof-of-fit candidate: six unconditional internal modules. Its tool round-trip probe lazily imports `httpx` and `row_bot.models`; do not make that probe a requirement for ordinary local chat.
+- The model module's unconditional closure is seven modules; optional Ollama and provider-resolution imports need separate treatment.
+- Threads has six unconditional internal modules but imports LangGraph's SQLite saver at module scope; prefer HLNA-owned SQLite history unless its thread features justify LangGraph.
+- Agent (38 modules), MCP runtime (14 modules with LangChain Core/Pydantic), and knowledge graph (4 modules with NetworkX/NumPy) remain optional/advanced candidates, not default-core dependencies.
+- Tools has nine unconditional modules but still centralizes registry policy; use an HLNA-owned minimal brokered registry for the first slice.
+- Voice coordinator is a one-module, standard-library-only candidate for isolated review/adaptation. The pinned upstream root LICENSE is Apache-2.0; preserve applicable NOTICE material and confirm no module-specific third-party content before reuse.
+
+A detailed record is in `docs/research/foundations/ROW_BOT_IMPORT_GRAPH_FINDINGS_2026-12-03.md`.
+
+**Next user-side action:** pull the latest integration branch and regenerate the graph with the revised script:
+
+```powershell
+Set-Location "$HOME\Projects\Assistant_v2"
+git pull --ff-only origin integration/row-bot-v5.4.0
+py -3.13 .\scripts\analyze_python_import_graph.py
+git status --short --branch
+```
+
+Send the regenerated Markdown and JSON reports. Then build only a disposable minimal Python 3.13 environment for the six-module Ollama boundary and run targeted import probes. Do not install all extras, download models, or import the full application. No Row-Bot source has been imported into HLNA and no runtime import probe has yet been performed.
