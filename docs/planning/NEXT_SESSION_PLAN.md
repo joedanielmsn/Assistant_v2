@@ -225,3 +225,15 @@ The Ollama adapter now supports the documented local generate endpoint with `kee
 ## Follow-up implementation — compact interactive Helena overlay
 
 The overlay now has a deliberately narrow, read-only profile view and uses the active profile's assigned, installed model. It can create/reuse a recent conversation in the shared SQLite store, send a text message, display streamed responses with speech-state animation, and stop its own active response. It cannot change profiles or model assignments. Microphone/listening remains off. A follow-up UI check should verify that concurrent desktop/overlay streams remain visually attributable and that the overlay's selected conversation semantics are clear.
+
+## Active engineering batch — HLNA-owned model tool loop
+
+The Ollama adapter now parses structured function calls and can round-trip assistant tool-call and tool-result messages. The trusted chat service offers only `calculator_evaluate`, dispatches it through the existing `CalculatorCapability` and `CapabilityBroker`, and bounds execution to three tool-call rounds and four calls per response. Unknown tool names are never executed. Tool calls/results remain ephemeral provider context; only the final user-facing reply is written to conversation history.
+
+Focused mocked-provider tests cover serialization, full tool-result round trip, audit logging, policy denial and rejection of unknown tool names. A one-shot host-level live smoke against the already-resident local model invoked the brokered calculator once, recorded an allowed audit event and returned `437`; this does not prove reliable tool selection or installed-UI integration. Perform a harmless installed-UI calculator request and confirm its audit event before treating live tool use as complete.
+
+### Active brain-feature slice — safe first-party skills
+
+The desktop now exposes an opt-in, per-turn Calculation skill from a versioned built-in catalog. It displays provenance and brokered tool IDs, sends only catalog IDs through IPC, rejects unknown IDs before starting work, and adds static guidance without introducing executable skill files or new tool handlers. The overlay retains the shared chat path and sends no skill unless it gains an explicit selector.
+
+Keep third-party skill imports disabled. Future skills must stay declarative, visibly sourced and explicitly bound to stable tool IDs; they must never execute skill-provided code, load arbitrary filesystem prompts, mint approvals or bypass the broker. The next capability slice should be a read-only system-information tool only after typed schemas, data minimization and exact broker policy coverage are designed and tested.

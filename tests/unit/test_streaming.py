@@ -36,9 +36,13 @@ class FakeStream:
 class StreamingContractTests(unittest.TestCase):
     def test_request_snapshots_nested_json_options(self):
         options = {"temperature": 0.2, "nested": {"top_k": 10}}
-        request = ChatStartRequest("conversation-1", "Hello", "model", options=options)
+        request = ChatStartRequest(
+            "conversation-1", "Hello", "model",
+            skill_ids=["calculation"], options=options,
+        )
         options["nested"]["top_k"] = 99
         self.assertEqual(request.to_dict()["options"]["nested"]["top_k"], 10)
+        self.assertEqual(request.to_dict()["skill_ids"], ["calculation"])
         with self.assertRaises(TypeError):
             request.options["nested"]["top_k"] = 20
 
@@ -47,6 +51,10 @@ class StreamingContractTests(unittest.TestCase):
             ChatStartRequest("c", "hello", "m", options={"bad": object()})
         with self.assertRaises(ValueError):
             ChatStartRequest("c", "hello", "m", contract_version=2)
+        with self.assertRaises(ValueError):
+            ChatStartRequest("c", "hello", "m", skill_ids=["bad id"])
+        with self.assertRaises(ValueError):
+            ChatStartRequest("c", "hello", "m", skill_ids=["calculation", "calculation"])
 
 
 class BackgroundChatRunnerTests(unittest.TestCase):

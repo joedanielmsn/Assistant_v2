@@ -31,6 +31,7 @@ _MAX_EXPRESSION_LENGTH = 256
 _MAX_AST_NODES = 64
 _MAX_ABS_VALUE = 1e12
 _MAX_EXPONENT = 12
+CALCULATOR_FUNCTION_NAME = "calculator_evaluate"
 
 
 def _bounded(value: float) -> float | int:

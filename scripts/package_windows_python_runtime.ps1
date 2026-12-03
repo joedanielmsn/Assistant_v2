@@ -105,6 +105,10 @@ try {
     )
     try {
         $files = Get-ChildItem -LiteralPath $sourceRoot -File -Recurse |
+            Where-Object {
+                $_.Extension -ne ".pyc" -and
+                $_.FullName -notmatch '[\\/]+__pycache__[\\/]'
+            } |
             Sort-Object { $_.FullName.Substring($sourceRoot.Length).Replace([string][char]92, "/") }
         foreach ($file in $files) {
             $relative = $file.FullName.Substring($sourceRoot.Length).TrimStart([char[]]@([char]92, [char]47)).Replace([string][char]92, "/")

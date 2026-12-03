@@ -3,6 +3,7 @@
 from .ollama import (
     ChatEvent,
     ChatMessage,
+    ChatToolCall,
     ModelSummary,
     OllamaClient,
     OllamaError,
@@ -15,6 +16,7 @@ from .ollama import (
 __all__ = [
     "ChatEvent",
     "ChatMessage",
+    "ChatToolCall",
     "ModelSummary",
     "OllamaClient",
     "OllamaError",
