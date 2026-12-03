@@ -6,6 +6,44 @@ param(
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
+# Quote one argument using the Windows C runtime command-line parsing rules.
+# This is used only on .NET Framework, where ProcessStartInfo.ArgumentList is absent.
+function ConvertTo-WindowsProcessArgument {
+    param([Parameter(Mandatory = $true)][string]$Argument)
+
+    if ($Argument.Length -gt 0 -and $Argument -notmatch '[\s"]') {
+        return $Argument
+    }
+
+    $builder = [System.Text.StringBuilder]::new()
+    [void]$builder.Append([char]34)
+    $backslashes = 0
+    foreach ($character in $Argument.ToCharArray()) {
+        if ($character -eq [char]92) {
+            $backslashes++
+            continue
+        }
+        if ($character -eq [char]34) {
+            for ($index = 0; $index -lt (2 * $backslashes + 1); $index++) {
+                [void]$builder.Append([char]92)
+            }
+            [void]$builder.Append([char]34)
+        } else {
+            for ($index = 0; $index -lt $backslashes; $index++) {
+                [void]$builder.Append([char]92)
+            }
+            [void]$builder.Append($character)
+        }
+        $backslashes = 0
+    }
+    # Backslashes immediately before the closing quote must be doubled.
+    for ($index = 0; $index -lt (2 * $backslashes); $index++) {
+        [void]$builder.Append([char]92)
+    }
+    [void]$builder.Append([char]34)
+    return $builder.ToString()
+}
+
 $pythonVersion = "3.14.10"
 $archiveName = "python-3.14.10-embeddable-amd64.zip"
 $archiveUrl = "https://www.python.org/ftp/python/3.14.10/$archiveName"
@@ -137,8 +175,21 @@ try {
     $start.RedirectStandardInput = $true
     $start.RedirectStandardOutput = $true
     $start.RedirectStandardError = $true
-    foreach ($arg in @("-I", "-S", "-B", "-m", "hlna.app.sidecar", "--data-dir", $dataRoot)) {
-        [void]$start.ArgumentList.Add($arg)
+    $processArguments = @("-I", "-S", "-B", "-m", "hlna.app.sidecar", "--data-dir", $dataRoot)
+    # ProcessStartInfo.ArgumentList is available on modern .NET but not on
+    # Windows PowerShell 5.1/.NET Framework. Detect it by reflection so this
+    # script works in both environments without weakening argument boundaries.
+    $argumentListProperty = $start.GetType().GetProperty("ArgumentList")
+    if ($null -ne $argumentListProperty) {
+        $argumentList = $argumentListProperty.GetValue($start, $null)
+        foreach ($arg in $processArguments) {
+            [void]$argumentList.Add($arg)
+        }
+    } else {
+        $quotedArguments = foreach ($arg in $processArguments) {
+            ConvertTo-WindowsProcessArgument -Argument $arg
+        }
+        $start.Arguments = $quotedArguments -join " "
     }
     $process = [System.Diagnostics.Process]::new()
     $process.StartInfo = $start
@@ -146,7 +197,7 @@ try {
     $processStarted = $true
     $readyTask = $process.StandardOutput.ReadLineAsync()
     if (-not $readyTask.Wait([TimeSpan]::FromSeconds(20))) {
-        $process.Kill($true)
+        $process.Kill()
         throw "Packaged Python sidecar did not send its readiness frame within 20 seconds"
     }
     $readyLine = $readyTask.GetAwaiter().GetResult()
@@ -162,7 +213,7 @@ try {
     $idleWorkingSetBytes = [long]$process.WorkingSet64
     $process.StandardInput.Close()
     if (-not $process.WaitForExit(10000)) {
-        $process.Kill($true)
+        $process.Kill()
         throw "Packaged Python sidecar did not exit after parent stdin closed"
     }
     if ($process.ExitCode -ne 0) {
@@ -171,7 +222,7 @@ try {
     }
 } finally {
     if ($process -and $processStarted -and -not $process.HasExited) {
-        $process.Kill($true)
+        $process.Kill()
         $process.WaitForExit()
     }
     if ($process) { $process.Dispose() }

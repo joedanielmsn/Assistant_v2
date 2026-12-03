@@ -62,6 +62,11 @@ class BackgroundChatRunnerTests(unittest.TestCase):
         self.assertEqual(events[0].content, "Hi")
         self.assertEqual(events[1].metadata["eval_count"], 1)
         self.assertTrue(stream.closed)
+        # The terminal event is delivered just before the worker unregisters
+        # itself. Wait for that final bookkeeping rather than racing the thread.
+        deadline = time.monotonic() + 1
+        while runner.active_count and time.monotonic() < deadline:
+            time.sleep(0.01)
         self.assertEqual(runner.active_count, 0)
         self.assertTrue(runner.shutdown())
 
