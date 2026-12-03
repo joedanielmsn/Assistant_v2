@@ -1,20 +1,22 @@
-# Next engineering batch — HLNA
+# HLNA — next engineering batch
 
 **Working branch:** `integration/row-bot-v5.4.0`  
-**Foundation direction:** Row-Bot v5.4.0 remains audit-only; HLNA's first runtime path is original, narrow host code.  
-**Current validated components:** capability broker (11 tests), Ollama transport (7 tests), SQLite conversation store (6 tests).  
-**Next validation target:** chat orchestration and brokered calculator, followed by the complete unit suite.
+**Foundation direction:** Row-Bot v5.4.0 remains audit-only; first runtime path is narrow HLNA-owned host code.  
+**Latest Windows validation:** 37/37 unit tests passed on Python 3.13 (2026-12-03).
 
-## Implemented in the current batch
+## Implemented
 
-- Chat orchestration joins the local provider adapter to SQLite history.
-- A user message is persisted before provider startup; assistant text is committed only on a completion event.
-- Streaming iterator closure releases the response; partial assistant text is not persisted as a completed turn.
-- Same-conversation turns are serialized within one service instance.
-- A bounded arithmetic capability routes through the capability broker and uses a restricted AST evaluator rather than `eval`.
-- Both features use only the Python standard library and are covered by focused unit tests.
+- Capability broker with exact-match, default-deny policy and append-only audit.
+- Loopback-only standard-library Ollama adapter.
+- SQLite conversation persistence.
+- Streaming chat orchestration with per-conversation turn serialization.
+- Bounded calculator routed through the capability broker.
+- Host composition root and application facade wiring the above pieces.
+- Host lifecycle and focused mocked-provider integration tests.
 
-## Windows validation
+## Current validation target
+
+The latest host-runtime batch adds five integration tests. Expected complete suite: **42 tests**. No model download or Ollama service is needed.
 
 ```powershell
 Set-Location "$HOME\\Projects\\Assistant_v2"
@@ -24,14 +26,12 @@ py -3.13 -m unittest discover -s tests/unit -v
 git status --short --branch
 ```
 
-Expected: 37 tests (24 existing, 6 chat-service tests and 7 calculator tests). No package install, model download or machine setting change is required.
+## After validation
 
-## Next larger batch after validation
+1. Add a host-managed background stream bridge with bounded buffering, cooperative cancellation and deterministic shutdown; retain the documented limitation that a blocked synchronous socket read cannot be forcibly interrupted safely.
+2. Define stable UI/IPC request and event contracts before building the desktop shell.
+3. Add host configuration persistence and schema migrations, while keeping secrets out of the configuration database.
+4. Complete Row-Bot adoption gates: exact staged asset hashes and provenance, dependency-license reconciliation, outbound request audit, and Windows-specific CUA isolation design. Do not import Row-Bot application code until those gates pass.
+5. Then progress toward the Windows desktop shell and packaging. Linux/CachyOS remains a later target.
 
-1. Add a host composition root that creates the SQLite store, audit sink, policy engine, Ollama client, chat service and calculator capability with explicit paths and safe defaults.
-2. Add a small application-facing facade for health/model listing and conversation operations, keeping blocking provider reads off the UI thread.
-3. Add bounded host lifecycle and shutdown semantics, including deterministic closure of streams and SQLite connections.
-4. Add focused integration tests with a mocked provider and temporary database; avoid introducing a web framework or desktop UI before the host contract stabilizes.
-5. In parallel, finish the source/payload adoption gates: exact staged asset hashes and provenance, licence reconciliation, outbound request audit, and Windows-specific CUA isolation design. Do not import Row-Bot application code until those gates pass.
-
-No live Ollama, desktop UI, OS sandbox, or resource benchmark is claimed by this batch.
+No live Ollama test, UI integration, OS sandbox, or resource benchmark is claimed.
