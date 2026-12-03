@@ -393,3 +393,11 @@ No user-side command is currently required. Ask for a product decision only if t
 - Design HLNA memory in stages: approved structured preferences, approved episodic workflow records, local FTS5 retrieval, review/edit/forget controls, then feedback-based adaptation. Keep transcript history separate.
 - Do not silently promote inferred facts to trusted memory, auto-execute generated scripts, or require model-weight fine-tuning.
 - Next: rank individually extractable source components with exact paths, licenses, dependency delta and tests; then finalize the first code slice after the foundation direction is accepted.
+
+
+## Agent loop and tool registry donor findings
+
+- Keep HLNA's existing chat/stream/cancel lifecycle; Hermes conversation loop is too coupled to transplant. Extract isolated retry, interruption and tool-round reliability ideas only.
+- Evolve Phase A registry using Hermes ToolEntry metadata patterns (availability, timeout, result caps) and Row-Bot passive catalog/fail-closed persistence patterns. Keep explicit registration; no import-time executable discovery.
+- Defer multi-agent orchestration and durable parent/child workflows. First harden one sequential agent with bounded tool calls, cancellation, recovery and resource budgets.
+- Audit section 29 records exact pinned-source findings.
