@@ -24,7 +24,7 @@
 
 ## Immediate next work
 
-Follow `docs/planning/NEXT_SESSION_PLAN.md`. The next capability candidate is a minimal, read-only system-information tool, but design its data schema and privacy boundary before implementation. Exclude identifiers, process lists, environment variables and paths; do not use shell, PowerShell, subprocess or arbitrary file reads. Keep permissions exact and default-deny, with typed inputs/outputs, bounded output and audit tests.
+The next work is the reuse-first foundation comparison documented in [REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md](../research/foundations/REUSE_FIRST_FOUNDATION_AND_SOURCE_ADOPTION_AUDIT_2026-12-03.md). Compare Hermes Agent + Desktop and Row-Bot v5.4.0 before implementing another HLNA-owned capability. The proposed system-information skill is paused until the foundation decision. Keep this user-verified Windows build intact while evaluating alternatives.
 
 ## Local worktree caution
 
@@ -35,3 +35,11 @@ The following local state was intentionally left uncommitted and must not be del
 - `desktop/app/resources/python/` contains the staged CPython payload, generated runtime archive and manifest. The local NSIS/MSI installers were built from this payload.
 
 The PowerShell runtime packager is subject to the machine's script execution policy. Do not weaken or bypass that policy. If packaging validation is needed, use an approved method and verify the resulting staged runtime through the existing Rust bridge test.
+
+
+## Live repository state — 3 December 2026
+
+- Canonical `main`: `078cd91777200374f7cdfc198e1df3938fe9e21b`.
+- `integration/row-bot-v5.4.0`: `62bf4aa37f7af8f92963a9d5d8f0478ed5a99082`, two commits behind `main`.
+- PR #5 remains open against the older integration branch. Its handoff additions overlap later documentation on `main`; inspect and reconcile before merge or closure.
+- The current source-adoption audit is research-only. No application source was replaced or removed.
