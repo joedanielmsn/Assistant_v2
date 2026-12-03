@@ -681,3 +681,34 @@ Before adopting any upstream assets, add a deterministic staged-payload manifest
 ### Status and limits
 
 This section is based on the static findings already recorded in sections 11–17. No import graph, clean-environment probe, staged installer manifest, source build or runtime test has been run. The table is a concrete implementation plan, not a claim that upstream modules are already extracted or HLNA is buildable.
+
+
+## 19. Reproducible audit tooling — 3 December 2026
+
+Two small standard-library Python utilities have been added to convert the static audit plan into repeatable local evidence.
+
+### Static import graph generator
+
+`scripts/analyze_python_import_graph.py` indexes Python modules beneath `upstream/row-bot/src` and parses source with `ast`. It does not import or execute upstream modules. It records source/target names, source line, lexical scope, conditional/try context, internal module resolution, external top-level imports, and root-specific transitive internal closures. The nine roots are the ones named in section 18.
+
+Run from the repository root:
+
+```powershell
+py -3.13 .\scripts\analyze_python_import_graph.py
+```
+
+Outputs:
+- `artifacts/import-graph/row-bot-import-graph.json`
+- `artifacts/import-graph/row-bot-import-graph.md`
+
+The installed distribution mapping reflects the interpreter environment running the script. Run in the intended clean audit environment and reconcile it with the pinned dependency locks. AST resolution is conservative: dynamic imports, namespace-package behavior, attribute-vs-module ambiguity in `from ... import ...`, and runtime branch conditions require manual review. This report is not a clean import probe or runtime trace.
+
+### Staged-payload provenance manifest
+
+`scripts/build_payload_manifest.py` hashes regular files in an explicitly supplied staging directory and maps them to a reviewed JSON allowlist. It records normalized path, byte size, SHA-256, payload profile, source project, immutable source revision/version, source URL where available, licence identifier, notice path, modification status, and distribution decision. It also reports unmapped files, stale allowlist paths, invalid metadata, and staged symlinks requiring manual review.
+
+A blank template is provided at `packaging/payload-allowlist.example.json`. Copy it to a local working file, add only evidence-backed entries, and run report-only against the actual stage directory. Do not run against the repository root. The optional `--enforce` mode blocks unmapped files, review decisions, invalid/missing required metadata, stale allowlist paths, and symlinks.
+
+### Current evidence status
+
+The scripts and documentation are committed, but neither utility has yet been executed against the user's local clone or the staged installer payload. Their outputs, parse-error counts, and Windows behavior remain unverified. Do not claim that import isolation, a minimal dependency set, payload completeness, or packaging readiness has been established until the generated reports are reviewed and isolated import probes are run.
