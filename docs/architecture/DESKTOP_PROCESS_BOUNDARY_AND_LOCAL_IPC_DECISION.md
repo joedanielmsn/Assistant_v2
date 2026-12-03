@@ -168,3 +168,48 @@ The first Tauri proof should establish:
 The overlay's always-on-top, drag, resize, click-through, position persistence and animation are presentation behaviors; they do not create a separate assistant backend. Microphone/listening and screen awareness remain independently permissioned, visibly indicated and off by default. Reduced-motion and high-contrast/low-transparency fallbacks are mandatory.
 
 The detailed product requirements and staged proof are in [DUAL_SURFACE_DESKTOP_AND_HELENA_OVERLAY.md](DUAL_SURFACE_DESKTOP_AND_HELENA_OVERLAY.md).
+
+
+## Packaging research update — Windows-first runtime (3 December 2026)
+
+### Findings from the current HLNA source tree
+
+The implemented sidecar dependency closure is currently entirely within the Python standard library. The entry point imports the host composition root, command router, chat, provider, security, storage and calculator modules; those modules use standard-library facilities such as sqlite3, urllib, threading, json, pathlib and dataclasses. No third-party Python runtime package is currently required by this source closure. This is a source inspection finding, not yet a clean-room import or executable test.
+
+That changes the packaging trade-off: adding PyInstaller now would introduce a build-time dependency and bootloader/tooling surface solely to freeze code that currently has no third-party Python dependencies.
+
+### Preferred Windows proof: official CPython embeddable distribution
+
+For the first Windows packaging experiment, prefer the official CPython Windows embeddable distribution over PyInstaller one-file/one-folder:
+
+- It is explicitly intended to be embedded with another application and is isolated from user Python installations, environment variables, registry settings and installed packages.
+- It includes the interpreter and precompiled standard library, while excluding pip, Tcl/Tk and documentation that HLNA does not need.
+- The app can carry the HLNA Python source as a versioned application archive and set the embeddable ._pth search path explicitly. Do not enable site or pip.
+- Rust must launch the interpreter using a fixed, reviewed argument vector (interpreter flags, fixed module/script entry point, then trusted app-data path). The WebView must never influence the executable, flags, module path or data directory.
+- Rename the interpreter executable only if a Windows proof confirms CPython still resolves the matching DLL and ._pth files correctly; otherwise keep the official name and make the fixed resource path explicit.
+- The embedded distribution does not include the Microsoft C runtime. The installer must detect/provision the supported runtime or document a validated prerequisite path; do not assume every fresh Windows installation already has it.
+- Include the applicable PSF license and third-party notices from the exact downloaded distribution. Pin an exact supported CPython security release and verify its official SHA-256 before staging.
+
+The official Python documentation describes this package as an application-local embedded runtime and documents its isolation, omitted components and C-runtime responsibility: https://docs.python.org/3.13/using/windows.html#the-embeddable-package
+
+### Why PyInstaller is not the default
+
+PyInstaller remains a viable fallback if an executable wrapper materially improves deployment or if the runtime later gains dependencies that make the embeddable layout impractical. Its current published licensing model is GPL-2.0-or-later with a bootloader exception, and its documentation says generated bundles may be distributed under the application's chosen licence subject to dependency licences. That is not an automatic licence problem, but it adds another build tool and an additional licence/provenance record without a demonstrated need today: https://www.pyinstaller.org/en/stable/license.html
+
+Do not add PyInstaller to the runtime dependency set merely to satisfy Tauri's word “sidecar”: Tauri can bundle target-specific external binaries and resources, and the Rust host can launch a packaged interpreter directly. Tauri's external-binary documentation confirms target-triple-specific packaging: https://v2.tauri.app/develop/sidecar/
+
+### Required implementation proof before choosing
+
+1. Add a fixed-argument spawn API to the Rust bridge while preserving the existing safe spawn convenience API and never invoking a shell.
+2. Build a Windows staging script that downloads a pinned official embeddable archive, verifies SHA-256, extracts only required runtime files, builds a deterministic HLNA source archive, and writes the restrictive ._pth file.
+3. Add a machine-readable runtime manifest containing exact Python version, source URL, archive hash, target triple, file hashes, licence/notice paths and inclusion decisions. Fail staging if a file is unmapped or has a review status.
+4. Test launch from a path containing spaces and non-ASCII characters, with Python removed from PATH and with hostile Python environment variables set. Confirm the process uses only the packaged runtime.
+5. Exercise readiness, all existing IPC tests, malformed/oversized frames, parent shutdown, child crash and cleanup using the actual packaged interpreter.
+6. Measure staged size, cold/warm startup and idle memory on Windows. Compare with a PyInstaller proof only if a measurable reason remains.
+7. Verify the Microsoft C runtime path on a clean Windows image and document WebView2 recovery/prerequisite behavior.
+8. Do not yet claim Linux packaging: choose and validate a separate target-specific Linux runtime artifact when Linux becomes an active delivery target. Never reuse the Windows interpreter package.
+
+### Status
+
+**Decision:** CPython embeddable distribution is the preferred Windows-first proof; PyInstaller is retained as a measured fallback.  
+**Not yet done:** no runtime archive downloaded, no hash pinned, no staging script, no executable bundle, no installer, no packaged-process test, no startup/size benchmark and no fresh-machine runtime test. The backend therefore remains intentionally offline in the current desktop shell until this gate passes.

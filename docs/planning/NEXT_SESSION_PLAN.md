@@ -68,3 +68,44 @@ Initial host implementation is now in `desktop/app` with a static Vite frontend 
 - CI workflow added for Windows and Ubuntu to build the frontend, test host policy and check the Tauri crate.
 
 **Known incomplete gate:** the frozen Python sidecar is not yet bundled. Until that packaging/licensing gate is completed, the app deliberately reports backend-offline instead of silently falling back to system Python. This implementation has not yet passed CI or a local Windows build.
+
+
+## Active implementation status — Tauri host CI and sidecar packaging research (3 December 2026)
+
+### Tauri host CI result
+
+The dual-surface Tauri host workflow 47050468573 completed successfully:
+- windows-latest: frontend dependency install, static UI build, host policy tests and Tauri cargo check all passed.
+- ubuntu-24.04: the same four validation stages all passed.
+- This is GitHub Actions CI, not a local Windows build or runtime validation.
+
+The current committed host is in desktop/app and the UI in desktop/ui. The backend is still offline unless the expected packaged executable is present. The prior stale “no Tauri host shell” statements above should be read as superseded by the active implementation section below.
+
+### Sidecar packaging direction
+
+A source review of the currently implemented Python sidecar closure found no third-party Python imports: the runtime uses the Python standard library for SQLite, HTTP, JSONL IPC, threading and application logic. This is a source-level observation only; isolated import and packaged executable tests remain required.
+
+For the Windows-first packaging proof, prefer the official CPython embeddable distribution over immediately adding PyInstaller:
+- package an exact, hash-verified CPython embeddable runtime with a deterministic HLNA source archive;
+- explicitly constrain module search paths through the embeddable ._pth file and do not enable pip/site;
+- add a fixed-argument Rust spawn method so the host launches the packaged interpreter with a fixed module entry point and trusted app-data directory;
+- bundle the interpreter/runtime files as Tauri resources (or a reviewed external binary wrapper), not as a frontend-controlled executable;
+- include Python's applicable PSF licence and all required third-party notices;
+- verify Microsoft C runtime handling, WebView2 recovery and clean-machine behavior.
+
+PyInstaller remains a fallback only if measurements show that a single frozen executable materially improves deployment. It is not justified merely because Tauri examples often use it. The detailed decision and gates are in docs/architecture/DESKTOP_PROCESS_BOUNDARY_AND_LOCAL_IPC_DECISION.md.
+
+### Next cohesive engineering batch — Windows packaged sidecar proof
+
+1. Add a fixed-argument spawn API to desktop/host, preserving existing callers and ensuring no shell or untrusted argument source is possible.
+2. Add a deterministic Windows runtime staging script with pinned CPython embeddable version, official source URL, SHA-256 verification, strict file allowlist and runtime provenance/licence manifest.
+3. Package the HLNA source into a deterministic archive and construct the embeddable ._pth configuration without pip or site initialization.
+4. Update the Tauri host to resolve the fixed packaged interpreter and module archive from the app resource directory; never consult PATH or system Python.
+5. Add tests for paths with spaces/non-ASCII, Python absent from PATH, hostile environment variables, protocol handshake, request/response, malformed and oversized input, crash, shutdown and child reaping.
+6. Update the Windows CI job to build the staged runtime from the pinned official archive, verify hashes and launch the actual packaged sidecar. Keep Linux host compile checks, but do not claim Linux sidecar packaging is complete.
+7. Capture runtime size and startup/idle-memory measurements; review the exact CPython and included runtime notices before enabling installer packaging.
+8. Only after the packaged-process proof passes, add the runtime files to NSIS/MSI bundle resources and move the UI from backend-offline to a live shared-core integration.
+
+### Delivery gate
+
+No local Windows validation has been performed for the current Tauri host. The next user validation request remains deferred until the complete packaged-sidecar milestone is implemented, CI-validated and committed. Then provide one grouped PowerShell command for local validation.
