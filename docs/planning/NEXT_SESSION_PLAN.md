@@ -358,3 +358,11 @@ No user-side command is currently required. Ask for a product decision only if t
 - Disable default features and select client + one required transport only; verify exact license provenance and dependency closure.
 - Local stdio servers remain disabled until Windows OS-level isolation is validated. Remote servers require explicit trust, origin, credential and data-sharing controls.
 - MCP discovery/schema/annotations never grant permissions: every invocation becomes a host-owned capability request and passes through the existing HLNA broker.
+
+
+## Capability ecosystem architecture contract
+
+- Read `docs/architecture/EXTENSIBLE_CAPABILITY_ECOSYSTEM.md` before implementation.
+- It is design-only: registry, passive catalog, broker and dispatcher remain separate; all invocations route through the existing broker.
+- HLNA owns the entire UI and visual language. Reuse external backend/protocol patterns only, not their desktop UI.
+- Next implementation planning should map the proposed interfaces to current source files and decide the smallest safe Phase A slice (calculator registry migration + passive catalog), with tests and no new external runtime/dependency.
