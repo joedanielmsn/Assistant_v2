@@ -69,7 +69,7 @@ class ModelProfileTests(unittest.TestCase):
 
     def test_invalid_model_names_are_rejected(self):
         manager = ModelProfileManager()
-        for name in ("", "  ", "bad\\nmodel", "x" * 257):
+        for name in ("", "  ", "bad" + chr(10) + "model", "x" * 257):
             with self.subTest(name=name), self.assertRaises(ModelProfileError):
                 manager.assign_model("focused", name)
 
