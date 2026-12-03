@@ -1061,3 +1061,49 @@ Reconsider a whole-foundation replacement only if a pinned, runnable proof-of-fi
 - Migration cost is lower than selective adoption and the current implementation's maintenance burden.
 
 **Decision status:** recommended direction, not a merge or irreversible foundation change. Existing Windows build remains the rollback baseline. No app source has been imported or replaced by this research.
+
+
+## 28. Component donor shortlist — skills, memory and adaptive learning
+
+### Hermes skills: primary behavior-pattern donor
+
+Pinned source `tools/skills_tool.py` demonstrates the Agent Skills directory convention and progressive disclosure: listing returns compact name/description metadata; a separate view operation returns the instruction body and linked support files. It also has bounded discovery caching, platform/disabled-state filtering, path traversal checks and support for profile-scoped skill roots.
+
+**Reuse:** format, list/view interaction, progressive loading, profile separation, cache invalidation approach and skill support-file organization.
+
+**Do not copy wholesale:** its loader is coupled to Hermes configuration, plugin skill serving, environment/secret capture, provenance review, tool registry and session context. HLNA must add stricter file byte/count/depth and symlink-safe open/read handling before adopting a parser/loader. Skill text is untrusted guidance and cannot grant tools or permissions.
+
+### Row-Bot skills hub: secondary package lifecycle donor
+
+Pinned source `src/row_bot/skills.py` has a practical `SKILL.md` parser, bundled/user precedence, explicit enabled/pinned/on-demand states and activation metadata. Its skill hub adds source adapters, provenance, scanning and install flows.
+
+**Reuse:** explicit source identity, user override rules, enable/pin/on-demand states, provenance display, review-before-install lifecycle and bounded activation metadata.
+
+**Do not copy wholesale:** its implementation uses PyYAML and Row-Bot-specific runtime/data paths and has application-specific source adapters. The install and scanner code needs a separate security review before any extraction. No skill should execute bundled scripts or auto-install dependencies in HLNA's first skill phase.
+
+### Hermes memory provider manager: reference, not an initial dependency
+
+Pinned source `agent/memory_manager.py` has a provider abstraction with one built-in provider and at most one external provider, egress redaction, bounded prefetch timeouts, stuck-call admission gates, bounded shutdown drain and per-provider concurrency caps. This is mature operational engineering for pluggable memory backends.
+
+**Reuse:** provider interface concepts, strict provider count, data-egress redaction, bounded prefetch/deadline behavior and stuck-provider containment.
+
+**Do not copy wholesale:** it is tightly coupled to Hermes context/session/turn rules, provider tools, checkpointing, plugin API and concurrency model. External memory providers add privacy and resource costs; HLNA should begin with a local memory store and retrieval, not a remote provider plugin.
+
+### Row-Bot memory and evolution: valuable model, large adoption cost
+
+Pinned `src/row_bot/memory.py` is a compatibility wrapper over its knowledge graph. `memory_evolution.py` records bounded evidence, confidence, memory tiers, status, provenance/source context, supersession and a limited evolution journal. This is more sophisticated than simple key-value memory and is relevant to HLNA's long-term learning goals.
+
+**Reuse:** explicit evidence/provenance, confidence, lifecycle states (active/archived/superseded/needs_review), user-authority precedence, review queue and bounded change journal.
+
+**Do not copy wholesale yet:** the memory wrapper depends on Row-Bot's knowledge graph, vector index and broader extraction/reconciliation pipeline. Its graph/vector dependencies and background evolution require separate performance, privacy, correctness and license review. Do not let the assistant silently rewrite trusted user facts.
+
+### HLNA recommended staged learning model
+
+1. **Conversation history:** retain existing chat persistence as a separate transcript store.
+2. **User-approved preferences:** explicit user corrections/preferences stored as local structured records with source, timestamp and user approval.
+3. **Episodic workflow records:** store successful task recipes only when user-approved, with tool IDs/version, preconditions, outcome and evidence; no automatic script generation/execution.
+4. **Semantic retrieval:** start with SQLite FTS5 and deterministic metadata filters; measure before adding embeddings/vector DB.
+5. **Memory review:** provide inspect/edit/forget controls and provenance; candidate facts stay pending until confirmed where confidence/authority is insufficient.
+6. **Adaptation:** adjust skill suggestions, tool selection and response/workflow preferences from approved feedback. Do not require fine-tuning or silently train model weights.
+
+**Decision:** Hermes is the primary donor for progressive skill loading and memory-provider operational patterns; Row-Bot is the primary donor for skill provenance/lifecycle and evidence-based memory evolution concepts. Neither full subsystem is a drop-in. The first HLNA memory release should be local, structured, reviewable and retrieval-light.
