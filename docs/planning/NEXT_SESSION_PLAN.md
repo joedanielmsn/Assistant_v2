@@ -165,3 +165,15 @@ These are single-sample GitHub-hosted Windows runner measurements, not product p
 - Tauri config now enables `bundle.windows.bundleVCRuntime=true`. The CPython embeddable package does not include the Microsoft C Runtime; Tauri bundler 2.10.0+ can place the Visual C++ runtime DLLs alongside MSI and NSIS installers.
 - The Windows Tauri CI job now builds both NSIS and MSI installers using pinned Tauri CLI 2.12.1 after the runtime staging and app checks.
 - CI installer build must pass before treating resource packaging as complete. The resulting installer contents still require inspection and a clean-machine install/start test, including WebView2 behavior.
+
+
+### Corrected Windows runtime measurements and DLL inventory
+
+The Windows CI run for commit 2deed66279b2d0a802249f7ec837d4a6cb553b37 completed the corrected staging and Rust integration test:
+- Staged runtime payload: **24,553,108 bytes** (about 23.4 MiB).
+- Cold start to ready handshake: **438.43 ms**.
+- Idle working-set sample: **27,807,744 bytes** (about 26.5 MiB).
+- Runtime DLL inventory: `vcruntime140.dll`, `vcruntime140_1.dll`.
+- Rust-to-packaged-Python conversation create/list/cleanup integration test passed.
+
+These are single-sample GitHub-hosted Windows measurements, not user-machine guarantees. The embeddable archive carries the two VC runtime DLLs, while Universal CRT availability and WebView2 remain clean-machine gates. Tauri MSI/NSIS bundling now also enables Visual C++ runtime inclusion.

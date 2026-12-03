@@ -36,4 +36,4 @@ cargo test --manifest-path .\\desktop\\app\\Cargo.toml
 cargo check --manifest-path .\\desktop\\app\\Cargo.toml
 ```
 
-The Windows installer build uses the pinned Tauri CLI 2.12.1 and enables Tauri's Visual C++ runtime bundling for NSIS/MSI, because the CPython embeddable distribution does not carry the Microsoft C runtime. CI now builds both installer formats after staging the runtime. A local Windows build has not yet been validated.
+The Windows installer build uses the pinned Tauri CLI 2.12.1 and enables Tauri's Visual C++ runtime bundling for NSIS/MSI. The staged CPython distribution itself contains vcruntime140.dll and vcruntime140_1.dll; the Universal CRT and clean-machine dependency closure still require validation. CI now builds both installer formats after staging the runtime. A local Windows build has not yet been validated.
