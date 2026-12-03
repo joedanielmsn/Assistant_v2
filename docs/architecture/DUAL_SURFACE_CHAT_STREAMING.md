@@ -12,6 +12,7 @@ The desktop window is the primary stream consumer. It starts a stream with chat.
 
 - Desktop loads local Ollama models and recent conversations, creates a conversation when none exists, loads persisted messages, and supports sending and cancelling a response.
 - Message content is inserted as text, not interpreted as HTML.
+- If starting a message fails, the desktop restores the unsent draft instead of silently discarding it.
 - Overlay remains a separate compact, always-on-top Tauri window. Its top strip is a drag region; Hide and Open Desktop remain explicit actions.
 - Overlay animation follows actual assistant delta events, not a microphone or inferred listening state.
 - Microphone and listening remain off. No speech synthesis is implied by the visual speaking indicator.

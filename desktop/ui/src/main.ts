@@ -151,11 +151,11 @@ async function pollStream(streamId: string) {
   try { await loadMessages(); } catch (error) { status(String(error)); }
 }
 async function sendMessage(content: string) {
-  if (sending || !content.trim()) return;
+  if (sending || !content.trim()) return false;
   try {
     if (!activeConversation) await createConversation();
     const model = modelSelect.value;
-    if (!model) { status("Select an available local model before sending."); return; }
+    if (!model) { status("Select an available local model before sending."); return false; }
     setSending(true);
     status("Helena is thinking…");
     const result = await invoke<{ stream_id: string }>("host_request", {
@@ -165,10 +165,12 @@ async function sendMessage(content: string) {
     activeStream = result.stream_id;
     await loadMessages();
     void pollStream(result.stream_id);
+    return true;
   } catch (error) {
     activeStream = null;
     setSending(false);
     status(`Unable to send message: ${String(error)}`);
+    return false;
   }
 }
 
@@ -186,7 +188,9 @@ composer.addEventListener("submit", event => {
   const content = input.value;
   if (!content.trim()) return;
   input.value = "";
-  void sendMessage(content);
+  void sendMessage(content).then(sent => {
+    if (!sent && !input.value) input.value = content;
+  });
 });
 input.addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.shiftKey) {

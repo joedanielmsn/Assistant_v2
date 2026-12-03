@@ -3,7 +3,8 @@ import { listen } from "@tauri-apps/api/event";
 import "./style.css";
 
 type BackendStatus = { available: boolean; detail: string };
-type StreamEvent = { kind: "delta" | "completed" | "cancelled" | "error"; content: string; error_message?: string | null };
+type StreamEvent = { stream_id: string; kind: "delta" | "completed" | "cancelled" | "error"; content: string; error_message?: string | null };
+let activeStreamId: string | null = null;
 
 const root = document.querySelector<HTMLDivElement>("#overlay")!;
 root.innerHTML = `
@@ -34,8 +35,17 @@ async function refresh() {
     statusNode.textContent = "HLNA Core unavailable";
   }
 }
+void listen<{ stream_id: string }>("hlna://chat-started", event => {
+  activeStreamId = event.payload.stream_id;
+  responseNode.textContent = "";
+  orbital.classList.remove("speaking");
+  statusNode.textContent = "Thinking";
+}).catch(() => { statusNode.textContent = "Live updates unavailable"; });
+
 void listen<StreamEvent>("hlna://chat-event", event => {
   const update = event.payload;
+  if (activeStreamId && update.stream_id !== activeStreamId) return;
+  if (!activeStreamId) activeStreamId = update.stream_id;
   if (update.kind === "delta") {
     orbital.classList.add("speaking");
     statusNode.textContent = "Speaking";

@@ -113,7 +113,9 @@ async fn host_request(
         }
         let result = response.get("result").cloned()
             .ok_or_else(|| "HLNA backend returned no result".to_string())?;
-        if event_command == "chat.next_event" {
+        if event_command == "chat.start" {
+            let _ = event_app.emit("hlna://chat-started", result.clone());
+        } else if event_command == "chat.next_event" {
             let _ = event_app.emit("hlna://chat-event", result.clone());
         }
         Ok(result)
