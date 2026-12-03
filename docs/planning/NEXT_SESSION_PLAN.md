@@ -375,3 +375,12 @@ No user-side command is currently required. Ask for a product decision only if t
 - Proposed Phase A only registers the existing calculator, routes it through a host-owned dispatcher, and adds passive bounded list/describe APIs. Do not add another model tool-search round trip while only one capability exists.
 - Resolve trusted interactive context, host-derived risk, argument/result size/depth limits, audit failure behavior, and approval UI lifecycle before implementation.
 - Do not start Phase A until the foundation decision and working-Windows rollback point are recorded.
+
+
+## Revised foundation direction
+
+- Current evidence favors retaining the working HLNA Tauri/Rust + Python sidecar + React/TS foundation rather than replacing it with the complete Row-Bot or Hermes application.
+- Row-Bot offers broad feature donors but a large mandatory dependency base; Hermes has more selective dependency/feature packaging and strong agent/skill patterns, but its Electron desktop conflicts with HLNA's own Tauri shell and bespoke UI.
+- Primary donor for agent/skill/memory patterns: Hermes. Secondary donor for mature feature implementations and operational patterns: Row-Bot. Reuse narrowly bounded components only after exact source/license/dependency/security review.
+- Keep HLNA UI and Helena Overlay first-party. Preserve the existing broker as the authorization boundary. Keep one primary agent and on-demand skills/tools; heavy optional features separately packaged.
+- Next: inventory Hermes/Row-Bot components by independently reusable boundaries and rank them by feature value, dependency delta, security risk, license clarity and migration effort. No whole-app replacement or merge without proof-of-fit.
