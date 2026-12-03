@@ -25,7 +25,8 @@ jobs:
         run: |
           $scripts = @(
             ".\\scripts\\package_windows_python_runtime.ps1",
-            ".\\scripts\\benchmark_ollama_model.ps1"
+            ".\\scripts\\benchmark_ollama_model.ps1",
+            ".\\scripts\\test_ollama_context_windows.ps1"
           )
           foreach ($script in $scripts) {
             $tokens = $null
