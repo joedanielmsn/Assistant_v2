@@ -24,6 +24,13 @@ const DESKTOP_COMMANDS: &[&str] = &[
     "models.list",
     "profiles.list",
     "skills.list",
+    "skills.search",
+    "memory.list",
+    "memory.search",
+    "memory.add",
+    "memory.update",
+    "memory.delete",
+    "memory.clear",
     "profiles.select",
     "profiles.assign_model",
     "conversations.create",
@@ -69,6 +76,10 @@ mod tests {
         assert!(surface_allows(DESKTOP_SURFACE, "profiles.select"));
         assert!(surface_allows(DESKTOP_SURFACE, "profiles.assign_model"));
         assert!(surface_allows(DESKTOP_SURFACE, "skills.list"));
+        assert!(surface_allows(DESKTOP_SURFACE, "skills.search"));
+        assert!(surface_allows(DESKTOP_SURFACE, "memory.list"));
+        assert!(surface_allows(DESKTOP_SURFACE, "memory.add"));
+        assert!(surface_allows(DESKTOP_SURFACE, "memory.delete"));
         assert!(!surface_allows(DESKTOP_SURFACE, "shell.execute"));
     }
 
@@ -80,6 +91,10 @@ mod tests {
         assert!(surface_allows(OVERLAY_SURFACE, "skills.list"));
         assert!(!surface_allows(OVERLAY_SURFACE, "profiles.select"));
         assert!(!surface_allows(OVERLAY_SURFACE, "profiles.assign_model"));
+        // Memory is user-owned data edited only from the full desktop surface.
+        assert!(!surface_allows(OVERLAY_SURFACE, "memory.list"));
+        assert!(!surface_allows(OVERLAY_SURFACE, "memory.add"));
+        assert!(!surface_allows(OVERLAY_SURFACE, "memory.delete"));
         assert!(!surface_allows(OVERLAY_SURFACE, "shell.execute"));
         for command in OVERLAY_COMMANDS {
             assert!(surface_allows(DESKTOP_SURFACE, command));

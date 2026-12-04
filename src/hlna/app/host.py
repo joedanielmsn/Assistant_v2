@@ -12,13 +12,12 @@ from hlna.app.contracts import ChatCancelRequest, ChatStartRequest
 from hlna.app.streaming import BackgroundChatRunner, ChatStreamHandle
 from hlna.app.model_profiles import ModelProfileManager
 from hlna.chat import ChatService
+from hlna.memory import Memory, SQLiteMemoryStore
 from hlna.providers import ModelSummary, OllamaClient, VersionInfo
-from hlna.security import (
-    CapabilityBroker, Effect, PolicyEngine, PolicyRule, Risk, SQLiteAuditSink,
-)
+from hlna.security import CapabilityBroker, PolicyEngine, SQLiteAuditSink
 from hlna.skills import active_skill_instructions
 from hlna.storage import Conversation, Message, SQLiteConversationStore
-from hlna.tools import CalculatorCapability
+from hlna.tools import CALCULATOR_TOOL_SPEC, CalculatorCapability, ToolRegistry
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,27 +66,32 @@ class HostRuntime:
         self._managed_models: set[str] = set()
         self.conversations = SQLiteConversationStore(self.data_dir / "conversations.sqlite3")
         try:
+            self.memory = SQLiteMemoryStore(self.data_dir / "memory.sqlite3")
             self.audit = SQLiteAuditSink(self.data_dir / "capability-audit.sqlite3")
             self.client = client or OllamaClient(
                 config.ollama_base_url, timeout=config.provider_timeout
             )
         except Exception:
             self.conversations.close()
+            if hasattr(self, "memory"):
+                self.memory.close()
             if hasattr(self, "audit"):
                 self.audit.close()
             raise
-        self.policy = policy or PolicyEngine([
-            PolicyRule(
-                "calculator", "evaluate", Effect.ALLOW, Risk.READ,
-                "Pure bounded arithmetic is allowed by the local host policy.",
-            )
-        ])
+        # One declaration per capability drives the tool schema, the exact
+        # default-deny policy rule and the brokered handler.
+        default_specs = (CALCULATOR_TOOL_SPEC,)
+        self.policy = policy or PolicyEngine(
+            [spec.policy_rule() for spec in default_specs]
+        )
         self.broker = CapabilityBroker(self.policy, self.audit)
+        self.tools = ToolRegistry(self.broker, default_specs)
         self.calculator = CalculatorCapability(self.broker)
         self.chat = ChatService(
             self.client, self.conversations,
             max_history_messages=config.max_history_messages,
-            calculator=self.calculator.evaluate,
+            tools=self.tools,
+            memory=self.memory,
         )
         self._workers = BackgroundChatRunner(
             max_concurrent=config.max_concurrent_chats,
@@ -213,6 +217,43 @@ class HostRuntime:
         self._ensure_open()
         return self.calculator.evaluate(expression)
 
+    def add_memory(
+        self, *, content: str, kind: str = "fact", tags: object = ()
+    ) -> Memory:
+        self._ensure_open()
+        return self.memory.add(content, kind=kind, tags=tags)
+
+    def list_memories(
+        self, *, kind: str | None = None, limit: int = 100
+    ) -> tuple[Memory, ...]:
+        self._ensure_open()
+        return self.memory.list(kind=kind, limit=limit)
+
+    def search_memories(
+        self, *, query: str, limit: int = 5, kind: str | None = None
+    ) -> tuple[Memory, ...]:
+        self._ensure_open()
+        return self.memory.search(query, limit=limit, kind=kind)
+
+    def update_memory(
+        self,
+        memory_id: str,
+        *,
+        content: str | None = None,
+        kind: str | None = None,
+        tags: object = None,
+    ) -> Memory:
+        self._ensure_open()
+        return self.memory.update(memory_id, content=content, kind=kind, tags=tags)
+
+    def delete_memory(self, memory_id: str) -> bool:
+        self._ensure_open()
+        return self.memory.delete(memory_id)
+
+    def clear_memories(self, *, kind: str | None = None) -> int:
+        self._ensure_open()
+        return self.memory.clear(kind=kind)
+
     def close(self) -> bool:
         """Stop accepting work and defer DB close if a provider read is blocked."""
         with self._lock:
@@ -229,6 +270,7 @@ class HostRuntime:
             if self._resources_closed:
                 return
             self.conversations.close()
+            self.memory.close()
             self.audit.close()
             self._resources_closed = True
 

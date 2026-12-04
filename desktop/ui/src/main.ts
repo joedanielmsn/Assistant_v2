@@ -6,6 +6,7 @@ type Conversation = { id: string; title: string | null; created_at: string; upda
 type Model = { name: string; modified_at?: string | null; size?: number | null };
 type ModelProfile = { profile_id: string; label: string; description: string; active: boolean; assigned_model: string | null };
 type Skill = { skill_id: string; name: string; description: string; tool_ids: string[]; version: number; source: string };
+type MemoryItem = { id: string; kind: string; content: string; tags: string[]; source: string; used_count: number };
 type Message = { id: string; conversation_id: string; role: string; content: string; created_at: string };
 type StreamEvent = { stream_id: string; conversation_id: string; kind: "delta" | "completed" | "cancelled" | "error"; content: string; error_message?: string | null };
 
@@ -14,7 +15,7 @@ root.innerHTML = `
   <div class="shell">
     <aside class="sidebar glass">
       <div class="brand"><span class="brand-mark">H</span><div><strong>HLNA</strong><small>Personal intelligence</small></div></div>
-      <nav><button class="nav active">◈ &nbsp; Chat</button><button class="nav" disabled>◇ &nbsp; Memory</button><button id="open-skills" class="nav">✧ &nbsp; Skills</button><button class="nav" disabled>◷ &nbsp; Activity</button><button class="nav" disabled>⚙ &nbsp; Settings</button></nav>
+      <nav><button class="nav active">◈ &nbsp; Chat</button><button id="open-memory" class="nav">◇ &nbsp; Memory</button><button id="open-skills" class="nav">✧ &nbsp; Skills</button><button class="nav" disabled>◷ &nbsp; Activity</button><button class="nav" disabled>⚙ &nbsp; Settings</button></nav>
       <section class="conversation-history" aria-label="Recent conversations">
         <div class="history-heading"><span class="eyebrow">RECENT CONVERSATIONS</span></div>
         <div id="conversation-list" class="conversation-list" aria-label="Conversation history"></div>
@@ -34,6 +35,18 @@ root.innerHTML = `
             <button id="clear-skill-search" type="button" class="quiet">Clear</button>
           </div>
           <div id="skills-list" class="skills-list"></div>
+        </details>
+        <details id="memory-panel" class="skills-panel">
+          <summary>Memory <span id="memory-summary">Loading…</span></summary>
+          <p class="muted">Notes saved here are recalled for relevant messages. HLNA never writes memory on its own, and anything saved can be edited or deleted.</p>
+          <form id="memory-form" class="memory-form">
+            <select id="memory-kind" aria-label="Memory kind"><option value="preference">Preference</option><option value="fact">Fact</option><option value="project">Project</option></select>
+            <input id="memory-content" type="text" maxlength="1000" required placeholder="Something HLNA should remember…" aria-label="Memory content">
+            <input id="memory-tags" type="text" maxlength="128" placeholder="tags (optional)" aria-label="Memory tags">
+            <button id="memory-save" type="submit" class="primary">Save</button>
+          </form>
+          <div id="memory-list" class="memory-list"></div>
+          <button id="clear-memory" type="button" class="quiet">Delete all memories</button>
         </details>
         <div id="status" class="status" role="status" aria-live="polite">Connecting to the shared HLNA backend…</div>
         <div id="messages" class="messages" aria-live="polite"><p class="muted empty">Create a conversation to begin.</p></div>
@@ -60,6 +73,15 @@ const skillSearchInput = document.querySelector<HTMLInputElement>("#skill-search
 const searchSkillsButton = document.querySelector<HTMLButtonElement>("#search-skills")!;
 const clearSkillSearchButton = document.querySelector<HTMLButtonElement>("#clear-skill-search")!;
 const skillsPanel = document.querySelector<HTMLDetailsElement>("#skills-panel")!;
+const memoryPanel = document.querySelector<HTMLDetailsElement>("#memory-panel")!;
+const memorySummary = document.querySelector<HTMLSpanElement>("#memory-summary")!;
+const memoryList = document.querySelector<HTMLDivElement>("#memory-list")!;
+const memoryForm = document.querySelector<HTMLFormElement>("#memory-form")!;
+const memoryKind = document.querySelector<HTMLSelectElement>("#memory-kind")!;
+const memoryContent = document.querySelector<HTMLInputElement>("#memory-content")!;
+const memoryTags = document.querySelector<HTMLInputElement>("#memory-tags")!;
+const memorySaveButton = document.querySelector<HTMLButtonElement>("#memory-save")!;
+const clearMemoryButton = document.querySelector<HTMLButtonElement>("#clear-memory")!;
 let activeProfileId = "focused";
 let cachedProfiles: ModelProfile[] = [];
 let availableSkills: Skill[] = [];
@@ -168,6 +190,99 @@ async function loadSkills() {
     message.className = "muted";
     message.textContent = `Unable to load skills: ${String(error)}`;
     skillsList.replaceChildren(message);
+  }
+}
+function renderMemory(items: MemoryItem[]) {
+  memoryList.replaceChildren();
+  memorySummary.textContent = items.length ? `${items.length} saved` : "none saved";
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "Nothing saved yet. Memory is only ever written by you.";
+    memoryList.append(empty);
+    return;
+  }
+  for (const item of items) {
+    const row = document.createElement("article");
+    row.className = "memory-item";
+    const head = document.createElement("div");
+    head.className = "memory-head";
+    const kind = document.createElement("span");
+    kind.className = "memory-kind";
+    kind.textContent = item.kind;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "memory-delete";
+    remove.textContent = "Delete";
+    remove.setAttribute("aria-label", `Delete memory: ${item.content.slice(0, 60)}`);
+    remove.addEventListener("click", () => { void deleteMemory(item.id); });
+    head.append(kind, remove);
+    const body = document.createElement("p");
+    body.className = "memory-content";
+    body.textContent = item.content;
+    row.append(head, body);
+    if (item.tags.length) {
+      const tags = document.createElement("small");
+      tags.className = "memory-tags";
+      tags.textContent = item.tags.join(" · ");
+      row.append(tags);
+    }
+    memoryList.append(row);
+  }
+}
+async function loadMemory() {
+  try {
+    const items = await invoke<MemoryItem[]>("host_request", {
+      command: "memory.list", payload: { limit: 100 }
+    });
+    renderMemory(items);
+  } catch (error) {
+    memorySummary.textContent = "Unavailable";
+    status(`Unable to load memory: ${String(error)}`);
+  }
+}
+async function saveMemory() {
+  const content = memoryContent.value.trim();
+  if (!content) return;
+  memorySaveButton.disabled = true;
+  try {
+    await invoke("host_request", {
+      command: "memory.add",
+      payload: {
+        content,
+        kind: memoryKind.value,
+        tags: memoryTags.value.split(/[,\s]+/).filter(Boolean)
+      }
+    });
+    memoryContent.value = "";
+    memoryTags.value = "";
+    await loadMemory();
+    status("Memory saved.");
+  } catch (error) {
+    status(`Unable to save memory: ${String(error)}`);
+  } finally {
+    memorySaveButton.disabled = false;
+  }
+}
+async function deleteMemory(memoryId: string) {
+  try {
+    await invoke("host_request", { command: "memory.delete", payload: { memory_id: memoryId } });
+    await loadMemory();
+    status("Memory deleted.");
+  } catch (error) {
+    status(`Unable to delete memory: ${String(error)}`);
+  }
+}
+async function clearMemory() {
+  if (!window.confirm("Delete every saved memory? This cannot be undone.")) return;
+  try {
+    const result = await invoke<{ deleted: number }>("host_request", {
+      command: "memory.clear", payload: {}
+    });
+    await loadMemory();
+    status(`Deleted ${result.deleted} memories.`);
+  } catch (error) {
+    status(`Unable to clear memory: ${String(error)}`);
   }
 }
 function addMessage(role: string, content: string) {
@@ -390,6 +505,15 @@ document.querySelector("#open-skills")?.addEventListener("click", () => {
   skillsPanel.open = !skillsPanel.open;
   if (skillsPanel.open) skillsPanel.scrollIntoView({ block: "nearest" });
 });
+document.querySelector("#open-memory")?.addEventListener("click", () => {
+  memoryPanel.open = !memoryPanel.open;
+  if (memoryPanel.open) memoryPanel.scrollIntoView({ block: "nearest" });
+});
+memoryForm.addEventListener("submit", event => {
+  event.preventDefault();
+  void saveMemory();
+});
+clearMemoryButton.addEventListener("click", () => { void clearMemory(); });
 modelSelect.addEventListener("change", () => { sendButton.disabled = sending || !activeConversation || !modelSelect.value; });
 profileSelect.addEventListener("change", async () => {
   if (sending) return;
@@ -448,6 +572,7 @@ async function start() {
     if (!backend.available) return;
     await loadModels();
     await loadSkills();
+    await loadMemory();
     await loadProfiles();
     const conversations = await loadConversations();
     if (conversations.length) {

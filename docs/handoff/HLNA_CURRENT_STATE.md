@@ -35,3 +35,15 @@ The following local state was intentionally left uncommitted and must not be del
 - `desktop/app/resources/python/` contains the staged CPython payload, generated runtime archive and manifest. The local NSIS/MSI installers were built from this payload.
 
 The PowerShell runtime packager is subject to the machine's script execution policy. Do not weaken or bypass that policy. If packaging validation is needed, use an approved method and verify the resulting staged runtime through the existing Rust bridge test.
+
+## Update — repository sync, capability registry and memory v1 (4 December 2026)
+
+- `integration/row-bot-v5.4.0` was fast-forwarded to `main` (`078cd91`); both branches were identical at that point. The local `docs/agent-handoff-context` checkout was superseded by `main`.
+- `reuse/rowbot-progressive-capability-search` was merged: vendored Row-Bot lexical ranker (`third_party/licenses/row-bot/LICENSE`, provenance header), `skills.search` IPC and desktop skill search. The Rust window allowlist was updated for `skills.search`; without that, the command was unreachable from the UI.
+- New `src/hlna/tools/registry.py`: `ToolSpec` declares identity, provider schema, risk, exact policy rule and handler once; `ToolRegistry` derives provider definitions, the default-deny policy and the brokered invocation path. `ChatService` now takes a `Toolset`.
+- New `src/hlna/memory/store.py`: user-owned SQLite memory (preference/fact/project), bounded, deterministic lexical retrieval, desktop-only `memory.*` IPC, labelled prompt injection. The model cannot write memory in this slice.
+- Commands added to the desktop allowlist: `skills.search`, `memory.list`, `memory.search`, `memory.add`, `memory.update`, `memory.delete`, `memory.clear`. The overlay deliberately has none of the memory commands.
+- Local Windows validation for this slice: 146 Python unit tests pass, Rust host-policy tests pass, Vite UI build passes. GitHub Actions has not been re-run for this batch at the time of writing.
+- Still open and unchanged: memory conflict resolution/retention, model-proposed memories with approval, system-information tool, provider abstraction, missions/tasks, voice, screen awareness, clean-machine installer proof.
+
+Architecture detail: [CAPABILITY_REGISTRY_AND_MEMORY.md](../architecture/CAPABILITY_REGISTRY_AND_MEMORY.md).

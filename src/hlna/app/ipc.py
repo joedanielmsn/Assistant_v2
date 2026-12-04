@@ -108,6 +108,72 @@ class IpcCommandRouter:
         if command == "skills.search":
             self._fields(payload, {"query"})
             return search_skills(self._required_text(payload, "query", 512))
+        if command == "memory.list":
+            self._fields(payload, {"kind", "limit"})
+            kind = payload.get("kind")
+            if kind is not None and not isinstance(kind, str):
+                raise IpcProtocolError("kind must be a string or omitted")
+            limit = payload.get("limit", 100)
+            if type(limit) is not int:
+                raise IpcProtocolError("limit must be an integer")
+            return [
+                item.public_dict()
+                for item in self._host.list_memories(kind=kind, limit=limit)
+            ]
+        if command == "memory.search":
+            self._fields(payload, {"query", "limit", "kind"})
+            kind = payload.get("kind")
+            if kind is not None and not isinstance(kind, str):
+                raise IpcProtocolError("kind must be a string or omitted")
+            limit = payload.get("limit", 5)
+            if type(limit) is not int:
+                raise IpcProtocolError("limit must be an integer")
+            return [
+                item.public_dict()
+                for item in self._host.search_memories(
+                    query=self._required_text(payload, "query", 512),
+                    limit=limit,
+                    kind=kind,
+                )
+            ]
+        if command == "memory.add":
+            self._fields(payload, {"content", "kind", "tags"})
+            kind = payload.get("kind", "fact")
+            if not isinstance(kind, str):
+                raise IpcProtocolError("kind must be a string")
+            return self._host.add_memory(
+                content=self._required_text(payload, "content", 4096),
+                kind=kind,
+                tags=self._tags(payload),
+            ).public_dict()
+        if command == "memory.update":
+            self._fields(payload, {"memory_id", "content", "kind", "tags"})
+            content = payload.get("content")
+            if content is not None and (not isinstance(content, str) or not content.strip()):
+                raise IpcProtocolError("content must be a non-empty string or omitted")
+            kind = payload.get("kind")
+            if kind is not None and not isinstance(kind, str):
+                raise IpcProtocolError("kind must be a string or omitted")
+            has_tags = "tags" in payload
+            return self._host.update_memory(
+                self._required_text(payload, "memory_id", 128),
+                content=content,
+                kind=kind,
+                tags=self._tags(payload) if has_tags else None,
+            ).public_dict()
+        if command == "memory.delete":
+            self._fields(payload, {"memory_id"})
+            return {
+                "deleted": self._host.delete_memory(
+                    self._required_text(payload, "memory_id", 128)
+                )
+            }
+        if command == "memory.clear":
+            self._fields(payload, {"kind"})
+            kind = payload.get("kind")
+            if kind is not None and not isinstance(kind, str):
+                raise IpcProtocolError("kind must be a string or omitted")
+            return {"deleted": self._host.clear_memories(kind=kind)}
         if command == "profiles.select":
             self._fields(payload, {"profile_id"})
             return self._host.select_model_profile(
@@ -192,6 +258,15 @@ class IpcCommandRouter:
         unknown = set(payload) - allowed
         if unknown:
             raise IpcProtocolError(f"unsupported payload fields: {sorted(unknown)}")
+
+    @staticmethod
+    def _tags(payload: dict[str, Any]) -> list[str]:
+        tags = payload.get("tags", [])
+        if not isinstance(tags, list) or len(tags) > 8 or not all(
+            isinstance(tag, str) for tag in tags
+        ):
+            raise IpcProtocolError("tags must be a list of at most 8 strings")
+        return tags
 
     @staticmethod
     def _required_text(payload: dict[str, Any], name: str, maximum: int) -> str:

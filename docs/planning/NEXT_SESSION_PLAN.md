@@ -251,3 +251,30 @@ The source feature set now includes a bounded Ollama tool loop (three rounds, up
 Before adding another tool, inspect the current broker and roadmap, then define a minimal read-only system-information schema. Exclude usernames, hostnames, serial numbers, network identifiers, environment variables, process lists and filesystem paths. Do not query via PowerShell, shell, subprocess or arbitrary file reads. Add one typed host-owned capability with an exact default-deny policy rule, bounded output and audit coverage; keep it unavailable unless the policy explicitly allows it. Add focused tests for allowed fields, denied actions, malformed requests and data minimization. Revisit UI visibility only if the schema and policy are sound.
 
 Current-state and copyable continuation notes are in [HLNA_CURRENT_STATE.md](../handoff/HLNA_CURRENT_STATE.md) and [STRONGER_AI_AGENT_PROMPT.md](../handoff/STRONGER_AI_AGENT_PROMPT.md).
+
+## Active engineering batch — capability registry and memory v1 (4 December 2026)
+
+Reconnaissance at the start of this batch found `main` and `integration/row-bot-v5.4.0` two commits apart and a queued capability-search branch with real, tested work. `integration/row-bot-v5.4.0` was fast-forwarded to `main`, and `reuse/rowbot-progressive-capability-search` was merged (vendored Row-Bot lexical ranker with provenance and Apache-2.0 licence copy, `skills.search` IPC, desktop skill search). Merging exposed a real gap: the Rust surface allowlist had not been updated for `skills.search`, so the command existed in Python and the UI but was blocked at the window boundary. The registry work below added it.
+
+### Capability registry
+
+`src/hlna/tools/registry.py` introduces `ToolSpec`/`ToolRegistry`. A capability is now declared once — identity, provider schema, risk, exact policy rule and handler — and the host derives the policy engine, the provider tool definitions and the brokered invocation path from that declaration. `ChatService` consumes a `Toolset` protocol instead of a calculator callback and still enforces three tool rounds and four calls per response. Arguments must match the declared schema exactly; unknown tools are never executed; unexpected handler exceptions are reported generically while the broker audit records the decision.
+
+### Memory v1
+
+`src/hlna/memory/store.py` adds `memory.sqlite3` (WAL, `synchronous = FULL`) beside conversations and audit:
+
+- Kinds: `preference`, `fact`, `project`. User-authored only — the model has no memory-writing tool.
+- Bounds: 2,000 entries, 1,000 characters, eight 32-character lowercase tags; overflow is an error, not silent eviction.
+- Retrieval reuses the vendored lexical ranker (word forms, BM25-style scoring), no embeddings, no model call, no network, five results maximum.
+- Prompt injection is labelled as data that may be outdated, is never instructions, and cannot grant capabilities; the final accuracy requirement still comes last. Recall runs only for the current user message.
+- IPC: `memory.list`, `memory.search`, `memory.add`, `memory.update`, `memory.delete`, `memory.clear` — desktop surface only. The overlay cannot read or modify memory.
+- Desktop UI: a Memory panel with add, list, delete and clear-all.
+
+### Next cohesive batch
+
+1. Read-only system-information capability registered through `ToolSpec` (allowlisted fields only; no identifiers, paths, process lists, environment values, shell or subprocess). This is now a small change instead of a three-file edit.
+2. Memory follow-ups only with explicit review: user-approved model-proposed memories, supersession instead of silent overwrite, and retention rules. Do not add model-initiated writes without an approval flow.
+3. Provider abstraction remains the largest structural gap: the registry shape makes a second provider cheaper, but session/model routing still needs a contract before code.
+
+Local validation for this batch: 146 Python unit tests and the Rust host-policy suite. The Vite UI build is part of the same check. This is local Windows evidence, not GitHub Actions CI.

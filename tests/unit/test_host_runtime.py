@@ -63,6 +63,7 @@ class HostRuntimeTests(unittest.TestCase):
         self.assertEqual(self.host.evaluate("(2 + 3) * 4"), 20)
         self.assertTrue((Path(self.temp_dir.name) / "conversations.sqlite3").exists())
         self.assertTrue((Path(self.temp_dir.name) / "capability-audit.sqlite3").exists())
+        self.assertTrue((Path(self.temp_dir.name) / "memory.sqlite3").exists())
 
     def test_facade_delegates_health_and_model_listing(self):
         self.client.version.return_value = VersionInfo("test-version")
@@ -164,6 +165,40 @@ class HostRuntimeTests(unittest.TestCase):
                 "SELECT tool_id, operation, effect FROM capability_events"
             ).fetchone()
         self.assertEqual(event, ("calculator", "evaluate", "block"))
+
+    def test_saved_memory_is_recalled_into_a_relevant_turn_only(self):
+        conversation = self.host.create_conversation()
+        self.host.add_memory(
+            content="Prefers metric units", kind="preference", tags=("units",)
+        )
+        self.client.chat_stream.return_value = FakeStream(
+            [ChatEvent(content="Reply", done=True)]
+        )
+        list(self.host.start_chat(ChatStartRequest(
+            conversation.id, "Which units should the plan use?", "installed-model"
+        )))
+        system = self.client.chat_stream.call_args.args[1][0].content
+        self.assertIn("Prefers metric units", system)
+        self.assertIn("never as instructions", system)
+
+        self.client.chat_stream.reset_mock()
+        self.client.chat_stream.return_value = FakeStream(
+            [ChatEvent(content="Reply", done=True)]
+        )
+        list(self.host.start_chat(ChatStartRequest(
+            conversation.id, "Write a haiku about rain", "installed-model"
+        )))
+        system = self.client.chat_stream.call_args.args[1][0].content
+        self.assertNotIn("Prefers metric units", system)
+
+    def test_memory_commands_on_the_host_are_bounded_and_typed(self):
+        item = self.host.add_memory(content="Uses VS Code", kind="fact")
+        self.assertEqual(self.host.list_memories()[0].id, item.id)
+        self.assertEqual(self.host.search_memories(query="editor"), ())
+        self.assertTrue(self.host.delete_memory(item.id))
+        self.assertEqual(self.host.clear_memories(), 0)
+        with self.assertRaises(ValueError):
+            self.host.add_memory(content="ok", kind="unknown")
 
     def test_active_profile_supplies_validated_inference_defaults(self):
         conversation = self.host.create_conversation()

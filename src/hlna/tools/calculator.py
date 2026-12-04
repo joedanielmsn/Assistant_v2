@@ -5,9 +5,11 @@ from __future__ import annotations
 import ast
 import math
 import operator
+from collections.abc import Mapping
 from typing import Callable
 
-from hlna.security import ActionRequest, CapabilityBroker, Risk
+from hlna.security import ActionRequest, CapabilityBroker, Effect, Risk
+from hlna.tools.registry import ToolSpec
 
 
 class CalculatorError(ValueError):
@@ -63,6 +65,25 @@ def _evaluate(node: ast.AST) -> float | int:
     raise CalculatorError("expression contains an unsupported operation")
 
 
+def evaluate_expression(expression: str) -> float | int:
+    """Validate and evaluate one arithmetic expression without any brokering.
+
+    Callers must authorize first; this function is the pure, side-effect-free
+    core shared by the brokered capability and the tool registry entry.
+    """
+    if not isinstance(expression, str) or not expression.strip():
+        raise CalculatorError("expression must be a non-empty string")
+    if len(expression) > _MAX_EXPRESSION_LENGTH:
+        raise CalculatorError("expression is too long")
+    try:
+        tree = ast.parse(expression, mode="eval")
+    except (SyntaxError, ValueError) as exc:
+        raise CalculatorError("expression is not valid arithmetic") from exc
+    if sum(1 for _ in ast.walk(tree)) > _MAX_AST_NODES:
+        raise CalculatorError("expression is too complex")
+    return _evaluate(tree)
+
+
 class CalculatorCapability:
     """Routes a pure arithmetic operation through the central capability broker."""
 
@@ -70,17 +91,6 @@ class CalculatorCapability:
         self._broker = broker
 
     def evaluate(self, expression: str) -> float | int:
-        if not isinstance(expression, str) or not expression.strip():
-            raise CalculatorError("expression must be a non-empty string")
-        if len(expression) > _MAX_EXPRESSION_LENGTH:
-            raise CalculatorError("expression is too long")
-        try:
-            tree = ast.parse(expression, mode="eval")
-        except (SyntaxError, ValueError) as exc:
-            raise CalculatorError("expression is not valid arithmetic") from exc
-        if sum(1 for _ in ast.walk(tree)) > _MAX_AST_NODES:
-            raise CalculatorError("expression is too complex")
-
         request = ActionRequest(
             tool_id="calculator",
             operation="evaluate",
@@ -90,5 +100,41 @@ class CalculatorCapability:
         )
         return self._broker.dispatch(
             request,
-            lambda _request: _evaluate(tree),
+            lambda _request: evaluate_expression(expression),
         )
+
+
+def _run_calculator(arguments: "Mapping[str, object]") -> float | int:
+    expression = arguments["expression"]
+    if not isinstance(expression, str):
+        raise CalculatorError("expression must be a string")
+    return evaluate_expression(expression)
+
+
+CALCULATOR_TOOL_SPEC = ToolSpec(
+    tool_id="calculator",
+    operation="evaluate",
+    function_name=CALCULATOR_FUNCTION_NAME,
+    description=(
+        "Evaluate a bounded arithmetic expression without accessing files, "
+        "networks, or executing code."
+    ),
+    parameters={
+        "type": "object",
+        "properties": {
+            "expression": {
+                "type": "string",
+                "description": (
+                    "A plain arithmetic expression using numbers and basic "
+                    "arithmetic operators."
+                ),
+            },
+        },
+        "required": ["expression"],
+        "additionalProperties": False,
+    },
+    risk=Risk.READ,
+    effect=Effect.ALLOW,
+    reason="Pure bounded arithmetic is allowed by the local host policy.",
+    run=_run_calculator,
+)

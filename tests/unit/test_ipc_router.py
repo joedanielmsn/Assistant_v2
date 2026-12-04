@@ -131,6 +131,39 @@ class IpcCommandRouterTests(unittest.TestCase):
         })
         self.assertFalse(invalid["ok"])
 
+    def test_memory_commands_are_user_owned_typed_and_deletable(self):
+        added = self.call("memory.add", {
+            "content": "Prefers metric units", "kind": "preference", "tags": ["units"],
+        })
+        self.assertTrue(added["ok"])
+        memory_id = added["result"]["id"]
+        self.assertEqual(added["result"]["source"], "user")
+        self.assertEqual(added["result"]["tags"], ["units"])
+
+        listed = self.call("memory.list")
+        self.assertEqual([item["id"] for item in listed["result"]], [memory_id])
+        found = self.call("memory.search", {"query": "which units"})
+        self.assertEqual([item["id"] for item in found["result"]], [memory_id])
+
+        updated = self.call("memory.update", {
+            "memory_id": memory_id, "content": "Prefers metric units and 24h time",
+        })
+        self.assertTrue(updated["ok"])
+        self.assertIn("24h time", updated["result"]["content"])
+
+        deleted = self.call("memory.delete", {"memory_id": memory_id})
+        self.assertEqual(deleted["result"], {"deleted": True})
+        self.assertEqual(self.call("memory.list")["result"], [])
+
+    def test_memory_commands_reject_invalid_input(self):
+        self.assertFalse(self.call("memory.add", {"content": "   "})["ok"])
+        self.assertFalse(self.call("memory.add", {"content": "ok", "kind": "secret"})["ok"])
+        self.assertFalse(self.call("memory.add", {"content": "ok", "tags": "not-a-list"})["ok"])
+        self.assertFalse(self.call("memory.add", {"content": "ok", "tags": ["a"] * 9})["ok"])
+        self.assertFalse(self.call("memory.update", {"memory_id": "missing"})["ok"])
+        self.assertFalse(self.call("memory.search", {"query": "x", "limit": 99})["ok"])
+        self.assertFalse(self.call("memory.delete", {})["ok"])
+
     def test_unknown_commands_and_fields_fail_closed(self):
         unknown = self.call("shell.execute", {"command": "whoami"})
         self.assertFalse(unknown["ok"])

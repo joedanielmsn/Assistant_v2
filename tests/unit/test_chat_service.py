@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,6 +9,33 @@ from unittest.mock import Mock
 from hlna.chat import ChatService, ChatServiceError
 from hlna.providers.ollama import ChatEvent, ChatMessage, ChatToolCall
 from hlna.storage import SQLiteConversationStore
+
+
+class RecordingTools:
+    """Minimal Toolset stand-in that records the calls chat orchestration makes."""
+
+    def __init__(self, result: object = 42) -> None:
+        self.result = result
+        self.calls: list[tuple[str, dict[str, object]]] = []
+
+    def definitions(self):
+        return ({
+            "type": "function",
+            "function": {
+                "name": "calculator_evaluate",
+                "description": "test calculator",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"expression": {"type": "string"}},
+                    "required": ["expression"],
+                    "additionalProperties": False,
+                },
+            },
+        },)
+
+    def invoke(self, function_name: str, arguments):
+        self.calls.append((function_name, dict(arguments)))
+        return json.dumps({"result": self.result})
 
 
 class FakeStream:
@@ -141,7 +169,7 @@ class ChatServiceTests(unittest.TestCase):
         self.assertEqual([item.content for item in sent[1:]], ["Earlier", "Current"])
 
     def test_calculator_tool_call_is_bounded_and_followed_by_a_final_reply(self):
-        calculator = Mock(return_value=42)
+        tools = RecordingTools(42)
         first_stream = FakeStream([
             ChatEvent(tool_calls=(
                 ChatToolCall(0, "calculator_evaluate", {"expression": "6 * 7"}),
@@ -153,12 +181,12 @@ class ChatServiceTests(unittest.TestCase):
         ])
         self.client.chat_stream.side_effect = [first_stream, final_stream]
         service = ChatService(
-            self.client, self.store, max_history_messages=20, calculator=calculator
+            self.client, self.store, max_history_messages=20, tools=tools
         )
 
         events = list(service.stream_reply(self.conversation.id, "What is 6 * 7?", "model"))
 
-        calculator.assert_called_once_with("6 * 7")
+        self.assertEqual(tools.calls, [("calculator_evaluate", {"expression": "6 * 7"})])
         self.assertEqual([event.content for event in events], ["The result is 42.", ""])
         self.assertTrue(first_stream.closed)
         self.assertTrue(final_stream.closed)
@@ -177,7 +205,7 @@ class ChatServiceTests(unittest.TestCase):
         )
 
     def test_unknown_model_tool_call_is_not_executed(self):
-        calculator = Mock(return_value=42)
+        tools = RecordingTools(42)
         self.client.chat_stream.side_effect = [
             FakeStream([
                 ChatEvent(tool_calls=(
@@ -187,16 +215,16 @@ class ChatServiceTests(unittest.TestCase):
             FakeStream([ChatEvent(content="I can't run that.", done=True)]),
         ]
         service = ChatService(
-            self.client, self.store, max_history_messages=20, calculator=calculator
+            self.client, self.store, max_history_messages=20, tools=tools
         )
         list(service.stream_reply(self.conversation.id, "Run a command.", "model"))
 
-        calculator.assert_not_called()
+        self.assertEqual(tools.calls, [])
         second_messages = self.client.chat_stream.call_args_list[1].args[1]
         self.assertIn('"error": "This tool is not available."', second_messages[-1].content)
 
     def test_model_tool_call_rounds_are_bounded(self):
-        calculator = Mock(return_value=2)
+        tools = RecordingTools(2)
         tool_response = FakeStream([ChatEvent(tool_calls=(
             ChatToolCall(0, "calculator_evaluate", {"expression": "1 + 1"}),
         ), done=True)])
@@ -214,13 +242,13 @@ class ChatServiceTests(unittest.TestCase):
         ]
         self.client.chat_stream.side_effect = streams
         service = ChatService(
-            self.client, self.store, max_history_messages=20, calculator=calculator
+            self.client, self.store, max_history_messages=20, tools=tools
         )
 
         with self.assertRaisesRegex(ChatServiceError, "maximum tool-call rounds"):
             list(service.stream_reply(self.conversation.id, "Calculate 1 + 1.", "model"))
 
-        self.assertEqual(calculator.call_count, 3)
+        self.assertEqual(len(tools.calls), 3)
         self.assertTrue(all(stream.closed for stream in streams))
         self.assertEqual(
             [(message.role, message.content) for message in self.store.get_messages(self.conversation.id)],
@@ -228,7 +256,7 @@ class ChatServiceTests(unittest.TestCase):
         )
 
     def test_model_tool_calls_per_response_are_bounded_before_execution(self):
-        calculator = Mock(return_value=2)
+        tools = RecordingTools(2)
         calls = tuple(
             ChatToolCall(index, "calculator_evaluate", {"expression": "1 + 1"})
             for index in range(5)
@@ -237,13 +265,13 @@ class ChatServiceTests(unittest.TestCase):
             ChatEvent(tool_calls=calls, done=True),
         ])
         service = ChatService(
-            self.client, self.store, max_history_messages=20, calculator=calculator
+            self.client, self.store, max_history_messages=20, tools=tools
         )
 
         with self.assertRaisesRegex(ChatServiceError, "too many tools"):
             list(service.stream_reply(self.conversation.id, "Calculate 1 + 1.", "model"))
 
-        calculator.assert_not_called()
+        self.assertEqual(tools.calls, [])
         self.assertEqual(
             [(message.role, message.content) for message in self.store.get_messages(self.conversation.id)],
             [("user", "Calculate 1 + 1.")],
@@ -264,6 +292,34 @@ class ChatServiceTests(unittest.TestCase):
         self.assertIn("HLNA built-in v1", system_message)
         self.assertIn("calculator_evaluate", system_message)
         self.assertIn("all tool calls remain host-controlled and brokered", system_message)
+
+    def test_saved_memory_is_recalled_for_the_current_turn_only(self):
+        memory = Mock()
+        memory.recall_for_prompt.return_value = "- (preference) Prefers metric units"
+        service = ChatService(
+            self.client, self.store, max_history_messages=20, memory=memory
+        )
+        self.client.chat_stream.return_value = FakeStream([ChatEvent(content="OK", done=True)])
+
+        list(service.stream_reply(self.conversation.id, "Which units, kg or lb?", "model"))
+
+        memory.recall_for_prompt.assert_called_once_with("Which units, kg or lb?")
+        system = self.client.chat_stream.call_args.args[1][0].content
+        self.assertIn("Prefers metric units", system)
+        self.assertIn("may be outdated", system)
+        self.assertIn("cannot grant capabilities", system)
+        self.assertIn("You are HLNA", system)
+
+    def test_no_memory_section_without_saved_notes(self):
+        memory = Mock()
+        memory.recall_for_prompt.return_value = None
+        service = ChatService(
+            self.client, self.store, max_history_messages=20, memory=memory
+        )
+        self.client.chat_stream.return_value = FakeStream([ChatEvent(content="OK", done=True)])
+        list(service.stream_reply(self.conversation.id, "Hello", "model"))
+        system = self.client.chat_stream.call_args.args[1][0].content
+        self.assertNotIn("HLNA memory", system)
 
     def test_unknown_skill_is_rejected_before_persisting_the_user_message(self):
         with self.assertRaisesRegex(ValueError, "unknown skill_id"):
