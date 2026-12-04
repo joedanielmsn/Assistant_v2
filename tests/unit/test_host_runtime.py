@@ -183,7 +183,15 @@ class HostRuntimeTests(unittest.TestCase):
             tool["function"]["name"]
             for tool in self.client.chat_stream.call_args_list[0].kwargs["tools"]
         }
-        self.assertEqual(offered, {"calculator_evaluate", "system_information_read"})
+        self.assertEqual(
+            offered,
+            {
+                "calculator_evaluate",
+                "system_information_read",
+                "workspace_files_list",
+                "workspace_files_read",
+            },
+        )
         follow_up = self.client.chat_stream.call_args_list[1].args[1][-1]
         self.assertEqual(follow_up.role, "tool")
         self.assertEqual(follow_up.tool_name, "system_information_read")

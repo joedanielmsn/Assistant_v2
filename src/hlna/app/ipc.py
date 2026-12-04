@@ -108,6 +108,24 @@ class IpcCommandRouter:
         if command == "skills.search":
             self._fields(payload, {"query"})
             return search_skills(self._required_text(payload, "query", 512))
+        if command == "workspace.list":
+            self._fields(payload, set())
+            return [item.public_dict() for item in self._host.list_workspaces()]
+        if command == "workspace.add":
+            self._fields(payload, {"path", "label"})
+            label = payload.get("label")
+            if label is not None and (not isinstance(label, str) or not label.strip()):
+                raise IpcProtocolError("label must be a non-empty string or omitted")
+            return self._host.add_workspace(
+                self._required_text(payload, "path", 1024), label=label
+            ).public_dict()
+        if command == "workspace.remove":
+            self._fields(payload, {"root_id"})
+            return {
+                "removed": self._host.remove_workspace(
+                    self._required_text(payload, "root_id", 128)
+                )
+            }
         if command == "permissions.list":
             self._fields(payload, set())
             return self._host.list_capabilities()

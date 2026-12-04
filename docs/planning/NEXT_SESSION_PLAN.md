@@ -300,9 +300,21 @@ Both commands are desktop-only; the overlay remains denied. The Permissions pane
 
 Local validation: 157 Python unit tests, Rust host-policy suite (5), Rust process bridge (10), Vite UI build. The UI panels have not been visually inspected in a running app.
 
+### Follow-up in the same batch — workspace-scoped read-only file access
+
+Chosen order: give the assistant something real to act on (B) before building the mission runtime (A). Implemented in full:
+
+- `WorkspaceGrants` (`workspace-roots.json`, atomic and strictly parsed) stores user-granted folders. Without a grant the tools cannot address any path. Relative paths, missing paths, non-folders, filesystem roots, UNC/network paths, duplicates and more than eight grants are refused.
+- `workspace_files.list` and `workspace_files.read` are `ToolSpec` entries (risk `read`, exact rules), so every call is brokered and appears in the activity journal. Listing is capped at 200 entries; reading is UTF-8 only, at most 64 KiB, with a binary probe and a credential-filename denylist.
+- Path containment is checked **after** resolution, so `..`, absolute paths, drive-qualified paths and symlinked escapes are all refused, and the error never echoes the absolute path. Tools return relative paths only, keeping machine paths out of model context.
+- `workspace.list/add/remove` are desktop-only IPC; the overlay is denied, so the companion cannot grant itself file access.
+- Desktop UI: a Workspace panel with add, list, revoke and an explicit statement of the read-only boundary.
+
+Local validation: 172 Python unit tests, Rust host-policy suite (5), Rust process bridge (10), Vite UI build. Panels were not visually inspected in a running app.
+
 ### Next after this batch
 
-1. Missions/tasks v1 on top of these surfaces: persisted multi-step runs, bounded step and tool budgets, cancellable, resumable, with each step visible in the activity journal. This is the remaining Stage 6 item with real user value.
+1. Missions/tasks v1 (A) on top of these surfaces: persisted multi-step runs, bounded step and tool budgets, cancellable, resumable, with each step visible in the activity journal.
 2. Memory follow-ups remain gated on review: user-approved model-proposed memories, supersession, retention.
 3. Confirm GitHub Actions for each pushed batch; the Tauri workflow (installer build) is the slow one.
-4. Voice and screen awareness stay deferred until missions are stable — they are hardware-heavy and the current priority is a finished local product.
+4. Voice and screen awareness stay deferred until missions are stable — hardware-heavy, and the current priority is a finished local product.

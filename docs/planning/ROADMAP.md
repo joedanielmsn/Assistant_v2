@@ -187,3 +187,13 @@ The journal remains append-only at the storage layer (triggers reject UPDATE/DEL
 Local evidence: 157 Python unit tests, Rust host-policy suite (5), Rust process bridge (10), Vite UI build on Windows. Not yet GitHub Actions evidence for this commit.
 
 **Product direction recorded:** finish all features as a local-first product on the current testing device before porting to other machines or adding cloud providers. Cloud compatibility is deferred, so no second provider is being designed yet.
+
+### Stage 6 execution update — workspace-scoped read-only file access (4 December 2026)
+
+The assistant can now act on real files without ambient filesystem access. The user grants specific folders; `workspace_files.list` and `workspace_files.read` are brokered tools bound to that grant, returning relative paths only, capped at 200 listing entries and 64 KiB of UTF-8 text, with binary and credential-like files refused. Containment is validated after path resolution, so `..`, absolute paths, drive-qualified paths and symlinked escapes are refused by the same check. Writes, deletion, renaming and execution do not exist in this slice.
+
+Grants are desktop-only IPC; the overlay is denied, so it cannot widen its own access. Every call appears in the activity journal with its exact policy rule.
+
+Local evidence: 172 Python unit tests, Rust host-policy suite (5), process bridge (10), Vite UI build on Windows. Not yet GitHub Actions evidence for this commit.
+
+Next Stage 6 item: missions/tasks v1 — persisted, bounded, cancellable multi-step runs whose steps are visible in the journal.

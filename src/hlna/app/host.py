@@ -22,7 +22,9 @@ from hlna.tools import (
     SYSTEM_INFORMATION_TOOL_SPEC,
     CalculatorCapability,
     ToolRegistry,
+    workspace_tool_specs,
 )
+from hlna.workspace import WorkspaceGrantError, WorkspaceGrants, WorkspaceRoot
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,6 +73,7 @@ class HostRuntime:
         self._managed_models: set[str] = set()
         self.conversations = SQLiteConversationStore(self.data_dir / "conversations.sqlite3")
         try:
+            self.workspaces = WorkspaceGrants(self.data_dir / "workspace-roots.json")
             self.memory = SQLiteMemoryStore(self.data_dir / "memory.sqlite3")
             self.audit = SQLiteAuditSink(self.data_dir / "capability-audit.sqlite3")
             self.client = client or OllamaClient(
@@ -85,7 +88,11 @@ class HostRuntime:
             raise
         # One declaration per capability drives the tool schema, the exact
         # default-deny policy rule and the brokered handler.
-        default_specs = (CALCULATOR_TOOL_SPEC, SYSTEM_INFORMATION_TOOL_SPEC)
+        default_specs = (
+            CALCULATOR_TOOL_SPEC,
+            SYSTEM_INFORMATION_TOOL_SPEC,
+            *workspace_tool_specs(self.workspaces),
+        )
         self.policy = policy or PolicyEngine(
             [spec.policy_rule() for spec in default_specs]
         )
@@ -210,6 +217,18 @@ class HostRuntime:
             if model_name in installed:
                 self.client.unload_model(model_name)
             self._managed_models.discard(model_name)
+
+    def list_workspaces(self) -> tuple[WorkspaceRoot, ...]:
+        self._ensure_open()
+        return self.workspaces.list()
+
+    def add_workspace(self, path: str, *, label: str | None = None) -> WorkspaceRoot:
+        self._ensure_open()
+        return self.workspaces.add(path, label=label)
+
+    def remove_workspace(self, root_id: str) -> bool:
+        self._ensure_open()
+        return self.workspaces.remove(root_id)
 
     def list_capabilities(self) -> list[dict[str, Any]]:
         """Read-only view of the tools the broker will enforce rules for."""

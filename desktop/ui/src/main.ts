@@ -9,6 +9,7 @@ type Skill = { skill_id: string; name: string; description: string; tool_ids: st
 type MemoryItem = { id: string; kind: string; content: string; tags: string[]; source: string; used_count: number };
 type ActivityEntry = { occurred_at: number; tool_id: string; operation: string; risk: string; effect: string; reason: string; approved_by: string | null };
 type Capability = { tool_id: string; operation: string; function_name: string; description: string; risk: string; effect: string; arguments: string[]; reason: string };
+type WorkspaceRoot = { id: string; label: string; path: string; created_at: string };
 type Message = { id: string; conversation_id: string; role: string; content: string; created_at: string };
 type StreamEvent = { stream_id: string; conversation_id: string; kind: "delta" | "completed" | "cancelled" | "error"; content: string; error_message?: string | null };
 
@@ -17,7 +18,7 @@ root.innerHTML = `
   <div class="shell">
     <aside class="sidebar glass">
       <div class="brand"><span class="brand-mark">H</span><div><strong>HLNA</strong><small>Personal intelligence</small></div></div>
-      <nav><button class="nav active">◈ &nbsp; Chat</button><button id="open-memory" class="nav">◇ &nbsp; Memory</button><button id="open-skills" class="nav">✧ &nbsp; Skills</button><button id="open-activity" class="nav">◷ &nbsp; Activity</button><button id="open-permissions" class="nav">⚙ &nbsp; Permissions</button></nav>
+      <nav><button class="nav active">◈ &nbsp; Chat</button><button id="open-memory" class="nav">◇ &nbsp; Memory</button><button id="open-skills" class="nav">✧ &nbsp; Skills</button><button id="open-workspace" class="nav">⌂ &nbsp; Workspace</button><button id="open-activity" class="nav">◷ &nbsp; Activity</button><button id="open-permissions" class="nav">⚙ &nbsp; Permissions</button></nav>
       <section class="conversation-history" aria-label="Recent conversations">
         <div class="history-heading"><span class="eyebrow">RECENT CONVERSATIONS</span></div>
         <div id="conversation-list" class="conversation-list" aria-label="Conversation history"></div>
@@ -62,6 +63,16 @@ root.innerHTML = `
           <div id="permissions-list" class="permissions-list"></div>
           <p class="muted">Conversations, memory and the capability audit are stored only in your local HLNA data folder. Nothing is sent anywhere; cloud providers are not implemented yet.</p>
         </details>
+        <details id="workspace-panel" class="skills-panel">
+          <summary>Workspace <span id="workspace-summary">Loading…</span></summary>
+          <p class="muted">HLNA can read text files inside these folders and nothing else: no writes, no renaming, no execution, and credential-like files are refused.</p>
+          <form id="workspace-form" class="memory-form">
+            <input id="workspace-path" type="text" maxlength="512" required placeholder="Folder path, e.g. C:\Users\you\Projects\app" aria-label="Workspace folder path">
+            <input id="workspace-label" type="text" maxlength="80" placeholder="label (optional)" aria-label="Workspace folder label">
+            <button id="workspace-add" type="submit" class="primary">Add folder</button>
+          </form>
+          <div id="workspace-list" class="activity-list"></div>
+        </details>
         <div id="status" class="status" role="status" aria-live="polite">Connecting to the shared HLNA backend…</div>
         <div id="messages" class="messages" aria-live="polite"><p class="muted empty">Create a conversation to begin.</p></div>
         <form id="composer" class="composer">
@@ -103,6 +114,13 @@ const refreshActivityButton = document.querySelector<HTMLButtonElement>("#refres
 const permissionsPanel = document.querySelector<HTMLDetailsElement>("#permissions-panel")!;
 const permissionsSummary = document.querySelector<HTMLSpanElement>("#permissions-summary")!;
 const permissionsList = document.querySelector<HTMLDivElement>("#permissions-list")!;
+const workspacePanel = document.querySelector<HTMLDetailsElement>("#workspace-panel")!;
+const workspaceSummary = document.querySelector<HTMLSpanElement>("#workspace-summary")!;
+const workspaceList = document.querySelector<HTMLDivElement>("#workspace-list")!;
+const workspaceForm = document.querySelector<HTMLFormElement>("#workspace-form")!;
+const workspacePath = document.querySelector<HTMLInputElement>("#workspace-path")!;
+const workspaceLabel = document.querySelector<HTMLInputElement>("#workspace-label")!;
+const workspaceAddButton = document.querySelector<HTMLButtonElement>("#workspace-add")!;
 let activeProfileId = "focused";
 let cachedProfiles: ModelProfile[] = [];
 let availableSkills: Skill[] = [];
@@ -383,6 +401,76 @@ async function loadCapabilities() {
     status(`Unable to load permissions: ${String(error)}`);
   }
 }
+function renderWorkspaces(items: WorkspaceRoot[]) {
+  workspaceList.replaceChildren();
+  workspaceSummary.textContent = items.length ? `${items.length} granted` : "none granted";
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "No folders granted. HLNA cannot read any file yet.";
+    workspaceList.append(empty);
+    return;
+  }
+  for (const item of items) {
+    const row = document.createElement("article");
+    row.className = "activity-item";
+    const head = document.createElement("div");
+    head.className = "activity-head";
+    const name = document.createElement("strong");
+    name.textContent = item.label;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "memory-delete";
+    remove.textContent = "Revoke";
+    remove.setAttribute("aria-label", `Revoke access to ${item.label}`);
+    remove.addEventListener("click", () => { void removeWorkspace(item.id); });
+    head.append(name, remove);
+    const path = document.createElement("small");
+    path.className = "permission-facts";
+    path.textContent = item.path;
+    row.append(head, path);
+    workspaceList.append(row);
+  }
+}
+async function loadWorkspaces() {
+  try {
+    const items = await invoke<WorkspaceRoot[]>("host_request", {
+      command: "workspace.list", payload: {}
+    });
+    renderWorkspaces(items);
+  } catch (error) {
+    workspaceSummary.textContent = "Unavailable";
+    status(`Unable to load workspace folders: ${String(error)}`);
+  }
+}
+async function addWorkspace() {
+  const path = workspacePath.value.trim();
+  if (!path) return;
+  workspaceAddButton.disabled = true;
+  try {
+    await invoke("host_request", {
+      command: "workspace.add",
+      payload: { path, label: workspaceLabel.value.trim() || undefined }
+    });
+    workspacePath.value = "";
+    workspaceLabel.value = "";
+    await loadWorkspaces();
+    status("Workspace folder granted.");
+  } catch (error) {
+    status(`Unable to grant that folder: ${String(error)}`);
+  } finally {
+    workspaceAddButton.disabled = false;
+  }
+}
+async function removeWorkspace(rootId: string) {
+  try {
+    await invoke("host_request", { command: "workspace.remove", payload: { root_id: rootId } });
+    await loadWorkspaces();
+    status("Workspace folder revoked.");
+  } catch (error) {
+    status(`Unable to revoke that folder: ${String(error)}`);
+  }
+}
 function addMessage(role: string, content: string) {
   const article = document.createElement("article");
   article.className = `message ${role === "user" ? "user-message" : "assistant-message"}`;
@@ -627,6 +715,17 @@ document.querySelector("#open-permissions")?.addEventListener("click", () => {
   }
 });
 refreshActivityButton.addEventListener("click", () => { void loadActivity(); });
+document.querySelector("#open-workspace")?.addEventListener("click", () => {
+  workspacePanel.open = !workspacePanel.open;
+  if (workspacePanel.open) {
+    workspacePanel.scrollIntoView({ block: "nearest" });
+    void loadWorkspaces();
+  }
+});
+workspaceForm.addEventListener("submit", event => {
+  event.preventDefault();
+  void addWorkspace();
+});
 modelSelect.addEventListener("change", () => { sendButton.disabled = sending || !activeConversation || !modelSelect.value; });
 profileSelect.addEventListener("change", async () => {
   if (sending) return;
@@ -688,6 +787,7 @@ async function start() {
     await loadMemory();
     await loadActivity();
     await loadCapabilities();
+    await loadWorkspaces();
     await loadProfiles();
     const conversations = await loadConversations();
     if (conversations.length) {

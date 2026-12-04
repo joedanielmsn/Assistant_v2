@@ -131,11 +131,31 @@ class IpcCommandRouterTests(unittest.TestCase):
         })
         self.assertFalse(invalid["ok"])
 
+    def test_workspace_grants_are_user_controlled_and_persisted(self):
+        folder = Path(self.temp.name) / "project"
+        folder.mkdir()
+        added = self.call("workspace.add", {"path": str(folder)})
+        self.assertTrue(added["ok"])
+        root_id = added["result"]["id"]
+        self.assertEqual(added["result"]["label"], "project")
+        self.assertEqual([item["id"] for item in self.call("workspace.list")["result"]], [root_id])
+
+        self.assertFalse(self.call("workspace.add", {"path": "relative/folder"})["ok"])
+        self.assertFalse(self.call("workspace.add", {"path": str(folder / "missing")})["ok"])
+        self.assertFalse(self.call("workspace.add", {})["ok"])
+
+        removed = self.call("workspace.remove", {"root_id": root_id})
+        self.assertEqual(removed["result"], {"removed": True})
+        self.assertEqual(self.call("workspace.list")["result"], [])
+
     def test_permissions_and_activity_are_read_only_host_views(self):
         capabilities = self.call("permissions.list")
         self.assertTrue(capabilities["ok"])
         by_id = {item["tool_id"]: item for item in capabilities["result"]}
-        self.assertEqual(set(by_id), {"calculator", "system_information"})
+        self.assertEqual(set(by_id), {"calculator", "system_information", "workspace_files"})
+        operations = {(item["tool_id"], item["operation"]) for item in capabilities["result"]}
+        self.assertIn(("workspace_files", "list"), operations)
+        self.assertIn(("workspace_files", "read"), operations)
         self.assertEqual(by_id["system_information"]["arguments"], [])
         self.assertEqual(by_id["system_information"]["effect"], "allow")
         self.assertTrue(by_id["calculator"]["reason"])

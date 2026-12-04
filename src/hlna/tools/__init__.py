@@ -13,6 +13,7 @@ from .system_info import (
     SYSTEM_INFORMATION_TOOL_SPEC,
     collect_system_information,
 )
+from .workspace_files import list_folder, read_file, workspace_tool_specs
 
 __all__ = [
     "ALLOWED_FIELDS",
@@ -26,4 +27,7 @@ __all__ = [
     "Toolset",
     "collect_system_information",
     "evaluate_expression",
+    "list_folder",
+    "read_file",
+    "workspace_tool_specs",
 ]

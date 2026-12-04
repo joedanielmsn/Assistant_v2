@@ -71,3 +71,15 @@ Architecture detail: [SYSTEM_INFORMATION_CAPABILITY.md](../architecture/SYSTEM_I
 - Next: missions/tasks v1 (persisted, bounded, cancellable steps visible in the activity journal), then memory supersession/retention review.
 
 Architecture detail: [ACTIVITY_AND_PERMISSIONS_SURFACE.md](../architecture/ACTIVITY_AND_PERMISSIONS_SURFACE.md).
+
+## Update — workspace-scoped read-only file access (4 December 2026)
+
+- `WorkspaceGrants` stores user-granted folders in `workspace-roots.json` (atomic, strictly parsed, max 8). No grant means no addressable path. Relative paths, missing paths, non-folders, filesystem roots, UNC paths and duplicates are refused.
+- New brokered tools: `workspace_files.list` and `workspace_files.read` (risk `read`, exact rules, audited). Listing caps at 200 entries; reading is UTF-8 only, ≤64 KiB, binary probe, credential-filename denylist. Both return relative paths only.
+- Containment is checked after `Path.resolve()`, so `..`, absolute/drive-qualified paths and symlink escapes are refused; the error never echoes the absolute path.
+- IPC: `workspace.list`, `workspace.add`, `workspace.remove` — desktop only; the overlay is denied.
+- Desktop UI: Workspace panel with add/list/revoke; the disabled nav item is gone.
+- Local validation: 172 Python unit tests, Rust host-policy (5) and process bridge (10) suites, Vite build. CI was green on `e35d780`; this batch was not yet through CI when written. Panels not visually inspected.
+- Next: missions/tasks v1 (persisted, bounded, cancellable, journal-visible), then memory supersession/retention review.
+
+Architecture detail: [WORKSPACE_SCOPED_FILE_ACCESS.md](../architecture/WORKSPACE_SCOPED_FILE_ACCESS.md).
