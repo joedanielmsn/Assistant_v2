@@ -131,6 +131,31 @@ class IpcCommandRouterTests(unittest.TestCase):
         })
         self.assertFalse(invalid["ok"])
 
+    def test_permissions_and_activity_are_read_only_host_views(self):
+        capabilities = self.call("permissions.list")
+        self.assertTrue(capabilities["ok"])
+        by_id = {item["tool_id"]: item for item in capabilities["result"]}
+        self.assertEqual(set(by_id), {"calculator", "system_information"})
+        self.assertEqual(by_id["system_information"]["arguments"], [])
+        self.assertEqual(by_id["system_information"]["effect"], "allow")
+        self.assertTrue(by_id["calculator"]["reason"])
+        self.assertNotIn("run", by_id["calculator"])
+
+        self.call("calculator.evaluate", {"expression": "1 + 1"})
+        activity = self.call("activity.list", {"limit": 10})
+        self.assertTrue(activity["ok"])
+        entry = activity["result"][0]
+        self.assertEqual(
+            (entry["tool_id"], entry["operation"], entry["effect"]),
+            ("calculator", "evaluate", "allow"),
+        )
+        self.assertNotIn("fingerprint", entry)
+        self.assertNotIn("arguments", entry)
+        self.assertNotIn("request_id", entry)
+
+        self.assertFalse(self.call("activity.list", {"limit": 0})["ok"])
+        self.assertFalse(self.call("activity.list", {"limit": 201})["ok"])
+
     def test_memory_commands_are_user_owned_typed_and_deletable(self):
         added = self.call("memory.add", {
             "content": "Prefers metric units", "kind": "preference", "tags": ["units"],

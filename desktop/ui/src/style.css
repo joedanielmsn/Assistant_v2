@@ -70,6 +70,17 @@ h2 { margin: 6px 0; font-size: 20px; font-weight: 500; }
 .memory-delete { padding: 3px 9px; border-color: #ff9aa733; background: transparent; color: #ffc3cc; font-size: 10px; }
 .memory-content { margin: 5px 0 0; color: #e1f1f7; font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .memory-tags { color: #8ca8b8; }
+.activity-list, .permissions-list { display: grid; gap: 8px; margin: 10px 0; }
+.activity-item, .permission-item { padding: 9px 10px; border-radius: 9px; background: #10243188; }
+.activity-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.activity-head strong { color: #e1f1f7; font-size: 12px; }
+.activity-item small { color: #8ca8b8; }
+.effect-chip { padding: 2px 8px; border-radius: 999px; border: 1px solid #8ce8ff33; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+.effect-allow { color: #8ef2c9; border-color: #8ef2c966; }
+.effect-log { color: #a9dcff; border-color: #a9dcff66; }
+.effect-ask { color: #ffd79a; border-color: #ffd79a66; }
+.effect-block { color: #ffb3bd; border-color: #ffb3bd66; }
+.permission-facts { display: block; margin-top: 4px; color: #6ccfe2; font-size: 10px; }
 .model-picker { display: flex; align-items: center; gap: 8px; color: #8ca8b8; font-size: 12px; }
 .model-picker select { max-width: 210px; padding: 9px 30px 9px 10px; }
 .profile-picker select { min-width: 112px; }

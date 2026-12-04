@@ -7,6 +7,8 @@ type Model = { name: string; modified_at?: string | null; size?: number | null }
 type ModelProfile = { profile_id: string; label: string; description: string; active: boolean; assigned_model: string | null };
 type Skill = { skill_id: string; name: string; description: string; tool_ids: string[]; version: number; source: string };
 type MemoryItem = { id: string; kind: string; content: string; tags: string[]; source: string; used_count: number };
+type ActivityEntry = { occurred_at: number; tool_id: string; operation: string; risk: string; effect: string; reason: string; approved_by: string | null };
+type Capability = { tool_id: string; operation: string; function_name: string; description: string; risk: string; effect: string; arguments: string[]; reason: string };
 type Message = { id: string; conversation_id: string; role: string; content: string; created_at: string };
 type StreamEvent = { stream_id: string; conversation_id: string; kind: "delta" | "completed" | "cancelled" | "error"; content: string; error_message?: string | null };
 
@@ -15,7 +17,7 @@ root.innerHTML = `
   <div class="shell">
     <aside class="sidebar glass">
       <div class="brand"><span class="brand-mark">H</span><div><strong>HLNA</strong><small>Personal intelligence</small></div></div>
-      <nav><button class="nav active">◈ &nbsp; Chat</button><button id="open-memory" class="nav">◇ &nbsp; Memory</button><button id="open-skills" class="nav">✧ &nbsp; Skills</button><button class="nav" disabled>◷ &nbsp; Activity</button><button class="nav" disabled>⚙ &nbsp; Settings</button></nav>
+      <nav><button class="nav active">◈ &nbsp; Chat</button><button id="open-memory" class="nav">◇ &nbsp; Memory</button><button id="open-skills" class="nav">✧ &nbsp; Skills</button><button id="open-activity" class="nav">◷ &nbsp; Activity</button><button id="open-permissions" class="nav">⚙ &nbsp; Permissions</button></nav>
       <section class="conversation-history" aria-label="Recent conversations">
         <div class="history-heading"><span class="eyebrow">RECENT CONVERSATIONS</span></div>
         <div id="conversation-list" class="conversation-list" aria-label="Conversation history"></div>
@@ -47,6 +49,18 @@ root.innerHTML = `
           </form>
           <div id="memory-list" class="memory-list"></div>
           <button id="clear-memory" type="button" class="quiet">Delete all memories</button>
+        </details>
+        <details id="activity-panel" class="skills-panel">
+          <summary>Activity <span id="activity-summary">Loading…</span></summary>
+          <p class="muted">Every capability decision the broker has recorded. Arguments and secrets are never stored.</p>
+          <button id="refresh-activity" type="button" class="quiet">Refresh</button>
+          <div id="activity-list" class="activity-list"></div>
+        </details>
+        <details id="permissions-panel" class="skills-panel">
+          <summary>Permissions <span id="permissions-summary">Loading…</span></summary>
+          <p class="muted">Read-only view of what HLNA can invoke, the risk it carries and the exact policy rule behind it.</p>
+          <div id="permissions-list" class="permissions-list"></div>
+          <p class="muted">Conversations, memory and the capability audit are stored only in your local HLNA data folder. Nothing is sent anywhere; cloud providers are not implemented yet.</p>
         </details>
         <div id="status" class="status" role="status" aria-live="polite">Connecting to the shared HLNA backend…</div>
         <div id="messages" class="messages" aria-live="polite"><p class="muted empty">Create a conversation to begin.</p></div>
@@ -82,6 +96,13 @@ const memoryContent = document.querySelector<HTMLInputElement>("#memory-content"
 const memoryTags = document.querySelector<HTMLInputElement>("#memory-tags")!;
 const memorySaveButton = document.querySelector<HTMLButtonElement>("#memory-save")!;
 const clearMemoryButton = document.querySelector<HTMLButtonElement>("#clear-memory")!;
+const activityPanel = document.querySelector<HTMLDetailsElement>("#activity-panel")!;
+const activitySummary = document.querySelector<HTMLSpanElement>("#activity-summary")!;
+const activityList = document.querySelector<HTMLDivElement>("#activity-list")!;
+const refreshActivityButton = document.querySelector<HTMLButtonElement>("#refresh-activity")!;
+const permissionsPanel = document.querySelector<HTMLDetailsElement>("#permissions-panel")!;
+const permissionsSummary = document.querySelector<HTMLSpanElement>("#permissions-summary")!;
+const permissionsList = document.querySelector<HTMLDivElement>("#permissions-list")!;
 let activeProfileId = "focused";
 let cachedProfiles: ModelProfile[] = [];
 let availableSkills: Skill[] = [];
@@ -283,6 +304,83 @@ async function clearMemory() {
     status(`Deleted ${result.deleted} memories.`);
   } catch (error) {
     status(`Unable to clear memory: ${String(error)}`);
+  }
+}
+function renderActivity(items: ActivityEntry[]) {
+  activityList.replaceChildren();
+  activitySummary.textContent = items.length ? `${items.length} recorded` : "empty";
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "No capability has been used yet.";
+    activityList.append(empty);
+    return;
+  }
+  for (const item of items) {
+    const row = document.createElement("article");
+    row.className = "activity-item";
+    const head = document.createElement("div");
+    head.className = "activity-head";
+    const name = document.createElement("strong");
+    name.textContent = `${item.tool_id}.${item.operation}`;
+    const effect = document.createElement("span");
+    effect.className = `effect-chip effect-${item.effect}`;
+    effect.textContent = item.effect;
+    head.append(name, effect);
+    const meta = document.createElement("small");
+    meta.className = "muted";
+    meta.textContent = `${new Date(item.occurred_at * 1000).toLocaleString()} · ${item.risk} risk · ${item.reason}`;
+    row.append(head, meta);
+    activityList.append(row);
+  }
+}
+function renderCapabilities(items: Capability[]) {
+  permissionsList.replaceChildren();
+  permissionsSummary.textContent = `${items.length} capabilities`;
+  for (const item of items) {
+    const row = document.createElement("article");
+    row.className = "permission-item";
+    const head = document.createElement("div");
+    head.className = "activity-head";
+    const name = document.createElement("strong");
+    name.textContent = `${item.tool_id}.${item.operation}`;
+    const effect = document.createElement("span");
+    effect.className = `effect-chip effect-${item.effect}`;
+    effect.textContent = item.effect;
+    head.append(name, effect);
+    const facts = document.createElement("small");
+    facts.className = "permission-facts";
+    facts.textContent = `${item.risk} risk · arguments: ${item.arguments.join(", ") || "none"}`;
+    const description = document.createElement("p");
+    description.className = "memory-content";
+    description.textContent = item.description;
+    const reason = document.createElement("small");
+    reason.className = "muted";
+    reason.textContent = item.reason;
+    row.append(head, facts, description, reason);
+    permissionsList.append(row);
+  }
+}
+async function loadActivity() {
+  try {
+    const items = await invoke<ActivityEntry[]>("host_request", {
+      command: "activity.list", payload: { limit: 50 }
+    });
+    renderActivity(items);
+  } catch (error) {
+    activitySummary.textContent = "Unavailable";
+    status(`Unable to load activity: ${String(error)}`);
+  }
+}
+async function loadCapabilities() {
+  try {
+    const items = await invoke<Capability[]>("host_request", {
+      command: "permissions.list", payload: {}
+    });
+    renderCapabilities(items);
+  } catch (error) {
+    permissionsSummary.textContent = "Unavailable";
+    status(`Unable to load permissions: ${String(error)}`);
   }
 }
 function addMessage(role: string, content: string) {
@@ -514,6 +612,21 @@ memoryForm.addEventListener("submit", event => {
   void saveMemory();
 });
 clearMemoryButton.addEventListener("click", () => { void clearMemory(); });
+document.querySelector("#open-activity")?.addEventListener("click", () => {
+  activityPanel.open = !activityPanel.open;
+  if (activityPanel.open) {
+    activityPanel.scrollIntoView({ block: "nearest" });
+    void loadActivity();
+  }
+});
+document.querySelector("#open-permissions")?.addEventListener("click", () => {
+  permissionsPanel.open = !permissionsPanel.open;
+  if (permissionsPanel.open) {
+    permissionsPanel.scrollIntoView({ block: "nearest" });
+    void loadCapabilities();
+  }
+});
+refreshActivityButton.addEventListener("click", () => { void loadActivity(); });
 modelSelect.addEventListener("change", () => { sendButton.disabled = sending || !activeConversation || !modelSelect.value; });
 profileSelect.addEventListener("change", async () => {
   if (sending) return;
@@ -573,6 +686,8 @@ async function start() {
     await loadModels();
     await loadSkills();
     await loadMemory();
+    await loadActivity();
+    await loadCapabilities();
     await loadProfiles();
     const conversations = await loadConversations();
     if (conversations.length) {

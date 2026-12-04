@@ -58,3 +58,16 @@ Architecture detail: [CAPABILITY_REGISTRY_AND_MEMORY.md](../architecture/CAPABIL
 - Next: confirm CI, then the provider abstraction contract. Memory follow-ups stay gated on an explicit approval design.
 
 Architecture detail: [SYSTEM_INFORMATION_CAPABILITY.md](../architecture/SYSTEM_INFORMATION_CAPABILITY.md).
+
+## Update — activity journal and permissions surface (4 December 2026)
+
+- `activity.list` (desktop only) projects the newest capability decisions: `occurred_at`, `tool_id`, `operation`, `risk`, `effect`, host `reason`, `mission_id`, `approved_by`. No fingerprints, request IDs, arguments or secrets; bounded 1–200 and ordered by the monotonic sequence column.
+- `permissions.list` (desktop only) exposes `ToolRegistry.describe()` — the exact declarations the broker enforces — with no handlers and no invocation path.
+- The overlay is denied both commands in the Rust window allowlist.
+- `SQLiteAuditSink.recent()` added; storage triggers still make `capability_events` immutable.
+- The desktop UI now has Activity and Permissions panels; the previously disabled nav items are gone.
+- Local validation: 157 Python unit tests, Rust host-policy (5) and process bridge (10) suites, Vite build. CI was green on the previous commit `0c70828`; this batch was not yet through CI when written. The new panels have not been visually inspected in a running app.
+- Product direction recorded: finish every feature on the current device as local-first before other machines or cloud. Cloud providers deferred; no second-provider abstraction.
+- Next: missions/tasks v1 (persisted, bounded, cancellable steps visible in the activity journal), then memory supersession/retention review.
+
+Architecture detail: [ACTIVITY_AND_PERMISSIONS_SURFACE.md](../architecture/ACTIVITY_AND_PERMISSIONS_SURFACE.md).

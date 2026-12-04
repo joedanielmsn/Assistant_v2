@@ -129,6 +129,28 @@ class SystemInformationRegistrationTests(unittest.TestCase):
         self.assertIn("error", result)
         self.assertEqual(self.audit_events(), [])
 
+    def test_recent_activity_is_newest_first_and_bounded(self):
+        from hlna.tools import CALCULATOR_TOOL_SPEC
+
+        specs = (CALCULATOR_TOOL_SPEC, SYSTEM_INFORMATION_TOOL_SPEC)
+        registry = ToolRegistry(
+            CapabilityBroker(
+                PolicyEngine([item.policy_rule() for item in specs]), self.audit
+            ),
+            specs,
+        )
+        registry.invoke("calculator_evaluate", {"expression": "1 + 1"})
+        registry.invoke("system_information_read", {})
+
+        events = self.audit.recent(limit=2)
+        self.assertEqual([event.tool_id for event in events], ["system_information", "calculator"])
+        self.assertEqual(events[0].effect, "allow")
+        self.assertEqual(len(self.audit.recent(limit=1)), 1)
+        with self.assertRaises(ValueError):
+            self.audit.recent(limit=0)
+        with self.assertRaises(ValueError):
+            self.audit.recent(limit=201)
+
     def test_a_policy_without_the_exact_rule_denies_the_call(self):
         result = json.loads(
             self.registry(PolicyEngine([])).invoke("system_information_read", {})

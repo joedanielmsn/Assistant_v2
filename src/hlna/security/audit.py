@@ -14,6 +14,12 @@ class AuditSink(Protocol):
     def append(self, event: AuditEvent) -> None: ...
 
 
+class QueryableAuditSink(AuditSink, Protocol):
+    """A sink the trusted host may read back for the activity surface."""
+
+    def recent(self, *, limit: int = 50) -> tuple[AuditEvent, ...]: ...
+
+
 class MemoryAuditSink:
     """Thread-safe sink for tests and short-lived host sessions."""
 
@@ -94,6 +100,36 @@ class SQLiteAuditSink:
                 ),
             )
             self._connection.commit()
+
+    def recent(self, *, limit: int = 50) -> tuple[AuditEvent, ...]:
+        """Return the newest decisions for the trusted UI, without raw arguments."""
+        if type(limit) is not int or not 1 <= limit <= 200:
+            raise ValueError("limit must be an integer between 1 and 200")
+        with self._lock:
+            rows = self._connection.execute(
+                """
+                SELECT occurred_at, request_id, tool_id, operation, risk, effect,
+                       reason, fingerprint, agent_id, mission_id, approved_by
+                FROM capability_events ORDER BY sequence DESC LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+        return tuple(
+            AuditEvent(
+                occurred_at=row[0],
+                request_id=row[1],
+                tool_id=row[2],
+                operation=row[3],
+                risk=row[4],
+                effect=row[5],
+                reason=row[6],
+                fingerprint=row[7],
+                agent_id=row[8],
+                mission_id=row[9],
+                approved_by=row[10],
+            )
+            for row in rows
+        )
 
     def close(self) -> None:
         with self._lock:

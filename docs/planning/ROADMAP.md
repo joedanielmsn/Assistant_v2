@@ -177,3 +177,13 @@ The read-only system-information candidate recorded above is implemented as `sys
 Local evidence: 155 Python unit tests, Rust host-policy suite, Vite UI build on Windows. Not GitHub Actions CI evidence.
 
 Remaining Stage 6 gaps are unchanged: memory conflict resolution/retention, a second provider behind an HLNA-owned abstraction, missions/tasks, delegation and skills beyond the built-in catalog.
+
+### Stage 5 execution update — activity journal and permissions surface (4 December 2026)
+
+The audit journal and the capability surface are now visible to the user, which is the Stage 5 prerequisite for any autonomous work: `activity.list` exposes newest-first capability decisions (effect, risk, host reason, mission/approver placeholders) without fingerprints, request IDs, arguments or secrets, and `permissions.list` exposes exactly the declarations the broker enforces, with no handlers and no invocation path. Both are desktop-only; the overlay is denied.
+
+The journal remains append-only at the storage layer (triggers reject UPDATE/DELETE), so the UI cannot rewrite history. Policy editing and approval minting remain deliberately unexposed: no current tool needs interactive approval, and an approval UI without a tool that requires it would be decoration.
+
+Local evidence: 157 Python unit tests, Rust host-policy suite (5), Rust process bridge (10), Vite UI build on Windows. Not yet GitHub Actions evidence for this commit.
+
+**Product direction recorded:** finish all features as a local-first product on the current testing device before porting to other machines or adding cloud providers. Cloud compatibility is deferred, so no second provider is being designed yet.

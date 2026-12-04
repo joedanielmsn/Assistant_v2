@@ -31,6 +31,8 @@ const DESKTOP_COMMANDS: &[&str] = &[
     "memory.update",
     "memory.delete",
     "memory.clear",
+    "activity.list",
+    "permissions.list",
     "profiles.select",
     "profiles.assign_model",
     "conversations.create",
@@ -80,6 +82,8 @@ mod tests {
         assert!(surface_allows(DESKTOP_SURFACE, "memory.list"));
         assert!(surface_allows(DESKTOP_SURFACE, "memory.add"));
         assert!(surface_allows(DESKTOP_SURFACE, "memory.delete"));
+        assert!(surface_allows(DESKTOP_SURFACE, "activity.list"));
+        assert!(surface_allows(DESKTOP_SURFACE, "permissions.list"));
         assert!(!surface_allows(DESKTOP_SURFACE, "shell.execute"));
     }
 
@@ -95,6 +99,8 @@ mod tests {
         assert!(!surface_allows(OVERLAY_SURFACE, "memory.list"));
         assert!(!surface_allows(OVERLAY_SURFACE, "memory.add"));
         assert!(!surface_allows(OVERLAY_SURFACE, "memory.delete"));
+        assert!(!surface_allows(OVERLAY_SURFACE, "activity.list"));
+        assert!(!surface_allows(OVERLAY_SURFACE, "permissions.list"));
         assert!(!surface_allows(OVERLAY_SURFACE, "shell.execute"));
         for command in OVERLAY_COMMANDS {
             assert!(surface_allows(DESKTOP_SURFACE, command));

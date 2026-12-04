@@ -287,8 +287,22 @@ No UI or skill was added: the roadmap gate for this slice was schema and privacy
 
 Local validation after this follow-up: 155 Python unit tests, Rust host-policy suite, Vite UI build. Still local Windows evidence, not CI.
 
+### Follow-up in the same batch — activity journal and permissions surface
+
+Product direction confirmed by the user: finish every feature on the current testing device as a local-first product before any other machine or cloud work. Cloud providers are therefore explicitly deferred, and no provider abstraction is being built for a second provider yet.
+
+Because missions and background work are the next step, the user must first be able to see what HLNA did and what it may do. Two read-only surfaces were added:
+
+- `activity.list` projects the newest capability decisions from the existing append-only audit (`occurred_at`, `tool_id`, `operation`, `risk`, `effect`, `reason`, `mission_id`, `approved_by`). Fingerprints, request IDs, arguments and secrets are not exposed; the sink never stored arguments. The read is bounded to 1–200 rows and ordered by the monotonic sequence column. Storage triggers still reject `UPDATE`/`DELETE`, so the journal cannot be rewritten from the UI.
+- `permissions.list` returns `ToolRegistry.describe()` — the declarations the broker actually enforces — without handlers or any invocation path. A tool without an exact rule stays blocked; the view cannot list its way into capability.
+
+Both commands are desktop-only; the overlay remains denied. The Permissions panel also states the local-only data reality (conversations, memory, audit in the host data directory; no cloud provider).
+
+Local validation: 157 Python unit tests, Rust host-policy suite (5), Rust process bridge (10), Vite UI build. The UI panels have not been visually inspected in a running app.
+
 ### Next after this batch
 
-1. Confirm GitHub Actions on both workflows for this commit; fix any CI-only failures (Windows PowerShell staging is the usual suspect).
-2. Provider abstraction contract: define a provider-neutral streaming/tool interface before a second provider, so the registry and profiles are not rewritten twice.
-3. Memory follow-ups remain gated on review: user-approved model-proposed memories, supersession, retention.
+1. Missions/tasks v1 on top of these surfaces: persisted multi-step runs, bounded step and tool budgets, cancellable, resumable, with each step visible in the activity journal. This is the remaining Stage 6 item with real user value.
+2. Memory follow-ups remain gated on review: user-approved model-proposed memories, supersession, retention.
+3. Confirm GitHub Actions for each pushed batch; the Tauri workflow (installer build) is the slow one.
+4. Voice and screen awareness stay deferred until missions are stable — they are hardware-heavy and the current priority is a finished local product.

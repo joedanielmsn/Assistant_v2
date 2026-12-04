@@ -127,6 +127,7 @@ class ToolSpec:
             "risk": self.risk.name.lower(),
             "effect": self.effect.value,
             "arguments": list(self.required_arguments),
+            "reason": self.reason,
         }
 
 

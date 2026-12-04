@@ -211,6 +211,16 @@ class HostRuntime:
                 self.client.unload_model(model_name)
             self._managed_models.discard(model_name)
 
+    def list_capabilities(self) -> list[dict[str, Any]]:
+        """Read-only view of the tools the broker will enforce rules for."""
+        self._ensure_open()
+        return self.tools.describe()
+
+    def list_activity(self, *, limit: int = 50) -> tuple[Any, ...]:
+        """Newest-first capability decisions; arguments and secrets are never stored."""
+        self._ensure_open()
+        return self.audit.recent(limit=limit)
+
     def cancel_chat(self, request: str | ChatCancelRequest) -> bool:
         self._ensure_open()
         stream_id = request.stream_id if isinstance(request, ChatCancelRequest) else request

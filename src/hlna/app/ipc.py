@@ -108,6 +108,27 @@ class IpcCommandRouter:
         if command == "skills.search":
             self._fields(payload, {"query"})
             return search_skills(self._required_text(payload, "query", 512))
+        if command == "permissions.list":
+            self._fields(payload, set())
+            return self._host.list_capabilities()
+        if command == "activity.list":
+            self._fields(payload, {"limit"})
+            limit = payload.get("limit", 50)
+            if type(limit) is not int:
+                raise IpcProtocolError("limit must be an integer")
+            return [
+                {
+                    "occurred_at": event.occurred_at,
+                    "tool_id": event.tool_id,
+                    "operation": event.operation,
+                    "risk": event.risk,
+                    "effect": event.effect,
+                    "reason": event.reason,
+                    "mission_id": event.mission_id,
+                    "approved_by": event.approved_by,
+                }
+                for event in self._host.list_activity(limit=limit)
+            ]
         if command == "memory.list":
             self._fields(payload, {"kind", "limit"})
             kind = payload.get("kind")
