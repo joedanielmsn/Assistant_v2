@@ -278,3 +278,17 @@ Reconnaissance at the start of this batch found `main` and `integration/row-bot-
 3. Provider abstraction remains the largest structural gap: the registry shape makes a second provider cheaper, but session/model routing still needs a contract before code.
 
 Local validation for this batch: 146 Python unit tests and the Rust host-policy suite. The Vite UI build is part of the same check. This is local Windows evidence, not GitHub Actions CI.
+
+### Follow-up in the same batch — read-only system-information tool
+
+The queued capability from the previous plan is now implemented through the registry: `system_information.read` returns only `os_family`, `os_release`, `os_version`, `architecture`, `python_version`, `implementation` and `logical_cpus`, with 64-character sanitized values. It takes no arguments; the registry rejects any argument before authorization. Usernames, hostnames, identifiers, network addresses, environment values, processes, installed software and paths are excluded, and the module imports only `os` and `platform` — no shell, subprocess, file or network access, asserted by a source-level test. The host default policy carries one exact `ALLOW` rule derived from the same `ToolSpec`, so deleting the rule blocks the tool and records a `block` audit event.
+
+No UI or skill was added: the roadmap gate for this slice was schema and privacy soundness, and the tool is offered to the model the same way as the calculator. Registry validation was tightened as part of the work: a tool now either takes no arguments or declares every property as required, so exact-argument matching stays unambiguous.
+
+Local validation after this follow-up: 155 Python unit tests, Rust host-policy suite, Vite UI build. Still local Windows evidence, not CI.
+
+### Next after this batch
+
+1. Confirm GitHub Actions on both workflows for this commit; fix any CI-only failures (Windows PowerShell staging is the usual suspect).
+2. Provider abstraction contract: define a provider-neutral streaming/tool interface before a second provider, so the registry and profiles are not rewritten twice.
+3. Memory follow-ups remain gated on review: user-approved model-proposed memories, supersession, retention.

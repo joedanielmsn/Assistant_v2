@@ -8,14 +8,22 @@ from .calculator import (
     evaluate_expression,
 )
 from .registry import ToolRegistry, Toolset, ToolSpec
+from .system_info import (
+    ALLOWED_FIELDS,
+    SYSTEM_INFORMATION_TOOL_SPEC,
+    collect_system_information,
+)
 
 __all__ = [
+    "ALLOWED_FIELDS",
     "CALCULATOR_FUNCTION_NAME",
     "CALCULATOR_TOOL_SPEC",
     "CalculatorCapability",
     "CalculatorError",
+    "SYSTEM_INFORMATION_TOOL_SPEC",
     "ToolRegistry",
     "ToolSpec",
     "Toolset",
+    "collect_system_information",
     "evaluate_expression",
 ]

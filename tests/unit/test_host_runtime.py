@@ -166,6 +166,35 @@ class HostRuntimeTests(unittest.TestCase):
             ).fetchone()
         self.assertEqual(event, ("calculator", "evaluate", "block"))
 
+    def test_system_information_tool_is_offered_and_brokered(self):
+        conversation = self.host.create_conversation()
+        self.client.chat_stream.side_effect = [
+            FakeStream([ChatEvent(tool_calls=(
+                ChatToolCall(0, "system_information_read", {}),
+            ), done=True)]),
+            FakeStream([ChatEvent(content="You are on Windows."), ChatEvent(done=True)]),
+        ]
+
+        list(self.host.start_chat(
+            ChatStartRequest(conversation.id, "What am I running on?", "installed-model")
+        ))
+
+        offered = {
+            tool["function"]["name"]
+            for tool in self.client.chat_stream.call_args_list[0].kwargs["tools"]
+        }
+        self.assertEqual(offered, {"calculator_evaluate", "system_information_read"})
+        follow_up = self.client.chat_stream.call_args_list[1].args[1][-1]
+        self.assertEqual(follow_up.role, "tool")
+        self.assertEqual(follow_up.tool_name, "system_information_read")
+        reported = json.loads(follow_up.content)["result"]
+        self.assertIn("os_family", reported)
+        with closing(sqlite3.connect(Path(self.temp_dir.name) / "capability-audit.sqlite3")) as db:
+            rows = db.execute(
+                "SELECT tool_id, operation, effect FROM capability_events"
+            ).fetchall()
+        self.assertEqual(rows, [("system_information", "read", "allow")])
+
     def test_saved_memory_is_recalled_into_a_relevant_turn_only(self):
         conversation = self.host.create_conversation()
         self.host.add_memory(

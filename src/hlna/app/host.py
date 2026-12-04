@@ -17,7 +17,12 @@ from hlna.providers import ModelSummary, OllamaClient, VersionInfo
 from hlna.security import CapabilityBroker, PolicyEngine, SQLiteAuditSink
 from hlna.skills import active_skill_instructions
 from hlna.storage import Conversation, Message, SQLiteConversationStore
-from hlna.tools import CALCULATOR_TOOL_SPEC, CalculatorCapability, ToolRegistry
+from hlna.tools import (
+    CALCULATOR_TOOL_SPEC,
+    SYSTEM_INFORMATION_TOOL_SPEC,
+    CalculatorCapability,
+    ToolRegistry,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,7 +85,7 @@ class HostRuntime:
             raise
         # One declaration per capability drives the tool schema, the exact
         # default-deny policy rule and the brokered handler.
-        default_specs = (CALCULATOR_TOOL_SPEC,)
+        default_specs = (CALCULATOR_TOOL_SPEC, SYSTEM_INFORMATION_TOOL_SPEC)
         self.policy = policy or PolicyEngine(
             [spec.policy_rule() for spec in default_specs]
         )

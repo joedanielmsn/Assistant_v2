@@ -77,15 +77,20 @@ class ToolSpec:
         if not isinstance(parameters, dict) or parameters.get("type") != "object":
             raise ValueError("parameters must be an object JSON schema")
         properties = parameters.get("properties")
-        if not isinstance(properties, dict) or not properties:
-            raise ValueError("parameters require a non-empty properties object")
+        if not isinstance(properties, dict):
+            raise ValueError("parameters require a properties object")
         if parameters.get("additionalProperties") is not False:
             raise ValueError("tool schemas must forbid unknown arguments")
         required = parameters.get("required")
-        if not isinstance(required, list) or not required:
-            raise ValueError("tool schemas must declare required arguments")
+        if not isinstance(required, list):
+            raise ValueError("tool schemas must declare a required array")
         if len(set(required)) != len(required) or not set(required) <= set(properties):
             raise ValueError("required arguments must be unique declared properties")
+        # A tool either takes no arguments at all or every declared argument is
+        # required. Optional arguments would make the exact-match check below
+        # ambiguous, so they are rejected rather than silently tolerated.
+        if set(required) != set(properties):
+            raise ValueError("declare every property as required, or declare none")
         object.__setattr__(self, "parameters", parameters)
 
     @property

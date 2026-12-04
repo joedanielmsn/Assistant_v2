@@ -169,3 +169,11 @@ Capability declaration is no longer duplicated across chat, policy and handler c
 Persistent memory v1 is implemented as user-owned data: three kinds (`preference`, `fact`, `project`), hard bounds, deterministic local lexical retrieval reused from the vendored ranker, desktop-only inspection and deletion, and prompt injection explicitly labelled as data that may be outdated and cannot grant capabilities. The model cannot write memory; the first adaptive-learning behaviour therefore remains unimplemented by design rather than half-enabled.
 
 Stage 6 is still incomplete: memory conflict resolution, retention, skills beyond the built-in catalog, missions/tasks, delegation and a provider abstraction remain open. Local evidence for this slice: 146 Python unit tests, the Rust host-policy suite and the Vite UI build on Windows. This is not GitHub Actions CI evidence.
+
+### Stage 6 execution update — system-information capability (4 December 2026)
+
+The read-only system-information candidate recorded above is implemented as `system_information.read`, registered through the same `ToolSpec` as the calculator: coarse OS/architecture/CPU/runtime facts only, no arguments, 64-character sanitized values, one exact default-deny policy rule, full audit coverage. Excluded by construction and by a source-level test: usernames, hostnames, identifiers, network addresses, environment values, processes, installed software and filesystem paths; no shell, subprocess, file or network access. No UI or skill was added because the gate for this slice was schema and privacy soundness.
+
+Local evidence: 155 Python unit tests, Rust host-policy suite, Vite UI build on Windows. Not GitHub Actions CI evidence.
+
+Remaining Stage 6 gaps are unchanged: memory conflict resolution/retention, a second provider behind an HLNA-owned abstraction, missions/tasks, delegation and skills beyond the built-in catalog.

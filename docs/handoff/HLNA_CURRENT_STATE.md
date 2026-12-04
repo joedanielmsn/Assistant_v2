@@ -47,3 +47,14 @@ The PowerShell runtime packager is subject to the machine's script execution pol
 - Still open and unchanged: memory conflict resolution/retention, model-proposed memories with approval, system-information tool, provider abstraction, missions/tasks, voice, screen awareness, clean-machine installer proof.
 
 Architecture detail: [CAPABILITY_REGISTRY_AND_MEMORY.md](../architecture/CAPABILITY_REGISTRY_AND_MEMORY.md).
+
+## Update — system-information capability (4 December 2026)
+
+- `system_information.read` is implemented and registered through the same `ToolSpec` as the calculator. It returns only `os_family`, `os_release`, `os_version`, `architecture`, `python_version`, `implementation` and `logical_cpus`, sanitized to 64 characters, and takes no arguments.
+- Excluded by construction: usernames, hostnames, identifiers, network addresses, environment values, processes, installed software and paths. The module imports only `os` and `platform`; a test asserts no shell/subprocess/environment/file/network access appears in its source.
+- The host default policy has one exact ALLOW rule for `system_information.read`; the broker audits allowed and blocked attempts identically to the calculator.
+- Registry validation tightened: every declared property must be required (or the tool takes no arguments), keeping exact-argument matching unambiguous.
+- Local validation: 155 Python unit tests, Rust host-policy suite, Vite UI build. GitHub Actions for the previous commit was still in progress when this was written; check both workflows before assuming green.
+- Next: confirm CI, then the provider abstraction contract. Memory follow-ups stay gated on an explicit approval design.
+
+Architecture detail: [SYSTEM_INFORMATION_CAPABILITY.md](../architecture/SYSTEM_INFORMATION_CAPABILITY.md).
