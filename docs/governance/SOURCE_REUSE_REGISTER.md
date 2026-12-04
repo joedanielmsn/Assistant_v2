@@ -466,3 +466,21 @@ The final reuse boundaries, exact replacements, no-telemetry requirements, Low P
 - Developer setup: [WINDOWS_DEVELOPMENT_SETUP.md](WINDOWS_DEVELOPMENT_SETUP.md).
 - Exact Row-Bot frontend versions: Node v24.15.0 and npm 11.x. Full source installer build additionally needs Python 3.13.2, Visual Studio C++ Build Tools and Inno Setup 6.
 - No application source imported yet; current upstream submodule is audit-only.
+
+
+## 12. Direct source adoption — Row-Bot capability search
+
+**Status:** vendored and integrated in a narrow, dependency-free skill-discovery slice.
+
+- Upstream: `siddsachar/row-bot`
+- Immutable source revision: `29f38e47f76e41ba86e866b5d91454f4fd4899c1`
+- Source path: `src/row_bot/capability_search.py`
+- HLNA path: `src/hlna/discovery/capability_search.py`
+- Licence: Apache-2.0; exact upstream `LICENSE` retained at `third_party/licenses/row-bot/LICENSE`.
+- Upstream tests were adapted into `tests/unit/test_capability_search.py`; IPC contract tests cover the new `skills.search` command.
+- The source module's search algorithm is unchanged; only a provenance/attribution header was added. It uses Python standard-library modules only and makes no model or network calls.
+- HLNA integration: `search_skills()` searches only the current built-in skill metadata; the allowlisted `skills.search` IPC command returns public metadata only; the Desktop Skills panel now offers explicit search and clear controls. Full skill instructions remain hidden until a user enables a skill, and all tool calls remain broker-controlled.
+- Search results are discovery only: they do not install, enable, execute, or grant permissions to a skill.
+- No third-party skill scripts, dynamic tool execution, memory, learning, agent loop or desktop shell was imported.
+
+This is a deliberately small first code donor, not a foundation decision. It proves that useful Row-Bot discovery code can be reused without bringing LangChain, Pydantic, LangGraph, NetworkX, NumPy or a model runtime into HLNA's baseline.

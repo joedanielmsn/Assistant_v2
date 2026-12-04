@@ -27,7 +27,12 @@ root.innerHTML = `
         <div class="chat-heading"><div><span class="eyebrow">WORKSPACE</span><h2>Conversation</h2></div><div class="chat-tools"><label class="model-picker profile-picker">Profile <select id="profile" aria-label="Assistant profile"><option value="focused">Focused</option><option value="gaming">Gaming</option></select></label><label class="model-picker">Model <select id="model" aria-label="Model"><option value="">Checking models…</option></select></label><button id="new-chat" class="primary">New conversation</button></div></div>
         <details id="skills-panel" class="skills-panel">
           <summary>First-party skills <span id="skills-summary">Loading skills…</span></summary>
-          <p class="muted">Optional static guidance only. Tool requests still pass through HLNA's capability broker.</p>
+          <p class="muted">Search skills by task. Skills provide guidance only; tool requests still pass through HLNA's capability broker.</p>
+          <div class="skills-search">
+            <input id="skill-search" type="search" maxlength="512" placeholder="Find a skill…" aria-label="Search skills">
+            <button id="search-skills" type="button" class="quiet">Search</button>
+            <button id="clear-skill-search" type="button" class="quiet">Clear</button>
+          </div>
           <div id="skills-list" class="skills-list"></div>
         </details>
         <div id="status" class="status" role="status" aria-live="polite">Connecting to the shared HLNA backend…</div>
@@ -51,6 +56,9 @@ const modelSelect = document.querySelector<HTMLSelectElement>("#model")!;
 const profileSelect = document.querySelector<HTMLSelectElement>("#profile")!;
 const skillsList = document.querySelector<HTMLDivElement>("#skills-list")!;
 const skillsSummary = document.querySelector<HTMLSpanElement>("#skills-summary")!;
+const skillSearchInput = document.querySelector<HTMLInputElement>("#skill-search")!;
+const searchSkillsButton = document.querySelector<HTMLButtonElement>("#search-skills")!;
+const clearSkillSearchButton = document.querySelector<HTMLButtonElement>("#clear-skill-search")!;
 const skillsPanel = document.querySelector<HTMLDetailsElement>("#skills-panel")!;
 let activeProfileId = "focused";
 let cachedProfiles: ModelProfile[] = [];
@@ -74,14 +82,25 @@ function setSending(value: boolean) {
   sendButton.disabled = value || !activeConversation || !modelSelect.value;
   cancelButton.hidden = !value;
   document.querySelectorAll<HTMLInputElement>(".skill-toggle").forEach(toggle => { toggle.disabled = value; });
+  skillSearchInput.disabled = value;
+  searchSkillsButton.disabled = value;
+  clearSkillSearchButton.disabled = value;
   renderConversationList(cachedConversations);
 }
 function updateSkillsSummary() {
   skillsSummary.textContent = `${selectedSkillIds.size} enabled`;
 }
-function renderSkills() {
+function renderSkills(skills: Skill[] = availableSkills) {
   skillsList.replaceChildren();
-  for (const skill of availableSkills) {
+  if (!skills.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "No matching skills. Try another task description.";
+    skillsList.append(empty);
+    updateSkillsSummary();
+    return;
+  }
+  for (const skill of skills) {
     const label = document.createElement("label");
     label.className = "skill-item";
     const toggle = document.createElement("input");
@@ -108,6 +127,35 @@ function renderSkills() {
   }
   updateSkillsSummary();
 }
+async function searchSkills() {
+  const query = skillSearchInput.value.trim();
+  if (!query) {
+    renderSkills();
+    return;
+  }
+  try {
+    const matches = await invoke<Skill[]>("host_request", {
+      command: "skills.search", payload: { query }
+    });
+    renderSkills(matches);
+  } catch (error) {
+    const message = document.createElement("p");
+    message.className = "muted";
+    message.textContent = `Unable to search skills: ${String(error)}`;
+    skillsList.replaceChildren(message);
+  }
+}
+searchSkillsButton.addEventListener("click", () => { void searchSkills(); });
+skillSearchInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    void searchSkills();
+  }
+});
+clearSkillSearchButton.addEventListener("click", () => {
+  skillSearchInput.value = "";
+  renderSkills();
+});
 async function loadSkills() {
   try {
     availableSkills = await invoke<Skill[]>("host_request", {

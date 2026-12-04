@@ -9,7 +9,7 @@ from typing import Any
 
 from hlna.app.contracts import ChatCancelRequest, ChatStartRequest
 from hlna.app.host import HostRuntime
-from hlna.skills import list_skills
+from hlna.skills import list_skills, search_skills
 
 
 MAX_REQUEST_BYTES = 1024 * 1024
@@ -105,6 +105,9 @@ class IpcCommandRouter:
         if command == "skills.list":
             self._fields(payload, set())
             return list_skills()
+        if command == "skills.search":
+            self._fields(payload, {"query"})
+            return search_skills(self._required_text(payload, "query", 512))
         if command == "profiles.select":
             self._fields(payload, {"profile_id"})
             return self._host.select_model_profile(

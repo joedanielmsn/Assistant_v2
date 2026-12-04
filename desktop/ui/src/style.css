@@ -46,6 +46,10 @@ h2 { margin: 6px 0; font-size: 20px; font-weight: 500; }
 .skills-panel summary { cursor: pointer; color: #dff7ff; font-weight: 600; }
 .skills-panel summary span { margin-left: 8px; color: #6ccfe2; font-weight: 400; }
 .skills-panel > p { margin: 8px 0; font-size: 11px; }
+.skills-search { display: flex; gap: 8px; margin: 8px 0; }
+.skills-search input { flex: 1; min-width: 0; border: 1px solid #8ce8ff22; border-radius: 9px; padding: 8px 10px; color: #dff7ff; background: #06131cbf; font: inherit; }
+.skills-search input:focus-visible { outline: 2px solid #6de4f5; outline-offset: 2px; }
+.skills-search button { padding: 7px 10px; font-size: 11px; }
 .skills-list { display: grid; gap: 8px; }
 .skill-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px; border-radius: 9px; background: #10243188; cursor: pointer; }
 .skill-toggle { margin-top: 3px; accent-color: #41c4d7; }

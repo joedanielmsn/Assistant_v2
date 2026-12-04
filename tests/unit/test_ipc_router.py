@@ -83,6 +83,19 @@ class IpcCommandRouterTests(unittest.TestCase):
         self.assertEqual(skill["tool_ids"], ["calculator_evaluate"])
         self.assertNotIn("instructions", skill)
 
+    def test_skill_search_uses_local_metadata_and_never_returns_instructions(self):
+        result = self.call("skills.search", {"query": "calculator"})
+        self.assertTrue(result["ok"])
+        self.assertEqual([skill["skill_id"] for skill in result["result"]], ["calculation"])
+        self.assertNotIn("instructions", result["result"][0])
+
+        missing = self.call("skills.search", {"query": "weather"})
+        self.assertTrue(missing["ok"])
+        self.assertEqual(missing["result"], [])
+
+        invalid = self.call("skills.search", {"query": "x" * 513})
+        self.assertFalse(invalid["ok"])
+
     def test_chat_stream_is_started_and_events_are_polled(self):
         stream = FakeStream([ChatEvent(content="hello"), ChatEvent(done=True)])
         self.client.chat_stream.return_value = stream
